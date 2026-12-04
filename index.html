@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#efe9da">
+<title>物語の山札</title>
+<link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" data-hosted-asset>
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" data-hosted-asset>
+<link rel="manifest" href="./manifest.json" data-hosted-asset>
+<style>
+:root{color-scheme:light;--paper:#fbf8ef;--background:#eee8da;--ink:#252d28;--muted:#5d6357;--line:#d8cfbc;--jade:#21463a;--hover:#315d4d}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--background);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,summary:focus-visible{outline:2px solid #975627;outline-offset:3px}
+.shell{max-width:1040px;margin:auto;padding:0 clamp(12px,4vw,30px) 24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0 11px;border-bottom:1px solid #c9bfaa;margin-bottom:12px}
+h1,h2,h3,p{margin:0}
+h1,.card-name{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+h1{font-size:clamp(1.45rem,5vw,1.85rem);letter-spacing:.08em;line-height:1.2}
+header h1{overflow-wrap:anywhere}
+#total{white-space:nowrap}
+.header-actions{display:flex;align-items:center;flex:none;gap:5px}
+#open-catalog,#open-guide{min-height:44px}
+h2{font-size:1rem}
+.muted,.count{color:var(--muted);font-size:.875rem}
+main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.decks{display:flex;gap:6px;list-style:none;margin:0 -3px;padding:4px 3px;overflow-x:auto;scrollbar-width:thin}
+.decks li{flex:none;min-width:0}
+.deck-label{display:block;max-width:min(12rem,46vw);min-height:44px;padding:5px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:6px;background:#fffdf7;color:var(--jade);font-weight:650;font-size:.9375rem}
+.deck-label[aria-pressed=true]{border-color:var(--jade);background:var(--jade);color:#fffdf6}
+.deck-tools{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,auto);align-items:center;gap:4px;padding:8px 0 9px;border-bottom:1px solid var(--line)}
+.deck-tools[hidden]{display:none}
+.deck-tools button,#open-deck-dialog{min-height:44px}
+.deck-tools .button{min-width:64px}
+.count{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-actions{margin-top:12px}
+.button{min-height:34px;padding:3px 11px;border:1px solid var(--jade);border-radius:5px;background:var(--jade);color:#fffdf6;font-weight:650;font-size:.875rem;white-space:nowrap}
+.button:hover:not(:disabled){background:var(--hover)}
+.button:disabled{background:#e9e5db;color:#635f55;border-color:#d8d1c3}
+.subtle{min-height:34px;border:1px solid transparent;border-radius:5px;background:none;padding:3px 6px;color:var(--jade);font-size:.875rem;white-space:nowrap}
+.subtle:hover:not(:disabled){background:#ebe6d9;border-color:var(--line)}
+.subtle:disabled{opacity:.5}
+.remove{color:#74362d}
+.button.danger{background:#74362d;border-color:#74362d}
+.button.danger:hover{background:#8a4438}
+.deck-dialog{width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px}
+.deck-dialog::backdrop{background:#212b26a6}
+.deck-dialog h2{font-size:1.18rem;margin-bottom:14px}
+#guide-dialog,#pick-dialog{
+  --dialog-top:clamp(12px,6vh,48px);
+  position:fixed;
+  inset:var(--dialog-top) 0 auto;
+  margin:0 auto;
+  max-height:calc(100vh - var(--dialog-top) - 12px);
+  max-height:calc(100dvh - var(--dialog-top) - 12px);
+  scrollbar-gutter:stable both-edges;
+  overflow-anchor:none;
+}
+.catalog-dialog{width:min(540px,calc(100% - 24px))}
+.catalog-dialog .panel-head{align-items:center}
+.catalog-dialog h2{margin:0}
+.catalog-section{padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+.catalog-section h3{font-size:1rem}
+.catalog-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px}
+.card-identity{grid-template-columns:minmax(0,1fr) 6.5rem}
+.catalog-dialog button{min-height:44px}
+.catalog-field{margin-top:9px}
+.catalog-field input,.catalog-field textarea,.catalog-field select,.catalog-row input,.catalog-row select{width:100%;min-height:38px;padding:5px 7px;background:#fffdf7;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;font-size:1rem}
+.catalog-field textarea{resize:vertical}
+.image-editor{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.image-editor label{flex:1 1 13rem}
+.image-preview{display:block;width:7rem;height:7rem;object-fit:contain;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px;background:#f7eed9}
+.image-preview[hidden]{display:none}
+.image-adjust{display:grid;gap:6px;min-width:0;margin:8px 0 0;padding:8px;border:1px solid var(--line);border-radius:6px}
+.image-adjust[hidden],.crop-controls[hidden]{display:none}
+.image-adjust legend{font-size:.875rem}
+.image-adjust select,.image-adjust input[type=number]{width:100%;min-height:38px;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:#fffdf7;color:var(--ink);font:inherit;font-size:1rem}
+.crop-controls{display:grid;gap:3px}
+.crop-controls label{display:grid;grid-template-columns:5.5rem minmax(0,1fr);align-items:center;gap:5px}
+.crop-controls input{width:100%;min-height:30px;accent-color:var(--jade)}
+.order-tools,.guide-navigation{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.guide-navigation{margin-top:8px}
+.catalog-files{display:flex;flex-wrap:wrap;gap:4px}
+.catalog-status{margin-top:6px}
+.catalog-status:empty{display:none}
+.choices{border:0;padding:0;margin:0 0 14px;min-width:0}
+.choices legend{font-size:.875rem;font-weight:650;padding:0;margin-bottom:5px}
+.choices .muted{margin-bottom:8px}
+.choice-list{display:flex;flex-wrap:wrap;gap:6px}
+.choice{position:relative;display:flex;cursor:pointer}
+.choice span{display:block;min-height:36px;padding:6px 10px;background:#fffdf7;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+.choice:hover span{border-color:var(--jade)}
+.choice input:checked+span{background:var(--jade);border-color:var(--jade);color:#fffdf6}
+.choice input:focus-visible+span{outline:2px solid #975627;outline-offset:2px}
+.dialog-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.dialog-buttons{display:flex;gap:5px;margin-left:auto}
+.deck-name-field{margin-bottom:14px}
+label{display:grid;gap:3px;min-width:0;font-size:.875rem;color:var(--muted)}
+.deck-name-field input,.dice-form input,#memo{min-height:34px;padding:5px 7px;background:#fffdf7;border:1px solid var(--line);border-radius:5px;font:inherit;color:var(--ink);font-size:1rem}
+input:focus-visible,textarea:focus-visible{outline:2px solid #975627;outline-offset:3px}
+.form-message{font-size:.875rem;color:#74362d;margin-top:6px}
+.form-message:empty{display:none}
+.memo-panel{grid-column:1/-1}
+#memo{display:block;width:100%;min-height:6rem;resize:vertical}
+.memo-status{margin-top:4px}
+.memo-status:empty{display:none}
+.session-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.session-controls .memo-status{flex-basis:100%}
+.wake-switch{position:relative;display:flex;align-items:center;min-height:44px;gap:7px;color:var(--ink);cursor:pointer}
+.switch-track{width:2.25rem;height:1.25rem;padding:2px;background:#716f64;border-radius:1rem}
+.switch-track::after{content:"";display:block;width:1rem;height:1rem;border-radius:50%;background:#fffdf7}
+.wake-switch input:checked+.switch-track{background:var(--jade)}
+.wake-switch input:checked+.switch-track::after{transform:translateX(1rem)}
+.wake-switch input:focus-visible+.switch-track{outline:2px solid #975627;outline-offset:2px}
+.wake-switch:has(input:disabled){opacity:.65;cursor:default}
+.exclude-details .choices{margin-top:9px}
+.exclude-details:not([open]){margin-bottom:12px}
+.exclude-choices .choice input:checked+span{background:#74362d;border-color:#74362d}
+.result-column{display:grid;gap:12px}
+.dice-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.dice-form label{display:flex;align-items:center;gap:6px}
+.dice-form input{width:6rem}
+.dice-result{display:flex;align-items:baseline;gap:5px}
+.dice-result output{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.result{min-height:82px;padding-top:10px}
+#result-title{flex:none}
+#shown-filter{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-face{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  gap:11px;
+  width:min(100%,14.5rem);
+  min-height:16rem;
+  margin:12px auto 5px;
+  padding:19px 17px;
+  border:1px solid #a68e5e;
+  border-radius:11px;
+  background:#f7eed9;
+  box-shadow:inset 0 0 0 4px #f7eed9,inset 0 0 0 5px #d7c39b,0 3px 8px #3d352a24;
+}
+.card-name{font-size:1.23rem;line-height:1.4;overflow-wrap:anywhere;padding-bottom:8px;border-bottom:1px solid #cdb889}
+.card-art{display:block;width:100%;aspect-ratio:1 / 1;object-fit:contain;image-rendering:pixelated}
+.card-text{font-size:.875rem;white-space:pre-line;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:650}
+.history-list{list-style:none;padding:0;margin:6px 0 0}
+.history-list li{border-top:1px solid var(--line)}
+.history-button{width:100%;border:0;background:none;padding:7px 0;display:flex;justify-content:space-between;align-items:baseline;gap:7px;text-align:left;font-size:.875rem}
+.history-button:hover .history-name{text-decoration:underline}
+.history-filter{text-align:right}
+#clear{margin-top:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:690px){main{grid-template-columns:minmax(0,1fr);gap:8px}.result-column{gap:8px}.card-face{width:min(100%,12rem);min-height:13rem;margin:6px auto 0}#total{display:none}.header-actions{gap:1px}}
+@media(max-width:360px){.panel{padding:9px}.subtle{padding:3px 4px}.deck-tools{gap:3px}.deck-tools button{min-width:44px}.deck-tools .button{min-width:44px;padding-inline:7px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">カード図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog">カード管理</button></div></header>
+<main>
+<section class="panel" aria-labelledby="decks-title">
+<div class="panel-head"><h2 id="decks-title">山札</h2><button id="open-deck-dialog" class="subtle" type="button" aria-haspopup="dialog" aria-label="山札を追加">＋ 追加</button></div>
+<p id="decks-empty" class="muted" hidden>タグを選んで山札を追加できます。</p>
+<ul id="decks" class="decks" aria-label="使う山札を選ぶ"></ul>
+<div id="deck-tools" class="deck-tools" hidden>
+<span id="deck-count" class="count"></span>
+<button id="open-edit-dialog" class="subtle" type="button" aria-haspopup="dialog">設定</button>
+<button id="reset-deck" class="subtle" type="button" aria-label="選択中の山札をリセット">リセット</button>
+<button id="open-pick-dialog" class="subtle" type="button" aria-haspopup="dialog">選ぶ</button>
+<button id="draw-card" class="button" type="button">引く</button>
+</div>
+<section class="result" aria-labelledby="result-title">
+<div class="panel-head"><h2 id="result-title">めくったカード</h2><span id="shown-filter" class="muted"></span></div>
+<article id="face"></article>
+</section>
+</section>
+<div class="result-column">
+<section class="panel" aria-labelledby="dice-title">
+<div class="panel-head"><h2 id="dice-title">サイコロ</h2></div>
+<form id="dice-form" class="dice-form">
+<label>上限<input id="dice-limit" type="number" min="1" max="9007199254740991" step="1" inputmode="numeric" value="6" required></label>
+<button class="button" type="submit">振る</button>
+<div class="dice-result"><span class="muted" id="dice-result-label">結果</span><output id="dice-result" for="dice-limit" aria-labelledby="dice-result-label">—</output></div>
+</form>
+</section>
+<details class="panel">
+<summary>履歴 <span id="history-count" class="muted"></span></summary>
+<p id="history-empty" class="muted">めくったカードがここに並びます。</p>
+<ol id="history" class="history-list"></ol>
+<button id="clear" class="subtle remove" type="button" hidden>履歴を消す</button>
+</details>
+</div>
+<section class="panel memo-panel" aria-labelledby="memo-title">
+<div class="panel-head"><h2 id="memo-title">メモ</h2></div>
+<textarea id="memo" aria-labelledby="memo-title" rows="3"></textarea>
+<p id="save-status" class="muted memo-status" role="status"></p>
+</section>
+<section class="panel session-controls" aria-label="プレイ設定">
+<label class="wake-switch"><input id="wake-toggle" class="sr-only" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>画面消灯防止</label>
+<button id="reset-session" class="subtle remove" type="button">プレイをリセット</button>
+<p id="wake-status" class="muted memo-status" role="status"></p>
+</section>
+<p id="announcement" class="sr-only" role="status"></p>
+</main>
+</div>
+<dialog id="pick-dialog" class="deck-dialog" aria-labelledby="pick-title">
+<h2 id="pick-title">山札から選ぶ</h2>
+<p id="pick-deck-name" class="muted"></p>
+<form id="pick-card">
+<label class="catalog-field">取るカード<select id="pick-picker" autofocus></select></label>
+<div id="pick-preview"></div>
+<div class="dialog-actions pick-actions"><div class="dialog-buttons">
+<button id="cancel-pick" class="subtle" type="button">キャンセル</button><button id="confirm-pick" class="button" type="submit">このカードを取る</button>
+</div></div>
+</form>
+</dialog>
+<dialog id="deck-dialog" class="deck-dialog" aria-labelledby="deck-dialog-title">
+<h2 id="deck-dialog-title">山札を追加</h2>
+<form id="add-deck">
+<label class="deck-name-field">山札の名前（任意）<input id="deck-name" type="text" maxlength="32"></label>
+<fieldset class="choices">
+<legend>絞り込みタグ</legend>
+<p class="muted">選んだタグをすべて持つカードが入ります。未指定ならタグ付きカードすべてが対象です。</p>
+<div id="tag-choices" class="choice-list"></div>
+</fieldset>
+<details id="add-exclude-details" class="exclude-details">
+<summary>除外タグ <span id="add-exclude-count" class="muted"></span></summary>
+<fieldset class="choices">
+<legend class="sr-only">除外タグ</legend>
+<div id="add-exclude-choices" class="choice-list exclude-choices"></div>
+</fieldset>
+</details>
+<div class="dialog-actions">
+<span id="deck-preview" class="muted" role="status"></span>
+<div class="dialog-buttons"><button id="cancel-add" class="subtle" type="button">キャンセル</button><button id="confirm-add" class="button" type="submit">追加</button></div>
+</div>
+<p id="form-message" class="form-message" role="status"></p>
+</form>
+</dialog>
+<dialog id="deck-edit-dialog" class="deck-dialog" aria-labelledby="deck-edit-title">
+<h2 id="deck-edit-title">山札の設定</h2>
+<form id="edit-deck">
+<label class="deck-name-field">山札の名前<input id="edit-deck-name" type="text" maxlength="32" required></label>
+<fieldset class="choices">
+<legend>絞り込みタグ</legend>
+<p class="muted">選んだタグをすべて持つカードが入ります。</p>
+<div id="edit-tag-choices" class="choice-list"></div>
+</fieldset>
+<fieldset class="choices">
+<legend>除外タグ</legend>
+<p class="muted">選んだタグをひとつでも持つカードを除きます。</p>
+<div id="edit-exclude-choices" class="choice-list exclude-choices"></div>
+</fieldset>
+<p class="muted">絞り込みタグを外して保存すると山札をリセットします。除外タグの変更は残りのカードに反映されます。</p>
+<p id="edit-deck-preview" class="muted" role="status"></p>
+<div class="dialog-actions"><button id="remove-deck" class="subtle remove" type="button">山札を外す</button><div class="dialog-buttons">
+<button id="cancel-edit" class="subtle" type="button">キャンセル</button><button class="button" type="submit">保存</button>
+</div></div>
+</form>
+</dialog>
+<dialog id="catalog-dialog" class="deck-dialog catalog-dialog" aria-labelledby="catalog-title">
+<div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="close-catalog" class="subtle" type="button" autofocus>閉じる</button></div>
+<form id="catalog-title-form" class="catalog-row">
+<label>アプリタイトル<input id="catalog-app-title" type="text" maxlength="80" required></label>
+<button class="subtle" type="submit">タイトルを保存</button>
+</form>
+<section class="catalog-section" aria-labelledby="catalog-cards-title">
+<h3 id="catalog-cards-title">カード</h3>
+<div class="catalog-row catalog-field">
+<label>編集するカード<select id="card-picker"></select></label>
+<button id="new-card" class="subtle" type="button">＋ 新規</button>
+</div>
+<form id="card-form" hidden>
+<div class="catalog-row catalog-field card-identity">
+<label>名前<input id="edit-card-name" type="text" maxlength="80" required></label>
+<label>カード番号<input id="edit-card-number" type="number" min="1" step="1" inputmode="numeric" placeholder="最後尾" aria-describedby="card-number-help"></label>
+</div>
+<p id="card-number-help" class="muted">指定した位置に差し込みます。空欄なら最後尾です。</p>
+<div class="catalog-field image-editor">
+<img id="edit-image-preview" class="image-preview" alt="登録する画像のプレビュー" hidden>
+<label>画像（任意）<input id="edit-card-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button id="remove-image" class="subtle" type="button" hidden>画像を外す</button>
+</div>
+<fieldset id="image-adjust" class="image-adjust" hidden>
+<legend>画像を調整</legend>
+<label>切り抜き<select id="image-crop"><option value="original">そのまま</option><option value="square">1:1に切り抜く</option></select></label>
+<div id="crop-controls" class="crop-controls" hidden>
+<label>残す範囲<input id="crop-scale" type="range" min="10" max="100" value="100"></label>
+<label>左右の位置<input id="crop-x" type="range" min="0" max="100" value="50"></label>
+<label>上下の位置<input id="crop-y" type="range" min="0" max="100" value="50"></label>
+</div>
+<label>保存する長辺（px・任意）<input id="image-resolution" type="number" min="1" step="1" inputmode="numeric"></label>
+</fieldset>
+<p id="image-status" class="muted catalog-status" role="status"></p>
+<label class="catalog-field">説明<textarea id="edit-card-description" rows="3" maxlength="2000"></textarea></label>
+<label class="catalog-field">タグ<input id="edit-card-tags" type="text" placeholder="人物、街" aria-describedby="card-tag-help"></label>
+<p id="card-tag-help" class="muted">タグは「、」で区切ります。タグがないカードは山札に入りません。</p>
+<div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button></div></div>
+</form>
+</section>
+<details class="catalog-section">
+<summary>タグの並び順</summary>
+<label class="catalog-field">動かすタグ<select id="tag-order-picker"></select></label>
+<div class="order-tools">
+<span id="tag-order-position" class="muted" role="status"></span>
+<div class="dialog-buttons"><button id="tag-order-up" class="subtle" type="button">上へ</button><button id="tag-order-down" class="subtle" type="button">下へ</button></div>
+</div>
+</details>
+<section class="catalog-section" aria-labelledby="catalog-files-title">
+<h3 id="catalog-files-title">ファイル</h3>
+<div class="catalog-files">
+<button id="export-json" class="subtle" type="button">JSONを保存</button>
+<button id="import-json" class="subtle" type="button">JSONを読み込む</button>
+<button id="export-html" class="button" type="button">HTMLを保存</button>
+</div>
+<p class="muted">HTMLには、今のタイトルとカードを初期データとして組み込みます。</p>
+<input id="catalog-file" type="file" accept=".json,application/json" hidden>
+</section>
+<section class="catalog-section" aria-labelledby="catalog-reset-title">
+<h3 id="catalog-reset-title">初期状態に戻す</h3>
+<p class="muted">このHTMLに組み込まれたタイトルとカードに戻します。山札やメモも消えます。</p>
+<button id="reset-app" class="subtle remove" type="button" aria-haspopup="dialog">アプリ全体をリセット</button>
+</section>
+<p id="catalog-status" class="muted catalog-status" role="status"></p>
+</dialog>
+<dialog id="reset-app-dialog" class="deck-dialog" role="alertdialog" aria-labelledby="reset-app-title" aria-describedby="reset-app-summary">
+<h2 id="reset-app-title">アプリ全体をリセットしますか？</h2>
+<p id="reset-app-summary">このブラウザで編集・読み込みしたカードやタイトル、山札、履歴、メモが消え、このHTMLを開いたときの初期状態に戻ります。</p>
+<div class="dialog-actions catalog-field"><div class="dialog-buttons">
+<button id="cancel-reset-app" class="subtle" type="button" autofocus>キャンセル</button>
+<button id="confirm-reset-app" class="button danger" type="button">リセットする</button>
+</div></div>
+</dialog>
+<dialog id="guide-dialog" class="deck-dialog catalog-dialog" aria-labelledby="guide-title">
+<div class="panel-head"><h2 id="guide-title">カード図鑑</h2><button id="close-guide" class="subtle" type="button" autofocus>閉じる</button></div>
+<label class="catalog-field">見るカード<select id="guide-picker"></select></label>
+<div class="guide-navigation">
+<button id="guide-prev" class="subtle" type="button">前へ</button>
+<span id="guide-position" class="muted" role="status"></span>
+<button id="guide-next" class="subtle" type="button">次へ</button>
+</div>
+<article id="guide-face"></article>
+</dialog>
+<script id="app-config" type="application/json">
+{
+  "title": "物語の山札",
+  "storageId": "tabi-no-yamafuda",
+  "tagOrder": ["場所", "人物", "エネミー", "街", "村", "フィールド", "ダンジョン", "建物", "商業", "鍛冶", "農業", "漁業", "草原", "森", "遺跡", "洞窟", "宿"],
+  "cards": [
+    {"id": "card-01", "name": "重戦士", "tags": ["人物", "街", "フィールド"], "description": "重い鎧と大盾で仲間を守る。正面からの攻撃には強いが、素早い動きは苦手。"},
+    {"id": "card-02", "name": "僧侶", "tags": ["人物", "街", "村"], "description": "祈りで傷を癒やし、仲間を支える。身を守る術には乏しい。"},
+    {"id": "card-03", "name": "武道家", "tags": ["人物", "街", "村"], "description": "徒手空拳での戦いを得意とする。動きは速いが、防御に難がある。"},
+    {"id": "card-04", "name": "狩人", "tags": ["人物", "村", "フィールド", "森"], "description": "弓と足跡を読む技に長ける。狭い場所での戦いは苦手。"},
+    {"id": "card-05", "name": "商人", "tags": ["人物", "街", "村", "商業"], "description": "品物の値打ちを見抜き、交渉がうまい。荒事には慣れていない。"},
+    {"id": "card-06", "name": "盗賊", "tags": ["人物", "街", "ダンジョン"], "description": "鍵開けや忍び足が得意。正面からの戦いは避ける。"},
+    {"id": "card-07", "name": "ゴブリン", "tags": ["エネミー", "ダンジョン", "フィールド", "洞窟"], "description": "小柄ですばしこい。単独では臆病だが、群れになると大胆になる。"},
+    {"id": "card-08", "name": "オオカミ", "tags": ["エネミー", "フィールド", "森", "草原"], "description": "嗅覚に優れ、群れで動く。火の近くには寄りつきにくい。"},
+    {"id": "card-09", "name": "スライム", "tags": ["エネミー", "ダンジョン", "洞窟"], "description": "湿った場所に棲む。動きは遅いが、狭い隙間を通り抜けられる。"},
+    {"id": "card-10", "name": "山賊", "tags": ["エネミー", "フィールド", "森"], "description": "街道で旅人を狙う。地の利を生かすが、装備は粗末。"},
+    {"id": "card-11", "name": "商業が盛んな街", "tags": ["場所", "街", "商業"], "description": "広場には各地から来た商人が店を並べる。"},
+    {"id": "card-12", "name": "鍛冶が盛んな街", "tags": ["場所", "街", "鍛冶"], "description": "朝早くから、通りに槌の音が響く。"},
+    {"id": "card-13", "name": "果樹栽培が盛んな村", "tags": ["場所", "村", "農業"], "description": "家々の軒先に、果物を干す棚が並ぶ。"},
+    {"id": "card-14", "name": "漁業が盛んな村", "tags": ["場所", "村", "漁業"], "description": "水辺には小舟が並び、軒先には漁網が干してある。"},
+    {"id": "card-15", "name": "風の強い草原", "tags": ["場所", "フィールド", "草原"], "description": "背の高い草が風になびき、遠くの丘まで見渡せる。"},
+    {"id": "card-16", "name": "木立の深い森", "tags": ["場所", "フィールド", "森"], "description": "木漏れ日の下を、水の浅い小川が流れる。"},
+    {"id": "card-17", "name": "水が流れ込む地下遺跡", "tags": ["場所", "ダンジョン", "遺跡"], "description": "奥へ進むほど、壁の彫刻が水に沈んでいる。"},
+    {"id": "card-18", "name": "奥行きのある洞窟", "tags": ["場所", "ダンジョン", "洞窟"], "description": "入口は広いが、奥には人ひとり通れるほどの道が続く。"},
+    {"id": "card-19", "name": "街道沿いの宿", "tags": ["場所", "建物", "街", "村", "フィールド", "宿"], "description": "広い食堂があり、夕方には旅人が集まる。"},
+    {"id": "card-20", "name": "小さな鍛冶場", "tags": ["場所", "建物", "街", "村", "鍛冶"], "description": "店先に、修理を待つ農具や馬蹄が並ぶ。"}
+  ]
+}
+</script>
+<script>
+const byId = id => document.getElementById(id);
+// HTML downloads remain usable as a single file.
+const templateDocument = document.documentElement.cloneNode(true);
+templateDocument.querySelectorAll('link[data-hosted-asset]').forEach(link => link.remove());
+const template = '<!doctype html>\n' + templateDocument.outerHTML;
+const bundledConfig = JSON.parse(byId('app-config').textContent);
+const {storageId} = bundledConfig;
+const catalogKey = storageId + ':catalog-v1';
+let catalog = loadCatalog();
+let cards = catalog.cards;
+let cardsById = new Map(cards.map(card => [card.id, card]));
+const decks = new Set();
+const history = [];
+const storageKey = storageId + ':play-state-v1';
+let nextDeckId = 1;
+let shown = null;
+let activeDeck = null;
+let wakeWanted = false;
+let wakeLock = null;
+let requestingWake = false;
+let wakeBlocked = false;
+
+function isEmbeddedImage(value) {
+  return typeof value === 'string' && /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+
+function validateCatalog(data) {
+  const title = typeof data?.title === 'string' ? data.title.trim() : '';
+  if (!title || title.length > 80 || !Array.isArray(data.cards)) throw new Error('Invalid catalog');
+  const ids = new Set();
+  const cards = data.cards.map(card => {
+    const id = typeof card?.id === 'string' ? card.id.trim() : '';
+    const name = typeof card?.name === 'string' ? card.name.trim() : '';
+    if (!id || ids.has(id) || !name || name.length > 80 || typeof card.description !== 'string' ||
+        card.description.length > 2000 || !Array.isArray(card.tags) || card.tags.some(tag => typeof tag !== 'string')) {
+      throw new Error('Invalid card');
+    }
+    if (card.image != null && card.image !== '' && !isEmbeddedImage(card.image)) throw new Error('Invalid card image');
+    ids.add(id);
+    const entry = {id, name, description: card.description, tags: uniqueTags(card.tags)};
+    if (card.image) entry.image = card.image;
+    return entry;
+  });
+  return {version: 1, title, cards, tagOrder: uniqueTags(data.tagOrder)};
+}
+
+function loadCatalog() {
+  try {
+    const stored = localStorage.getItem(catalogKey);
+    if (stored !== null) return validateCatalog(JSON.parse(stored));
+  } catch {
+    // Fall back to the catalog packaged with the app.
+  }
+  return validateCatalog(bundledConfig);
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function shuffle(pool) {
+  const shuffled = [...pool];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function loadState() {
+  try {
+    const stored = localStorage.getItem(storageKey);
+    if (stored !== null) return JSON.parse(stored) ?? {};
+    if (storageId !== 'tabi-no-yamafuda') return {};
+    const oldDecks = JSON.parse(localStorage.getItem(storageId + ':deck-setup'));
+    const oldMemo = localStorage.getItem(storageId + ':memo');
+    if (!Array.isArray(oldDecks) && oldMemo === null) return {};
+    const migratedDecks = (Array.isArray(oldDecks) ? oldDecks : []).flatMap(entry => {
+      if (Array.isArray(entry)) {
+        const [savedPlaces, savedTypes] = entry;
+        const oldPlaces = Array.isArray(savedPlaces) ? savedPlaces : [savedPlaces];
+        const oldTypes = Array.isArray(savedTypes) ? savedTypes : [savedTypes];
+        const oldTypeNames = ['人物', 'イベント', 'エネミー', 'ダンジョン', '建物'];
+        return [{tags: [...oldPlaces, ...oldTypes.map(index => oldTypeNames[index])]}];
+      }
+      return Array.isArray(entry?.tags) ? [entry] : [];
+    });
+    return {decks: migratedDecks, memo: oldMemo ?? '', migrated: true};
+  } catch {
+    return {};
+  }
+}
+
+function drawRecord({deck, card}) {
+  return {deckId: deck.id, deckName: deck.name, cardId: card.id, cardName: card.name, description: card.description};
+}
+
+function saveState() {
+  try {
+    const diceResult = Number(byId('dice-result').value);
+    const state = {
+      decks: [...decks].map(({id, tags, excludedTags, name, drawn, remaining}) => ({
+        id, tags, excludedTags, name,
+        remaining: remaining.map(card => card.id),
+        drawn: [...drawn]
+      })),
+      nextDeckId,
+      selectedDeckId: activeDeck?.id ?? null,
+      history: history.map(drawRecord),
+      shown: shown ? drawRecord(shown) : null,
+      memo: byId('memo').value,
+      diceLimit: byId('dice-limit').value,
+      diceResult: Number.isSafeInteger(diceResult) && diceResult > 0 ? diceResult : null,
+      wakeWanted
+    };
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    byId('save-status').textContent = '';
+  } catch {
+    byId('save-status').textContent = 'プレイの状態をこのブラウザに保存できませんでした。';
+  }
+}
+
+function restoreState() {
+  const state = loadState();
+  const savedDecks = Array.isArray(state.decks) ? state.decks : [];
+  const highestId = savedDecks.reduce((max, deck) => Math.max(max, Number.isSafeInteger(deck?.id) ? deck.id : 0), 0);
+  nextDeckId = Math.max(highestId + 1, Number.isSafeInteger(state.nextDeckId) ? state.nextDeckId : 1);
+  for (const deck of savedDecks) addDeck(deck, {restoring: true});
+  const decksById = new Map([...decks].map(deck => [deck.id, deck]));
+  if (decksById.has(state.selectedDeckId)) selectDeck(decksById.get(state.selectedDeckId), true);
+
+  function restoreDraw(record) {
+    const card = typeof record?.cardName === 'string' && typeof record.description === 'string'
+      ? {id: record.cardId, name: record.cardName, description: record.description}
+      : cardsById.get(record?.cardId);
+    if (!card) return null;
+    const deck = decksById.get(record.deckId) ?? {id: record.deckId, name: record.deckName ?? '山札'};
+    return {deck, card};
+  }
+
+  if (Array.isArray(state.history)) history.push(...state.history.map(restoreDraw).filter(Boolean));
+  shown = restoreDraw(state.shown);
+  if (typeof state.memo === 'string') byId('memo').value = state.memo;
+  if (typeof state.diceLimit === 'string') byId('dice-limit').value = state.diceLimit;
+  if (Number.isSafeInteger(state.diceResult) && state.diceResult > 0) byId('dice-result').value = state.diceResult;
+  wakeWanted = state.wakeWanted === true;
+  if (state.migrated) saveState();
+}
+
+function announce(message) {
+  byId('announcement').textContent = message;
+}
+
+function renderFace() {
+  const face = byId('face');
+  byId('shown-filter').textContent = shown ? shown.deck.name : '';
+  if (!shown) {
+    face.replaceChildren(element('p', 'muted', '山札を選んで「引く」を押してください。'));
+    return;
+  }
+  const {card} = shown;
+  const image = cardsById.get(card.id)?.image ?? '';
+  face.replaceChildren(createCardFace(card, image));
+}
+
+function createCardFace(card, imageData = card.image) {
+  const cardFace = element('div', 'card-face', '');
+  cardFace.append(element('h3', 'card-name', card.name));
+  if (imageData) {
+    const image = element('img', 'card-art', '');
+    image.alt = '';
+    image.addEventListener('error', () => image.remove(), {once: true});
+    image.src = imageData;
+    cardFace.append(image);
+  }
+  if (card.description) cardFace.append(element('p', 'card-text', card.description));
+  return cardFace;
+}
+
+function show(entry) {
+  shown = entry;
+  renderFace();
+  announce(entry.card.name + '。' + entry.card.description);
+  saveState();
+}
+
+function renderHistory() {
+  byId('history-count').textContent = history.length + '枚';
+  byId('clear').hidden = history.length === 0;
+  byId('history-empty').hidden = history.length > 0;
+  byId('history').replaceChildren(...history.map(entry => {
+    const row = document.createElement('li');
+    const button = element('button', 'history-button', '');
+    button.type = 'button';
+    button.append(element('span', 'history-name', entry.card.name),
+      element('span', 'history-filter muted', entry.deck.name));
+    button.addEventListener('click', () => show(entry));
+    row.append(button);
+    return row;
+  }));
+}
+
+function matchingCards(tags) {
+  return cards.filter(card => card.tags.length > 0 && tags.every(tag => card.tags.includes(tag)));
+}
+
+function nextDeckName() {
+  const names = new Set([...decks.values()].map(deck => deck.name));
+  let number = 1;
+  while (names.has('山札' + number)) number += 1;
+  return '山札' + number;
+}
+
+function uniqueTags(tags) {
+  return Array.isArray(tags) ? [...new Set(tags.filter(tag => typeof tag === 'string').map(tag => tag.trim()).filter(Boolean))] : [];
+}
+
+function sameTags(first, second) {
+  return first.length === second.length && first.every(tag => second.includes(tag));
+}
+
+function hasDuplicate(tags, excludedTags) {
+  return [...decks].some(deck => sameTags(deck.tags, tags) && sameTags(deck.excludedTags, excludedTags));
+}
+
+function canDraw(card, excludedTags) {
+  return !card.tags.some(tag => excludedTags.includes(tag));
+}
+
+function candidateCount(tags, excludedTags) {
+  return matchingCards(tags).filter(card => canDraw(card, excludedTags)).length;
+}
+
+function renderDeckControls() {
+  byId('deck-tools').hidden = !activeDeck;
+  byId('decks-empty').hidden = !!activeDeck;
+  for (const deck of decks) {
+    deck.button.setAttribute('aria-pressed', deck === activeDeck);
+  }
+  if (!activeDeck) return;
+  const {pool, remaining, excludedTags} = activeDeck;
+  const total = pool.filter(card => canDraw(card, excludedTags)).length;
+  const count = remaining.filter(card => canDraw(card, excludedTags)).length;
+  byId('deck-count').textContent = total ? '残り ' + count + '/' + total : '候補なし';
+  byId('draw-card').disabled = count === 0;
+  byId('open-pick-dialog').disabled = count === 0;
+  byId('reset-deck').disabled = total === 0;
+}
+
+function selectDeck(deck, reveal = false) {
+  const clearFace = deck !== activeDeck && !deck?.drawn.size && shown;
+  activeDeck = deck;
+  renderDeckControls();
+  if (clearFace) {
+    shown = null;
+    renderFace();
+  }
+  if (reveal) deck.button.scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
+
+function reconcileDeck(deck, remainingIds) {
+  const poolById = new Map(deck.pool.filter(card => !deck.drawn.has(card.id)).map(card => [card.id, card]));
+  const remaining = [];
+  for (const id of remainingIds) {
+    if (poolById.has(id)) {
+      remaining.push(poolById.get(id));
+      poolById.delete(id);
+    }
+  }
+  deck.remaining = remaining.concat(shuffle([...poolById.values()]));
+}
+
+function addDeck(setup, {restoring = false} = {}) {
+  if (!Array.isArray(setup?.tags)) return null;
+  const tags = uniqueTags(setup.tags);
+  const excludedTags = uniqueTags(setup.excludedTags);
+  const pool = matchingCards(tags);
+  if (!restoring && (hasDuplicate(tags, excludedTags) || !pool.some(card => canDraw(card, excludedTags)))) return null;
+  const name = (typeof setup.name === 'string' && setup.name.trim().slice(0, 32)) || nextDeckName();
+  const button = element('button', 'deck-label', name);
+  button.type = 'button';
+
+  const id = Number.isSafeInteger(setup.id) && setup.id > 0 ? setup.id : nextDeckId++;
+  const drawn = new Set(Array.isArray(setup.drawn) ? setup.drawn : []);
+  const deck = {id, tags, excludedTags, name, pool, drawn, button};
+  reconcileDeck(deck, Array.isArray(setup.remaining) ? setup.remaining : []);
+  button.addEventListener('click', () => {
+    selectDeck(deck);
+    saveState();
+  });
+  const row = document.createElement('li');
+  row.append(button);
+  decks.add(deck);
+  byId('decks').append(row);
+  if (!activeDeck) selectDeck(deck);
+  return deck;
+}
+
+function makeTagChoices(id, selected = []) {
+  const group = byId(id);
+  const choices = [];
+  const tags = new Set([...availableTags, ...selected]);
+  const labels = [...tags].map(tag => {
+    const label = element('label', 'choice', '');
+    const input = element('input', 'sr-only', '');
+    input.type = 'checkbox';
+    input.value = tag;
+    input.checked = selected.includes(tag);
+    label.append(input, element('span', '', tag));
+    choices.push(input);
+    return label;
+  });
+  group.replaceChildren(...labels);
+  return choices;
+}
+
+let availableTags, includeChoices, addExcludeChoices, editIncludeChoices, editExcludeChoices;
+
+function renderCatalog() {
+  document.title = catalog.title;
+  byId('app-title').textContent = catalog.title;
+  byId('total').textContent = 'カード ' + cards.length + ' 枚';
+  const usedTags = new Set(cards.flatMap(card => card.tags));
+  availableTags = [...new Set([...catalog.tagOrder, ...usedTags])].filter(tag => usedTags.has(tag));
+  includeChoices = makeTagChoices('tag-choices');
+  addExcludeChoices = makeTagChoices('add-exclude-choices');
+  byId('decks-empty').textContent = availableTags.length
+    ? 'タグを選んで山札を追加できます。'
+    : 'カード管理からタグ付きのカードを追加できます。';
+  renderTagOrder();
+  renderGuide();
+}
+
+function selectedTags(choices) {
+  return choices.filter(input => input.checked).map(input => input.value);
+}
+
+function updateDeckDialog() {
+  const tags = selectedTags(includeChoices);
+  const excludedTags = selectedTags(addExcludeChoices);
+  const total = candidateCount(tags, excludedTags);
+  const duplicate = hasDuplicate(tags, excludedTags);
+  byId('add-exclude-count').textContent = excludedTags.length ? excludedTags.length + '件' : '';
+  byId('deck-preview').textContent = '候補 ' + total + ' 枚';
+  byId('confirm-add').disabled = !total || duplicate;
+  byId('form-message').textContent = duplicate ? 'この山札はすでにあります。' : '';
+}
+
+function takeCard(deck, index) {
+  const candidate = deck.remaining[index];
+  if (!candidate || !canDraw(candidate, deck.excludedTags)) return false;
+  const [card] = deck.remaining.splice(index, 1);
+  deck.drawn.add(card.id);
+  const entry = {deck, card};
+  history.unshift(entry);
+  renderDeckControls();
+  show(entry);
+  renderHistory();
+  return true;
+}
+
+byId('draw-card').addEventListener('click', () => {
+  if (!activeDeck) return;
+  const index = activeDeck.remaining.findIndex(card => canDraw(card, activeDeck.excludedTags));
+  if (!takeCard(activeDeck, index)) return;
+  if (byId('draw-card').disabled) byId('reset-deck').focus();
+});
+
+const pickDialog = byId('pick-dialog');
+const pickPicker = byId('pick-picker');
+
+function renderPickPreview() {
+  const card = cardsById.get(pickPicker.value);
+  byId('pick-preview').replaceChildren(...(card ? [createCardFace(card)] : []));
+  byId('confirm-pick').disabled = !card;
+}
+
+byId('open-pick-dialog').addEventListener('click', () => {
+  if (!activeDeck) return;
+  const eligible = activeDeck.remaining.filter(card => canDraw(card, activeDeck.excludedTags));
+  if (!eligible.length) return;
+  const eligibleIds = new Set(eligible.map(card => card.id));
+  const entries = cards.filter(card => eligibleIds.has(card.id)).map(card => ({value: card.id, label: card.name}));
+  renderOrderedPicker(pickPicker, entries, '');
+  byId('pick-deck-name').textContent = activeDeck.name;
+  renderPickPreview();
+  pickDialog.showModal();
+});
+pickPicker.addEventListener('change', renderPickPreview);
+byId('cancel-pick').addEventListener('click', () => pickDialog.close());
+byId('pick-card').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!activeDeck || !pickDialog.open) return;
+  const index = activeDeck.remaining.findIndex(card => card.id === pickPicker.value);
+  if (!takeCard(activeDeck, index)) return;
+  pickDialog.close();
+  if (byId('open-pick-dialog').disabled) byId('reset-deck').focus();
+});
+function resetDeck(deck) {
+  deck.drawn.clear();
+  deck.remaining = shuffle(deck.pool);
+  shown = null;
+}
+
+byId('reset-deck').addEventListener('click', () => {
+  if (!activeDeck || byId('reset-deck').disabled) return;
+  resetDeck(activeDeck);
+  renderDeckControls();
+  renderFace();
+  saveState();
+  announce(activeDeck.name + 'をリセットしました。');
+});
+
+byId('open-deck-dialog').addEventListener('click', () => {
+  byId('add-deck').reset();
+  byId('add-exclude-details').open = false;
+  byId('deck-name').placeholder = nextDeckName();
+  updateDeckDialog();
+  byId('deck-dialog').showModal();
+});
+byId('cancel-add').addEventListener('click', () => byId('deck-dialog').close());
+byId('add-deck').addEventListener('submit', event => {
+  event.preventDefault();
+  const deck = addDeck({
+    tags: selectedTags(includeChoices),
+    excludedTags: selectedTags(addExcludeChoices),
+    name: byId('deck-name').value
+  });
+  if (!deck) return;
+  byId('deck-dialog').close();
+  selectDeck(deck, true);
+  saveState();
+  announce(deck.name + 'を追加しました。');
+});
+byId('add-deck').addEventListener('change', updateDeckDialog);
+
+function updateEditDeckDialog() {
+  const total = candidateCount(selectedTags(editIncludeChoices), selectedTags(editExcludeChoices));
+  byId('edit-deck-preview').textContent = '候補 ' + total + ' 枚';
+}
+
+byId('open-edit-dialog').addEventListener('click', () => {
+  if (!activeDeck) return;
+  const input = byId('edit-deck-name');
+  input.value = activeDeck.name;
+  input.setCustomValidity('');
+  editIncludeChoices = makeTagChoices('edit-tag-choices', activeDeck.tags);
+  editExcludeChoices = makeTagChoices('edit-exclude-choices', activeDeck.excludedTags);
+  updateEditDeckDialog();
+  byId('deck-edit-dialog').showModal();
+});
+byId('cancel-edit').addEventListener('click', () => byId('deck-edit-dialog').close());
+byId('edit-deck-name').addEventListener('input', event => event.currentTarget.setCustomValidity(''));
+byId('edit-deck').addEventListener('change', updateEditDeckDialog);
+byId('edit-deck').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!activeDeck) return;
+  const input = byId('edit-deck-name');
+  const name = input.value.trim();
+  if (!name) {
+    input.setCustomValidity('山札の名前を入力してください。');
+    input.reportValidity();
+    return;
+  }
+  const tags = selectedTags(editIncludeChoices);
+  const excludedTags = selectedTags(editExcludeChoices);
+  const removedFilter = activeDeck.tags.some(tag => !tags.includes(tag));
+  activeDeck.name = name;
+  activeDeck.button.textContent = name;
+  activeDeck.tags = tags;
+  activeDeck.excludedTags = excludedTags;
+  activeDeck.pool = matchingCards(tags);
+  if (removedFilter) resetDeck(activeDeck);
+  else reconcileDeck(activeDeck, activeDeck.remaining.map(card => card.id));
+  saveState();
+  byId('deck-edit-dialog').close();
+  renderDeckControls();
+  renderFace();
+  renderHistory();
+  announce(removedFilter ? name + 'の設定を保存し、山札をリセットしました。' : name + 'の設定を保存しました。');
+});
+byId('remove-deck').addEventListener('click', () => {
+  if (!activeDeck) return;
+  const removed = activeDeck;
+  decks.delete(removed);
+  removed.button.parentElement.remove();
+  byId('deck-edit-dialog').close();
+  const next = decks.values().next().value ?? null;
+  selectDeck(next);
+  saveState();
+  (next?.button ?? byId('open-deck-dialog')).focus();
+  announce(removed.name + 'を外しました。');
+});
+
+byId('memo').addEventListener('input', saveState);
+
+byId('clear').addEventListener('click', () => {
+  history.length = 0;
+  renderHistory();
+  saveState();
+  byId('history').closest('details').querySelector('summary').focus();
+  announce('履歴を消しました。');
+});
+byId('dice-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const limit = byId('dice-limit').valueAsNumber;
+  if (!Number.isSafeInteger(limit) || limit < 1) return;
+  byId('dice-result').value = Math.floor(Math.random() * limit) + 1;
+  saveState();
+});
+byId('dice-limit').addEventListener('input', saveState);
+
+const wakeAvailable = typeof navigator.wakeLock?.request === 'function';
+const wakeToggle = byId('wake-toggle');
+wakeToggle.disabled = !wakeAvailable;
+
+function renderWakeStatus() {
+  wakeToggle.checked = wakeWanted;
+  let status = '';
+  if (!wakeAvailable) status = 'このブラウザでは画面消灯防止を使えません。';
+  else if (wakeWanted && wakeBlocked) status = '端末が画面消灯防止を許可していません。';
+  else if (wakeWanted && !wakeLock) status = requestingWake ? '画面消灯防止をリクエスト中…' : '画面消灯防止は一時停止中です。';
+  byId('wake-status').textContent = status;
+}
+
+async function syncWakeLock() {
+  if (!wakeAvailable || !wakeWanted || wakeLock || requestingWake || document.visibilityState !== 'visible') return;
+  requestingWake = true;
+  wakeBlocked = false;
+  renderWakeStatus();
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!wakeWanted || document.visibilityState !== 'visible') {
+      await lock.release();
+      return;
+    }
+    if (lock.released) return;
+    wakeLock = lock;
+    lock.addEventListener('release', () => {
+      if (wakeLock !== lock) return;
+      wakeLock = null;
+      renderWakeStatus();
+    });
+  } catch {
+    wakeBlocked = document.visibilityState === 'visible';
+  } finally {
+    requestingWake = false;
+    renderWakeStatus();
+  }
+}
+
+function turnWakeOff() {
+  wakeWanted = false;
+  wakeBlocked = false;
+  const lock = wakeLock;
+  wakeLock = null;
+  if (lock) lock.release().catch(() => {});
+  renderWakeStatus();
+}
+
+wakeToggle.addEventListener('change', () => {
+  if (wakeToggle.checked) {
+    wakeWanted = true;
+    void syncWakeLock();
+  } else {
+    turnWakeOff();
+  }
+  saveState();
+});
+document.addEventListener('visibilitychange', syncWakeLock);
+
+function resetPlayState() {
+  decks.clear();
+  byId('decks').replaceChildren();
+  activeDeck = null;
+  nextDeckId = 1;
+  history.length = 0;
+  shown = null;
+  byId('history').closest('details').open = false;
+  byId('memo').value = '';
+  byId('dice-limit').value = '6';
+  byId('dice-result').value = '—';
+  turnWakeOff();
+  renderDeckControls();
+  renderFace();
+  renderHistory();
+}
+
+byId('reset-session').addEventListener('click', () => {
+  if (!window.confirm('山札、履歴、メモ、サイコロの状態を消して最初から始めますか？')) return;
+  resetPlayState();
+  saveState();
+  announce('プレイの状態をリセットしました。');
+});
+
+const catalogDialog = byId('catalog-dialog');
+const cardPicker = byId('card-picker');
+const cardForm = byId('card-form');
+const catalogFile = byId('catalog-file');
+const imageInput = byId('edit-card-image');
+const tagOrderPicker = byId('tag-order-picker');
+const guidePicker = byId('guide-picker');
+let editingCardId = null;
+let draftImage = '';
+let imageSource = null;
+let imageReadId = 0;
+
+function setCatalogStatus(message) {
+  byId('catalog-status').textContent = message;
+}
+
+function renderCardPicker(selected = '') {
+  const placeholder = element('option', '', cards.length ? 'カードを選択' : 'カードがありません');
+  placeholder.value = '';
+  const options = cards.map((card, index) => {
+    const option = element('option', '', (index + 1) + '. ' + card.name);
+    option.value = card.id;
+    return option;
+  });
+  cardPicker.replaceChildren(placeholder, ...options);
+  cardPicker.value = selected;
+}
+
+function renderOrderedPicker(picker, entries, selected) {
+  const options = entries.map(({value, label}) => {
+    const option = element('option', '', label);
+    option.value = value;
+    return option;
+  });
+  picker.replaceChildren(...options);
+  picker.disabled = options.length === 0;
+  const index = entries.findIndex(entry => entry.value === selected);
+  picker.selectedIndex = index < 0 && options.length ? 0 : index;
+  return picker.selectedIndex;
+}
+
+function renderTagOrder(selected = tagOrderPicker.value) {
+  const entries = availableTags.map(tag => ({value: tag, label: tag}));
+  const index = renderOrderedPicker(tagOrderPicker, entries, selected);
+  byId('tag-order-position').textContent = index < 0 ? 'タグがありません' : (index + 1) + ' / ' + entries.length;
+  byId('tag-order-up').disabled = index <= 0;
+  byId('tag-order-down').disabled = index < 0 || index === entries.length - 1;
+}
+
+function renderGuide(selected = guidePicker.value) {
+  const entries = cards.map(card => ({value: card.id, label: card.name}));
+  const index = renderOrderedPicker(guidePicker, entries, selected);
+  const card = cards[index];
+  const face = card ? createCardFace(card) : element('p', 'muted', 'カードがありません。');
+  byId('guide-face').replaceChildren(face);
+  byId('guide-position').textContent = card ? (index + 1) + ' / ' + cards.length : '';
+  byId('guide-prev').disabled = index <= 0;
+  byId('guide-next').disabled = index < 0 || index === cards.length - 1;
+}
+
+function moveItem(items, index, offset) {
+  const target = index + offset;
+  if (index < 0 || target < 0 || target >= items.length) return null;
+  const reordered = [...items];
+  [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+  return reordered;
+}
+
+function moveTag(offset) {
+  const reordered = moveItem(availableTags, tagOrderPicker.selectedIndex, offset);
+  if (!reordered) return;
+  const unused = catalog.tagOrder.filter(tag => !availableTags.includes(tag));
+  applyCatalog({...catalog, tagOrder: reordered.concat(unused)}, 'タグの並び順を保存しました。');
+}
+
+function setDraftImage(data, status = '') {
+  draftImage = data;
+  imageInput.value = '';
+  const preview = byId('edit-image-preview');
+  if (data) preview.src = data;
+  else preview.removeAttribute('src');
+  preview.hidden = !data;
+  byId('remove-image').hidden = !data;
+  byId('save-card').disabled = false;
+  byId('image-status').textContent = status;
+}
+
+const webpThreshold = 100 * 1024;
+
+function resetImageSettings() {
+  byId('image-crop').value = 'original';
+  byId('crop-controls').hidden = true;
+  byId('crop-scale').value = '100';
+  byId('crop-x').value = '50';
+  byId('crop-y').value = '50';
+  byId('image-resolution').value = '';
+}
+
+function resetImageEditor(data = '') {
+  imageReadId += 1;
+  imageSource = null;
+  resetImageSettings();
+  byId('image-adjust').hidden = true;
+  setDraftImage(data);
+}
+
+function readDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onabort = reject;
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function decodeImage(data) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = data;
+  });
+}
+
+function gifColorTableBytes(flags) {
+  return flags & 0x80 ? 3 * (2 << (flags & 7)) : 0;
+}
+
+function hasMultipleGifFrames(bytes) {
+  let offset = 13 + gifColorTableBytes(bytes[10]);
+  let frames = 0;
+  while (offset < bytes.length) {
+    const block = bytes[offset++];
+    if (block === 0x3b) return false;
+    if (block === 0x21) {
+      offset += 1;
+    } else if (block === 0x2c) {
+      if (++frames > 1) return true;
+      offset += 10 + gifColorTableBytes(bytes[offset + 8]);
+    } else {
+      return true;
+    }
+    // Skip the extension or frame's length-prefixed data blocks.
+    while (offset < bytes.length) {
+      const size = bytes[offset++];
+      if (!size) break;
+      offset += size;
+    }
+  }
+  return true;
+}
+
+async function isAnimatedImage(file, type) {
+  if (type === 'image/jpeg') return false;
+  if (type === 'image/webp') {
+    const header = new DataView(await file.slice(0, 21).arrayBuffer());
+    // An extended WebP header, VP8X, uses bit 1 to indicate animation.
+    return header.byteLength >= 21 && header.getUint32(12) === 0x56503858 && (header.getUint8(20) & 2) !== 0;
+  }
+  const buffer = await file.arrayBuffer();
+  if (type === 'image/gif') return hasMultipleGifFrames(new Uint8Array(buffer));
+  const png = new DataView(buffer);
+  for (let offset = 8; offset + 12 <= png.byteLength;) {
+    const chunk = png.getUint32(offset + 4);
+    if (chunk === 0x6163544c) return true; // acTL
+    if (chunk === 0x49444154) return false; // IDAT
+    offset += png.getUint32(offset) + 12;
+  }
+  return false;
+}
+
+async function isLosslessWebp(blob) {
+  const webp = new DataView(await blob.arrayBuffer());
+  if (webp.byteLength < 20 || webp.getUint32(0) !== 0x52494646 || webp.getUint32(8) !== 0x57454250) return false;
+  for (let offset = 12; offset + 8 <= webp.byteLength;) {
+    const size = webp.getUint32(offset + 4, true);
+    const end = offset + 8 + size;
+    if (end > webp.byteLength) return false;
+    if (webp.getUint32(offset) === 0x5650384c) return size > 0; // VP8L
+    offset = end + (size % 2);
+  }
+  return false;
+}
+
+function encodeCanvas(canvas, type, quality) {
+  return new Promise(resolve => canvas.toBlob(resolve, type, quality));
+}
+
+function imageLayout(width, height, crop, position, desiredSide) {
+  const side = Math.max(1, Math.round(Math.min(width, height) * position.size / 100));
+  const sourceWidth = crop ? side : width;
+  const sourceHeight = crop ? side : height;
+  const longest = Math.max(sourceWidth, sourceHeight);
+  const target = Number.isFinite(desiredSide) ? Math.min(longest, Math.max(1, Math.round(desiredSide))) : longest;
+  return {
+    left: crop ? Math.round((width - side) * position.x / 100) : 0,
+    top: crop ? Math.round((height - side) * position.y / 100) : 0,
+    sourceWidth,
+    sourceHeight,
+    width: Math.max(1, Math.round(sourceWidth * target / longest)),
+    height: Math.max(1, Math.round(sourceHeight * target / longest)),
+    changed: sourceWidth !== width || sourceHeight !== height || target !== longest,
+    target,
+    longest
+  };
+}
+
+async function renderImage(source, layout) {
+  if (source.animated || (!layout.changed && source.bytes <= webpThreshold)) return source;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = layout.width;
+    canvas.height = layout.height;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Image editing unavailable');
+    context.imageSmoothingEnabled = false;
+    context.drawImage(source.image, layout.left, layout.top, layout.sourceWidth, layout.sourceHeight,
+      0, 0, canvas.width, canvas.height);
+    const png = layout.changed ? await encodeCanvas(canvas, 'image/png') : null;
+    if (layout.changed && !png) throw new Error('PNG encoding failed');
+    const bytes = png?.size ?? source.bytes;
+    // Some browsers return PNG or lossy WebP for a WebP request.
+    const webp = bytes > webpThreshold ? await encodeCanvas(canvas, 'image/webp', 1).catch(() => null) : null;
+    const losslessWebp = webp?.type === 'image/webp' && webp.size < bytes && await isLosslessWebp(webp);
+    const result = losslessWebp ? webp : png;
+    if (!result) return source;
+    return {data: await readDataUrl(result), width: canvas.width, height: canvas.height,
+      type: result.type, bytes: result.size, losslessWebp};
+  } catch (error) {
+    if (!layout.changed) return source;
+    throw error;
+  }
+}
+
+function imageSummary(image, originalBytes) {
+  const displaySize = bytes => bytes < 1024
+    ? bytes + ' B'
+    : (bytes / 1024).toLocaleString('ja-JP', {maximumFractionDigits: 1}) + ' KB';
+  const format = image.losslessWebp ? '可逆WebP' : image.type.split('/')[1].toUpperCase();
+  const size = originalBytes !== image.bytes ? displaySize(originalBytes) + ' → ' + displaySize(image.bytes) : displaySize(image.bytes);
+  const note = image.animated ? '。動く画像は元の状態で保存します。' : '';
+  return image.width + ' × ' + image.height + 'px・' + format + '・' + size + note;
+}
+
+async function refreshImageDraft() {
+  const source = imageSource;
+  if (!source) return;
+  const readId = ++imageReadId;
+  const crop = byId('image-crop').value === 'square';
+  const position = {size: Number(byId('crop-scale').value), x: Number(byId('crop-x').value), y: Number(byId('crop-y').value)};
+  const resolution = byId('image-resolution');
+  const desiredSide = resolution.valueAsNumber;
+  const layout = imageLayout(source.width, source.height, crop, position, desiredSide);
+  byId('crop-controls').hidden = !crop;
+  byId('crop-x').disabled = layout.sourceWidth === source.width;
+  byId('crop-y').disabled = layout.sourceHeight === source.height;
+  resolution.placeholder = layout.longest + '（元の寸法）';
+  if (Number.isFinite(desiredSide) && desiredSide !== layout.target) resolution.value = layout.target;
+  byId('save-card').disabled = true;
+  byId('image-status').textContent = '画像を処理中…';
+  try {
+    const result = await renderImage(source, layout);
+    if (readId === imageReadId) setDraftImage(result.data, imageSummary(result, source.bytes));
+  } catch {
+    if (readId !== imageReadId) return;
+    byId('save-card').disabled = false;
+    byId('image-status').textContent = '画像を調整できませんでした。プレビューの画像が保存されます。';
+  }
+}
+
+async function loadImageEditor(dataPromise, file = null) {
+  const readId = ++imageReadId;
+  const adjust = byId('image-adjust');
+  adjust.disabled = true;
+  byId('save-card').disabled = true;
+  byId('image-status').textContent = '画像を読み込み中…';
+  try {
+    const data = await dataPromise;
+    if (!isEmbeddedImage(data)) throw new Error('Unsupported image');
+    const image = await decodeImage(data);
+    const type = data.slice(5, data.indexOf(';'));
+    const blob = file ?? new Blob([Uint8Array.from(atob(data.slice(data.indexOf(',') + 1)), char => char.charCodeAt(0))], {type});
+    const animated = await isAnimatedImage(blob, type);
+    if (readId !== imageReadId) return;
+    imageSource = {data, image, width: image.naturalWidth, height: image.naturalHeight, type, bytes: blob.size, animated};
+    resetImageSettings();
+    adjust.hidden = animated;
+    adjust.disabled = false;
+    byId('image-resolution').placeholder = Math.max(imageSource.width, imageSource.height) + '（元の寸法）';
+    if (file && !animated) await refreshImageDraft();
+    else setDraftImage(data, imageSummary(imageSource, blob.size));
+  } catch {
+    if (readId !== imageReadId) return;
+    adjust.disabled = false;
+    imageInput.value = '';
+    byId('save-card').disabled = false;
+    byId('image-status').textContent = '画像を読み込めませんでした。PNG・JPEG・WebP・GIFを選んでください。';
+  }
+}
+
+function showCardEditor(card = null) {
+  editingCardId = card?.id ?? null;
+  byId('edit-card-name').value = card?.name ?? '';
+  byId('edit-card-name').setCustomValidity('');
+  const index = card ? cards.findIndex(existing => existing.id === card.id) : cards.length;
+  byId('edit-card-number').value = String(index + 1);
+  byId('edit-card-number').setCustomValidity('');
+  byId('edit-card-description').value = card?.description ?? '';
+  byId('edit-card-tags').value = card?.tags.join('、') ?? '';
+  resetImageEditor(card?.image ?? '');
+  if (card?.image) void loadImageEditor(card.image);
+  byId('delete-card').hidden = !card;
+  cardForm.hidden = false;
+}
+
+function closeCardEditor() {
+  editingCardId = null;
+  cardPicker.value = '';
+  resetImageEditor();
+  cardForm.hidden = true;
+}
+
+function useCatalog(next) {
+  catalog = next;
+  cards = catalog.cards;
+  cardsById = new Map(cards.map(card => [card.id, card]));
+  for (const deck of decks) {
+    const remainingIds = deck.remaining.map(card => card.id);
+    deck.pool = matchingCards(deck.tags);
+    reconcileDeck(deck, remainingIds);
+  }
+  renderCatalog();
+  renderDeckControls();
+  renderFace();
+}
+
+function applyCatalog(next, message) {
+  useCatalog(next);
+  let saved = false;
+  try {
+    localStorage.setItem(catalogKey, JSON.stringify(catalog));
+    saved = true;
+    setCatalogStatus(message);
+  } catch {
+    setCatalogStatus('このブラウザに保存できませんでした。JSONまたはHTMLで保存してください。');
+  }
+  saveState();
+  return saved;
+}
+
+function newId() {
+  return globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+}
+
+function exportHtml(config) {
+  const marker = '<script id="app-config" type="application/json">';
+  const start = template.indexOf(marker) + marker.length;
+  const end = template.indexOf('<' + '/script>', start);
+  const payload = JSON.stringify({...config, storageId: 'yamafuda-' + newId()}, null, 2).replace(/</g, '\\u003c');
+  return template.slice(0, start) + '\n' + payload + '\n' + template.slice(end);
+}
+
+function saveFile(extension, content, mimeType) {
+  const safeTitle = catalog.title.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'yamafuda';
+  try {
+    const href = URL.createObjectURL(new Blob([content], {type: mimeType}));
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = safeTitle + '.' + extension;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+    setCatalogStatus(extension.toUpperCase() + 'の書き出しを開始しました。');
+  } catch {
+    setCatalogStatus('ファイルを書き出せませんでした。');
+  }
+}
+
+byId('open-catalog').addEventListener('click', () => {
+  byId('catalog-app-title').value = catalog.title;
+  byId('catalog-app-title').setCustomValidity('');
+  renderCardPicker();
+  closeCardEditor();
+  setCatalogStatus('');
+  catalogDialog.showModal();
+});
+byId('close-catalog').addEventListener('click', () => catalogDialog.close());
+
+tagOrderPicker.addEventListener('change', () => renderTagOrder());
+byId('tag-order-up').addEventListener('click', () => moveTag(-1));
+byId('tag-order-down').addEventListener('click', () => moveTag(1));
+
+byId('open-guide').addEventListener('click', () => {
+  renderGuide();
+  byId('guide-dialog').showModal();
+});
+byId('close-guide').addEventListener('click', () => byId('guide-dialog').close());
+guidePicker.addEventListener('change', () => renderGuide());
+byId('guide-prev').addEventListener('click', () => {
+  const card = cards[guidePicker.selectedIndex - 1];
+  if (card) renderGuide(card.id);
+});
+byId('guide-next').addEventListener('click', () => {
+  const card = cards[guidePicker.selectedIndex + 1];
+  if (card) renderGuide(card.id);
+});
+
+byId('catalog-title-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = byId('catalog-app-title');
+  const title = input.value.trim();
+  if (!title) {
+    input.setCustomValidity('アプリタイトルを入力してください。');
+    input.reportValidity();
+    return;
+  }
+  input.value = title;
+  applyCatalog({...catalog, title}, 'タイトルを保存しました。');
+});
+byId('catalog-app-title').addEventListener('input', event => event.currentTarget.setCustomValidity(''));
+byId('edit-card-name').addEventListener('input', event => event.currentTarget.setCustomValidity(''));
+byId('edit-card-number').addEventListener('input', event => event.currentTarget.setCustomValidity(''));
+
+cardPicker.addEventListener('change', () => {
+  const card = cardsById.get(cardPicker.value);
+  if (card) showCardEditor(card);
+  else closeCardEditor();
+});
+byId('new-card').addEventListener('click', () => {
+  cardPicker.value = '';
+  showCardEditor();
+  byId('edit-card-name').focus();
+});
+byId('cancel-card').addEventListener('click', () => {
+  closeCardEditor();
+  byId('new-card').focus();
+});
+imageInput.addEventListener('change', () => {
+  const file = imageInput.files[0];
+  if (file) void loadImageEditor(readDataUrl(file), file);
+});
+byId('image-adjust').addEventListener('change', refreshImageDraft);
+byId('remove-image').addEventListener('click', () => resetImageEditor());
+cardForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (byId('save-card').disabled) return;
+  const input = byId('edit-card-name');
+  const name = input.value.trim();
+  if (!name) {
+    input.setCustomValidity('カードの名前を入力してください。');
+    input.reportValidity();
+    return;
+  }
+  const numberInput = byId('edit-card-number');
+  const hasNumber = numberInput.value !== '';
+  const number = numberInput.valueAsNumber;
+  if (hasNumber && (!Number.isInteger(number) || number < 1)) {
+    numberInput.setCustomValidity('1以上の整数を入力してください。');
+    numberInput.reportValidity();
+    return;
+  }
+  const card = {
+    id: editingCardId ?? 'card-' + newId(),
+    name,
+    description: byId('edit-card-description').value.trim(),
+    tags: uniqueTags(byId('edit-card-tags').value.split(/[,、，]/))
+  };
+  if (draftImage) card.image = draftImage;
+  const updatedCards = cards.filter(existing => existing.id !== card.id);
+  const index = hasNumber ? Math.min(number - 1, updatedCards.length) : updatedCards.length;
+  updatedCards.splice(index, 0, card);
+  const saved = applyCatalog({...catalog, cards: updatedCards}, 'カードを保存しました。');
+  renderCardPicker(saved ? '' : card.id);
+  if (!saved) {
+    showCardEditor(card);
+    return;
+  }
+  closeCardEditor();
+  cardPicker.focus();
+});
+byId('delete-card').addEventListener('click', () => {
+  const card = cardsById.get(editingCardId);
+  if (!card || !window.confirm('「' + card.name + '」を削除しますか？')) return;
+  applyCatalog({...catalog, cards: cards.filter(existing => existing.id !== card.id)}, 'カードを削除しました。');
+  renderCardPicker();
+  closeCardEditor();
+  cardPicker.focus();
+});
+
+byId('export-json').addEventListener('click', () => saveFile('json', JSON.stringify(catalog, null, 2), 'application/json;charset=utf-8'));
+byId('export-html').addEventListener('click', () => saveFile('html', exportHtml(catalog), 'text/html;charset=utf-8'));
+byId('import-json').addEventListener('click', () => catalogFile.click());
+catalogFile.addEventListener('change', async () => {
+  const file = catalogFile.files[0];
+  catalogFile.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+    if (data?.version !== 1) throw new Error('Unsupported catalog version');
+    const loaded = validateCatalog(data);
+    if (!window.confirm('現在のタイトルとカードを、このJSONの内容で置き換えますか？')) return;
+    applyCatalog(loaded, 'JSONを読み込みました。');
+    byId('catalog-app-title').value = catalog.title;
+    byId('catalog-app-title').setCustomValidity('');
+    renderCardPicker();
+    closeCardEditor();
+  } catch {
+    setCatalogStatus('読み込めませんでした。このアプリから保存したJSONファイルを確認してください。');
+  }
+});
+
+const resetAppDialog = byId('reset-app-dialog');
+byId('reset-app').addEventListener('click', () => resetAppDialog.showModal());
+byId('cancel-reset-app').addEventListener('click', () => resetAppDialog.close());
+byId('confirm-reset-app').addEventListener('click', () => {
+  if (!resetAppDialog.open) return;
+  resetAppDialog.close();
+  resetPlayState();
+  useCatalog(validateCatalog(bundledConfig));
+  byId('catalog-app-title').value = catalog.title;
+  byId('catalog-app-title').setCustomValidity('');
+  renderCardPicker();
+  closeCardEditor();
+  try {
+    localStorage.removeItem(storageId + ':deck-setup');
+    localStorage.removeItem(storageId + ':memo');
+    localStorage.removeItem(storageKey);
+    localStorage.removeItem(catalogKey);
+    byId('save-status').textContent = '';
+    setCatalogStatus('このHTMLの初期状態に戻しました。');
+  } catch {
+    setCatalogStatus('画面は初期状態に戻りましたが、ブラウザに保存したデータを消せませんでした。');
+  }
+});
+
+renderCatalog();
+restoreState();
+renderDeckControls();
+renderFace();
+renderHistory();
+renderWakeStatus();
+void syncWakeLock();
+</script>
+</body>
+</html>
