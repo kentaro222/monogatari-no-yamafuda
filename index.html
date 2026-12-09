@@ -1,13 +1,12 @@
 <!doctype html>
-<html lang="ja">
-<head>
+<html lang="ja"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#efe9da">
 <title>物語の山札</title>
-<link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" data-hosted-asset>
-<link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" data-hosted-asset>
-<link rel="manifest" href="./manifest.json" data-hosted-asset>
+
+
+
 <style>
 :root{color-scheme:light;--paper:#fbf8ef;--background:#eee8da;--ink:#252d28;--muted:#5d6357;--line:#d8cfbc;--jade:#21463a;--hover:#315d4d}
 *{box-sizing:border-box}
@@ -177,9 +176,9 @@ summary{cursor:pointer;font-weight:650}
 <main>
 <section class="panel" aria-labelledby="decks-title">
 <div class="panel-head"><h2 id="decks-title">山札</h2><button id="open-deck-dialog" class="subtle" type="button" aria-haspopup="dialog" aria-label="山札を追加">＋ 追加</button></div>
-<p id="decks-empty" class="muted" hidden>タグを選んで山札を追加できます。</p>
+<p id="decks-empty" class="muted" hidden="">タグを選んで山札を追加できます。</p>
 <ul id="decks" class="decks" aria-label="使う山札を選ぶ"></ul>
-<div id="deck-tools" class="deck-tools" hidden>
+<div id="deck-tools" class="deck-tools" hidden="">
 <span id="deck-count" class="count"></span>
 <button id="open-edit-dialog" class="subtle" type="button" aria-haspopup="dialog">設定</button>
 <button id="reset-deck" class="subtle" type="button" aria-label="選択中の山札をリセット">リセット</button>
@@ -195,7 +194,7 @@ summary{cursor:pointer;font-weight:650}
 <section class="panel" aria-labelledby="dice-title">
 <div class="panel-head"><h2 id="dice-title">サイコロ</h2></div>
 <form id="dice-form" class="dice-form">
-<label>上限<input id="dice-limit" type="number" min="1" max="9007199254740991" step="1" inputmode="numeric" value="6" required></label>
+<label>上限<input id="dice-limit" type="number" min="1" max="9007199254740991" step="1" inputmode="numeric" value="6" required=""></label>
 <button class="button" type="submit">振る</button>
 <div class="dice-result"><span class="muted" id="dice-result-label">結果</span><output id="dice-result" for="dice-limit" aria-labelledby="dice-result-label">—</output></div>
 </form>
@@ -204,12 +203,13 @@ summary{cursor:pointer;font-weight:650}
 <summary>履歴 <span id="history-count" class="muted"></span></summary>
 <p id="history-empty" class="muted">めくったカードがここに並びます。</p>
 <ol id="history" class="history-list"></ol>
-<button id="clear" class="subtle remove" type="button" hidden>履歴を消す</button>
+<button id="clear" class="subtle remove" type="button" hidden="">履歴を消す</button>
 </details>
 </div>
 <section class="panel memo-panel" aria-labelledby="memo-title">
 <div class="panel-head"><h2 id="memo-title">メモ</h2></div>
 <textarea id="memo" aria-labelledby="memo-title" rows="3"></textarea>
+<p id="memo-save-status" class="muted memo-status" role="status"></p>
 <p id="save-status" class="muted memo-status" role="status"></p>
 </section>
 <section class="panel session-controls" aria-label="プレイ設定">
@@ -224,7 +224,7 @@ summary{cursor:pointer;font-weight:650}
 <h2 id="pick-title">山札から選ぶ</h2>
 <p id="pick-deck-name" class="muted"></p>
 <form id="pick-card">
-<label class="catalog-field">取るカード<select id="pick-picker" autofocus></select></label>
+<label class="catalog-field">取るカード<select id="pick-picker" autofocus=""></select></label>
 <div id="pick-preview"></div>
 <div class="dialog-actions pick-actions"><div class="dialog-buttons">
 <button id="cancel-pick" class="subtle" type="button">キャンセル</button><button id="confirm-pick" class="button" type="submit">このカードを取る</button>
@@ -257,7 +257,7 @@ summary{cursor:pointer;font-weight:650}
 <dialog id="deck-edit-dialog" class="deck-dialog" aria-labelledby="deck-edit-title">
 <h2 id="deck-edit-title">山札の設定</h2>
 <form id="edit-deck">
-<label class="deck-name-field">山札の名前<input id="edit-deck-name" type="text" maxlength="32" required></label>
+<label class="deck-name-field">山札の名前<input id="edit-deck-name" type="text" maxlength="32" required=""></label>
 <fieldset class="choices">
 <legend>絞り込みタグ</legend>
 <p class="muted">選んだタグをすべて持つカードが入ります。</p>
@@ -270,16 +270,17 @@ summary{cursor:pointer;font-weight:650}
 </fieldset>
 <p class="muted">絞り込みタグを外して保存すると山札をリセットします。除外タグの変更は残りのカードに反映されます。</p>
 <p id="edit-deck-preview" class="muted" role="status"></p>
+<p id="edit-deck-message" class="form-message" role="status"></p>
 <div class="dialog-actions"><button id="remove-deck" class="subtle remove" type="button">山札を外す</button><div class="dialog-buttons">
-<button id="cancel-edit" class="subtle" type="button">キャンセル</button><button class="button" type="submit">保存</button>
+<button id="cancel-edit" class="subtle" type="button">キャンセル</button><button id="confirm-edit-deck" class="button" type="submit">保存</button>
 </div></div>
 </form>
 </dialog>
 <dialog id="catalog-dialog" class="deck-dialog catalog-dialog" aria-labelledby="catalog-title">
-<div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="close-catalog" class="subtle" type="button" autofocus>閉じる</button></div>
+<div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="close-catalog" class="subtle" type="button" autofocus="">閉じる</button></div>
 <p id="catalog-status" class="muted catalog-status" role="status"></p>
 <form id="catalog-title-form" class="catalog-row">
-<label>アプリタイトル<input id="catalog-app-title" type="text" maxlength="80" required></label>
+<label>アプリタイトル<input id="catalog-app-title" type="text" maxlength="80" required=""></label>
 <button class="subtle" type="submit">タイトルを保存</button>
 </form>
 <section class="catalog-section" aria-labelledby="catalog-cards-title">
@@ -288,21 +289,21 @@ summary{cursor:pointer;font-weight:650}
 <label>編集するカード<select id="card-picker"></select></label>
 <button id="new-card" class="button" type="button">＋ 新規</button>
 </div>
-<form id="card-form" hidden>
+<form id="card-form" hidden="">
 <div class="catalog-row catalog-field card-identity">
-<label>名前<input id="edit-card-name" type="text" maxlength="80" required></label>
+<label>名前<input id="edit-card-name" type="text" maxlength="80" required=""></label>
 <label>カード番号<input id="edit-card-number" type="number" min="1" step="1" inputmode="numeric" placeholder="最後尾" aria-describedby="card-number-help"></label>
 </div>
 <p id="card-number-help" class="muted">指定した位置に差し込みます。空欄なら最後尾です。</p>
 <div class="catalog-field image-editor">
-<img id="edit-image-preview" class="image-preview" alt="登録する画像のプレビュー" hidden>
+<img id="edit-image-preview" class="image-preview" alt="登録する画像のプレビュー" hidden="">
 <label>画像（任意）<input id="edit-card-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-<button id="remove-image" class="subtle" type="button" hidden>画像を外す</button>
+<button id="remove-image" class="subtle" type="button" hidden="">画像を外す</button>
 </div>
-<fieldset id="image-adjust" class="image-adjust" hidden>
+<fieldset id="image-adjust" class="image-adjust" hidden="">
 <legend>画像を調整</legend>
 <label>切り抜き<select id="image-crop"><option value="original">そのまま</option><option value="square">1:1に切り抜く</option></select></label>
-<div id="crop-controls" class="crop-controls" hidden>
+<div id="crop-controls" class="crop-controls" hidden="">
 <label>残す範囲<input id="crop-scale" type="range" min="10" max="100" value="100"></label>
 <label>左右の位置<input id="crop-x" type="range" min="0" max="100" value="50"></label>
 <label>上下の位置<input id="crop-y" type="range" min="0" max="100" value="50"></label>
@@ -312,7 +313,7 @@ summary{cursor:pointer;font-weight:650}
 <p id="image-status" class="muted catalog-status" role="status"></p>
 <label class="catalog-field">説明<textarea id="edit-card-description" rows="3" maxlength="2000"></textarea></label>
 <label class="catalog-field">タグ<input id="edit-card-tags" type="text" placeholder="人物、街" aria-describedby="card-tag-help"></label>
-<p id="card-tag-help" class="muted">タグは「、」で区切ります。タグがないカードは山札に入りません。</p>
+<p id="card-tag-help" class="muted">タグは「、」で区切ります。区切り文字を含むタグは ["街、村"] のように入力できます。タグがないカードは山札に入りません。</p>
 <div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button></div></div>
 </form>
 <details class="catalog-section">
@@ -348,7 +349,7 @@ summary{cursor:pointer;font-weight:650}
 </div>
 <p class="muted">HTMLには、今のタイトルとカードを初期データとして組み込みます。</p>
 <p id="import-status" class="muted catalog-status" role="status"></p>
-<input id="catalog-file" type="file" accept=".json,application/json" hidden>
+<input id="catalog-file" type="file" accept=".json,application/json" hidden="">
 </section>
 <section class="catalog-section" aria-labelledby="catalog-reset-title">
 <h3 id="catalog-reset-title">初期状態に戻す</h3>
@@ -360,12 +361,12 @@ summary{cursor:pointer;font-weight:650}
 <h2 id="reset-app-title">アプリ全体をリセットしますか？</h2>
 <p id="reset-app-summary">このブラウザで編集・読み込みしたカードやタイトル、山札、履歴、メモが消え、このHTMLを開いたときの初期状態に戻ります。</p>
 <div class="dialog-actions catalog-field"><div class="dialog-buttons">
-<button id="cancel-reset-app" class="subtle" type="button" autofocus>キャンセル</button>
+<button id="cancel-reset-app" class="subtle" type="button" autofocus="">キャンセル</button>
 <button id="confirm-reset-app" class="button danger" type="button">リセットする</button>
 </div></div>
 </dialog>
 <dialog id="guide-dialog" class="deck-dialog catalog-dialog" aria-labelledby="guide-title">
-<div class="panel-head"><h2 id="guide-title">カード図鑑</h2><button id="close-guide" class="subtle" type="button" autofocus>閉じる</button></div>
+<div class="panel-head"><h2 id="guide-title">カード図鑑</h2><button id="close-guide" class="subtle" type="button" autofocus="">閉じる</button></div>
 <label class="catalog-field">見るカード<select id="guide-picker"></select></label>
 <div class="guide-navigation">
 <button id="guide-prev" class="subtle" type="button">前へ</button>
@@ -376,31 +377,41 @@ summary{cursor:pointer;font-weight:650}
 </dialog>
 <script id="app-config" type="application/json">
 {
+  "version": 1,
   "title": "物語の山札",
-  "storageId": "tabi-no-yamafuda",
-  "tagOrder": ["場所", "人物", "エネミー", "街", "村", "フィールド", "ダンジョン", "建物", "商業", "鍛冶", "農業", "漁業", "草原", "森", "遺跡", "洞窟", "宿"],
-  "cards": [
-    {"id": "card-01", "name": "重戦士", "tags": ["人物", "街", "フィールド"], "description": "重い鎧と大盾で仲間を守る。正面からの攻撃には強いが、素早い動きは苦手。"},
-    {"id": "card-02", "name": "僧侶", "tags": ["人物", "街", "村"], "description": "祈りで傷を癒やし、仲間を支える。身を守る術には乏しい。"},
-    {"id": "card-03", "name": "武道家", "tags": ["人物", "街", "村"], "description": "徒手空拳での戦いを得意とする。動きは速いが、防御に難がある。"},
-    {"id": "card-04", "name": "狩人", "tags": ["人物", "村", "フィールド", "森"], "description": "弓と足跡を読む技に長ける。狭い場所での戦いは苦手。"},
-    {"id": "card-05", "name": "商人", "tags": ["人物", "街", "村", "商業"], "description": "品物の値打ちを見抜き、交渉がうまい。荒事には慣れていない。"},
-    {"id": "card-06", "name": "盗賊", "tags": ["人物", "街", "ダンジョン"], "description": "鍵開けや忍び足が得意。正面からの戦いは避ける。"},
-    {"id": "card-07", "name": "ゴブリン", "tags": ["エネミー", "ダンジョン", "フィールド", "洞窟"], "description": "小柄ですばしこい。単独では臆病だが、群れになると大胆になる。"},
-    {"id": "card-08", "name": "オオカミ", "tags": ["エネミー", "フィールド", "森", "草原"], "description": "嗅覚に優れ、群れで動く。火の近くには寄りつきにくい。"},
-    {"id": "card-09", "name": "スライム", "tags": ["エネミー", "ダンジョン", "洞窟"], "description": "湿った場所に棲む。動きは遅いが、狭い隙間を通り抜けられる。"},
-    {"id": "card-10", "name": "山賊", "tags": ["エネミー", "フィールド", "森"], "description": "街道で旅人を狙う。地の利を生かすが、装備は粗末。"},
-    {"id": "card-11", "name": "商業が盛んな街", "tags": ["場所", "街", "商業"], "description": "広場には各地から来た商人が店を並べる。"},
-    {"id": "card-12", "name": "鍛冶が盛んな街", "tags": ["場所", "街", "鍛冶"], "description": "朝早くから、通りに槌の音が響く。"},
-    {"id": "card-13", "name": "果樹栽培が盛んな村", "tags": ["場所", "村", "農業"], "description": "家々の軒先に、果物を干す棚が並ぶ。"},
-    {"id": "card-14", "name": "漁業が盛んな村", "tags": ["場所", "村", "漁業"], "description": "水辺には小舟が並び、軒先には漁網が干してある。"},
-    {"id": "card-15", "name": "風の強い草原", "tags": ["場所", "フィールド", "草原"], "description": "背の高い草が風になびき、遠くの丘まで見渡せる。"},
-    {"id": "card-16", "name": "木立の深い森", "tags": ["場所", "フィールド", "森"], "description": "木漏れ日の下を、水の浅い小川が流れる。"},
-    {"id": "card-17", "name": "水が流れ込む地下遺跡", "tags": ["場所", "ダンジョン", "遺跡"], "description": "奥へ進むほど、壁の彫刻が水に沈んでいる。"},
-    {"id": "card-18", "name": "奥行きのある洞窟", "tags": ["場所", "ダンジョン", "洞窟"], "description": "入口は広いが、奥には人ひとり通れるほどの道が続く。"},
-    {"id": "card-19", "name": "街道沿いの宿", "tags": ["場所", "建物", "街", "村", "フィールド", "宿"], "description": "広い食堂があり、夕方には旅人が集まる。"},
-    {"id": "card-20", "name": "小さな鍛冶場", "tags": ["場所", "建物", "街", "村", "鍛冶"], "description": "店先に、修理を待つ農具や馬蹄が並ぶ。"}
-  ]
+  "cards": [],
+  "tagOrder": [
+    "場所",
+    "人物",
+    "エネミー",
+    "魔物",
+    "職業",
+    "キャラクター",
+    "フィールド",
+    "ダンジョン",
+    "街",
+    "村",
+    "城",
+    "動物",
+    "敵",
+    "アイテム",
+    "装備",
+    "イベント",
+    "ホラー",
+    "ルノルマンカード",
+    "建物",
+    "商業",
+    "鍛冶",
+    "農業",
+    "漁業",
+    "草原",
+    "森",
+    "遺跡",
+    "洞窟",
+    "アクセサリー",
+    "宿"
+  ],
+  "storageId": "yamafuda-12755774-a6c4-494e-a988-fbfc881ff1e0"
 }
 </script>
 <script>
@@ -412,12 +423,13 @@ const template = '<!doctype html>\n' + templateDocument.outerHTML;
 const bundledConfig = JSON.parse(byId('app-config').textContent);
 const {storageId} = bundledConfig;
 const catalogKey = storageId + ':catalog-v1';
-let catalog = loadCatalog();
+const storageKey = storageId + ':play-state-v1';
+const memoKey = storageId + ':play-memo-v1';
+let {catalog, revision: catalogRevision, catalogId, state: catalogState} = loadCatalog();
 let cards = catalog.cards;
 let cardsById = new Map(cards.map(card => [card.id, card]));
 const decks = new Set();
 const history = [];
-const storageKey = storageId + ':play-state-v1';
 let nextDeckId = 1;
 let shown = null;
 let activeDeck = null;
@@ -425,6 +437,9 @@ let wakeWanted = false;
 let wakeLock = null;
 let requestingWake = false;
 let wakeBlocked = false;
+let memoTimer = null;
+let memoPending = false;
+let legacyMemo;
 
 function isEmbeddedImage(value) {
   return typeof value === 'string' && /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
@@ -453,11 +468,17 @@ function validateCatalog(data) {
 function loadCatalog() {
   try {
     const stored = localStorage.getItem(catalogKey);
-    if (stored !== null) return validateCatalog(JSON.parse(stored));
+    if (stored !== null) {
+      const data = JSON.parse(stored);
+      if (typeof data?.revision === 'string' && typeof data.catalogId === 'string') {
+        return {catalog: validateCatalog(data.catalog), revision: data.revision, catalogId: data.catalogId, state: data.state};
+      }
+      return {catalog: validateCatalog(data), revision: null, catalogId: storageId};
+    }
   } catch {
     // Fall back to the catalog packaged with the app.
   }
-  return validateCatalog(bundledConfig);
+  return {catalog: validateCatalog(bundledConfig), revision: null, catalogId: storageId};
 }
 
 function element(tag, className, text) {
@@ -476,10 +497,15 @@ function shuffle(pool) {
   return shuffled;
 }
 
+function playKey() {
+  return catalogRevision === null ? storageKey : storageKey + ':' + catalogRevision;
+}
+
 function loadState() {
   try {
-    const stored = localStorage.getItem(storageKey);
+    const stored = localStorage.getItem(playKey());
     if (stored !== null) return JSON.parse(stored) ?? {};
+    if (catalogRevision !== null) return catalogState ?? {};
     if (storageId !== 'tabi-no-yamafuda') return {};
     const oldDecks = JSON.parse(localStorage.getItem(storageId + ':deck-setup'));
     const oldMemo = localStorage.getItem(storageId + ':memo');
@@ -496,36 +522,72 @@ function loadState() {
     });
     return {decks: migratedDecks, memo: oldMemo ?? '', migrated: true};
   } catch {
-    return {};
+    return catalogState ?? {};
   }
 }
 
-function drawRecord({deck, card}) {
-  return {deckId: deck.id, deckName: deck.name, cardId: card.id, cardName: card.name, description: card.description};
+function drawRecord(entry) {
+  const {deck, card} = entry;
+  return {deckId: deck.id, deckName: deck.name, cardId: card.id, cardName: card.name,
+    description: card.description, catalogId: entry.catalogId};
+}
+
+function captureState(savedDecks = decks) {
+  const diceResult = Number(byId('dice-result').value);
+  return {
+    decks: Array.from(savedDecks, ({id, tags, excludedTags, name, drawn, remaining}) => ({
+      id, tags, excludedTags, name,
+      remaining: remaining.map(card => card.id),
+      drawn: [...drawn]
+    })),
+    nextDeckId,
+    selectedDeckId: activeDeck?.id ?? null,
+    history: history.map(drawRecord),
+    shown: shown ? drawRecord(shown) : null,
+    memo: legacyMemo,
+    diceLimit: byId('dice-limit').value,
+    diceResult: Number.isSafeInteger(diceResult) && diceResult > 0 ? diceResult : null,
+    wakeWanted
+  };
 }
 
 function saveState() {
   try {
-    const diceResult = Number(byId('dice-result').value);
-    const state = {
-      decks: [...decks].map(({id, tags, excludedTags, name, drawn, remaining}) => ({
-        id, tags, excludedTags, name,
-        remaining: remaining.map(card => card.id),
-        drawn: [...drawn]
-      })),
-      nextDeckId,
-      selectedDeckId: activeDeck?.id ?? null,
-      history: history.map(drawRecord),
-      shown: shown ? drawRecord(shown) : null,
-      memo: byId('memo').value,
-      diceLimit: byId('dice-limit').value,
-      diceResult: Number.isSafeInteger(diceResult) && diceResult > 0 ? diceResult : null,
-      wakeWanted
-    };
-    localStorage.setItem(storageKey, JSON.stringify(state));
+    localStorage.setItem(playKey(), JSON.stringify(captureState()));
     byId('save-status').textContent = '';
   } catch {
     byId('save-status').textContent = 'プレイの状態をこのブラウザに保存できませんでした。';
+  }
+}
+
+function saveMemo() {
+  clearTimeout(memoTimer);
+  memoTimer = null;
+  if (!memoPending) return;
+  try {
+    localStorage.setItem(memoKey, byId('memo').value);
+    memoPending = false;
+    legacyMemo = undefined;
+    byId('memo-save-status').textContent = '';
+  } catch {
+    byId('memo-save-status').textContent = 'メモをこのブラウザに保存できませんでした。';
+  }
+}
+
+function restoreMemo(state) {
+  let stored = null;
+  try {
+    stored = localStorage.getItem(memoKey);
+  } catch {
+    // The memo in legacy play state is still available as a fallback.
+  }
+  if (stored !== null) {
+    byId('memo').value = stored;
+  } else if (typeof state.memo === 'string') {
+    legacyMemo = state.memo;
+    byId('memo').value = legacyMemo;
+    memoPending = true;
+    saveMemo();
   }
 }
 
@@ -539,17 +601,23 @@ function restoreState() {
   if (decksById.has(state.selectedDeckId)) selectDeck(decksById.get(state.selectedDeckId), true);
 
   function restoreDraw(record) {
+    const entryCatalogId = typeof record?.catalogId === 'string' ? record.catalogId : storageId;
     const card = typeof record?.cardName === 'string' && typeof record.description === 'string'
       ? {id: record.cardId, name: record.cardName, description: record.description}
-      : cardsById.get(record?.cardId);
+      : entryCatalogId === catalogId ? cardsById.get(record?.cardId) : null;
     if (!card) return null;
     const deck = decksById.get(record.deckId) ?? {id: record.deckId, name: record.deckName ?? '山札'};
-    return {deck, card};
+    return {deck, card, catalogId: entryCatalogId};
   }
 
-  if (Array.isArray(state.history)) history.push(...state.history.map(restoreDraw).filter(Boolean));
+  if (Array.isArray(state.history)) {
+    for (const record of state.history) {
+      const entry = restoreDraw(record);
+      if (entry) history.push(entry);
+    }
+  }
   shown = restoreDraw(state.shown);
-  if (typeof state.memo === 'string') byId('memo').value = state.memo;
+  restoreMemo(state);
   if (typeof state.diceLimit === 'string') byId('dice-limit').value = state.diceLimit;
   if (Number.isSafeInteger(state.diceResult) && state.diceResult > 0) byId('dice-result').value = state.diceResult;
   wakeWanted = state.wakeWanted === true;
@@ -568,7 +636,7 @@ function renderFace() {
     return;
   }
   const {card} = shown;
-  const image = cardsById.get(card.id)?.image ?? '';
+  const image = shown.catalogId === catalogId ? cardsById.get(card.id)?.image ?? '' : '';
   face.replaceChildren(createCardFace(card, image));
 }
 
@@ -593,24 +661,32 @@ function show(entry) {
   saveState();
 }
 
-function renderHistory() {
+function updateHistoryControls() {
   byId('history-count').textContent = history.length + '枚';
   byId('clear').hidden = history.length === 0;
   byId('history-empty').hidden = history.length > 0;
-  byId('history').replaceChildren(...history.map(entry => {
-    const row = document.createElement('li');
-    const button = element('button', 'history-button', '');
-    button.type = 'button';
-    button.append(element('span', 'history-name', entry.card.name),
-      element('span', 'history-filter muted', entry.deck.name));
-    button.addEventListener('click', () => show(entry));
-    row.append(button);
-    return row;
-  }));
 }
 
-function matchingCards(tags) {
-  return cards.filter(card => card.tags.length > 0 && tags.every(tag => card.tags.includes(tag)));
+function createHistoryRow(entry) {
+  const row = document.createElement('li');
+  const button = element('button', 'history-button', '');
+  button.type = 'button';
+  button.append(element('span', 'history-name', entry.card.name),
+    element('span', 'history-filter muted', entry.deck.name));
+  button.addEventListener('click', () => show(entry));
+  row.append(button);
+  return row;
+}
+
+function renderHistory() {
+  const rows = document.createDocumentFragment();
+  for (const entry of history) rows.append(createHistoryRow(entry));
+  byId('history').replaceChildren(rows);
+  updateHistoryControls();
+}
+
+function matchingCards(tags, sourceCards = cards) {
+  return sourceCards.filter(card => card.tags.length > 0 && tags.every(tag => card.tags.includes(tag)));
 }
 
 function nextDeckName() {
@@ -628,8 +704,9 @@ function sameTags(first, second) {
   return first.length === second.length && first.every(tag => second.includes(tag));
 }
 
-function hasDuplicate(tags, excludedTags) {
-  return [...decks].some(deck => sameTags(deck.tags, tags) && sameTags(deck.excludedTags, excludedTags));
+function hasDuplicate(tags, excludedTags, ignoredDeck = null) {
+  return [...decks].some(deck => deck !== ignoredDeck &&
+    sameTags(deck.tags, tags) && sameTags(deck.excludedTags, excludedTags));
 }
 
 function canDraw(card, excludedTags) {
@@ -760,11 +837,12 @@ function takeCard(deck, index) {
   if (!candidate || !canDraw(candidate, deck.excludedTags)) return false;
   const [card] = deck.remaining.splice(index, 1);
   deck.drawn.add(card.id);
-  const entry = {deck, card};
+  const entry = {deck, card, catalogId};
   history.unshift(entry);
   renderDeckControls();
   show(entry);
-  renderHistory();
+  byId('history').prepend(createHistoryRow(entry));
+  updateHistoryControls();
   return true;
 }
 
@@ -844,8 +922,13 @@ byId('add-deck').addEventListener('submit', event => {
 byId('add-deck').addEventListener('change', updateDeckDialog);
 
 function updateEditDeckDialog() {
-  const total = candidateCount(selectedTags(editIncludeChoices), selectedTags(editExcludeChoices));
+  const tags = selectedTags(editIncludeChoices);
+  const excludedTags = selectedTags(editExcludeChoices);
+  const total = candidateCount(tags, excludedTags);
+  const duplicate = hasDuplicate(tags, excludedTags, activeDeck);
   byId('edit-deck-preview').textContent = '候補 ' + total + ' 枚';
+  byId('confirm-edit-deck').disabled = duplicate;
+  byId('edit-deck-message').textContent = duplicate ? 'この条件の山札はすでにあります。' : '';
 }
 
 byId('open-edit-dialog').addEventListener('click', () => {
@@ -873,6 +956,10 @@ byId('edit-deck').addEventListener('submit', event => {
   }
   const tags = selectedTags(editIncludeChoices);
   const excludedTags = selectedTags(editExcludeChoices);
+  if (hasDuplicate(tags, excludedTags, activeDeck)) {
+    updateEditDeckDialog();
+    return;
+  }
   const removedFilter = activeDeck.tags.some(tag => !tags.includes(tag));
   activeDeck.name = name;
   activeDeck.button.textContent = name;
@@ -901,7 +988,16 @@ byId('remove-deck').addEventListener('click', () => {
   announce(removed.name + 'を外しました。');
 });
 
-byId('memo').addEventListener('input', saveState);
+byId('memo').addEventListener('input', () => {
+  memoPending = true;
+  clearTimeout(memoTimer);
+  memoTimer = setTimeout(saveMemo, 300);
+});
+byId('memo').addEventListener('blur', saveMemo);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveMemo();
+});
+window.addEventListener('pagehide', saveMemo);
 
 byId('clear').addEventListener('click', () => {
   history.length = 0;
@@ -998,6 +1094,9 @@ function resetPlayState() {
 byId('reset-session').addEventListener('click', () => {
   if (!window.confirm('山札、履歴、メモ、サイコロの状態を消して最初から始めますか？')) return;
   resetPlayState();
+  legacyMemo = '';
+  memoPending = true;
+  saveMemo();
   saveState();
   announce('プレイの状態をリセットしました。');
 });
@@ -1122,6 +1221,10 @@ function reorderCatalog(list, from, boundary, moving = [from]) {
     {...catalog, tagOrder: items.concat(catalog.tagOrder.filter(tag => !availableTags.includes(tag)))};
   const scroll = list.scrollTop;
   const saved = applyCatalog(next, '並び順を保存しました。');
+  if (!saved) {
+    byId(statusId).textContent = 'このブラウザに保存できませんでした。';
+    return;
+  }
   if (before && number.value === String(before)) number.value = String(after);
   renderCardPicker(editingCardId ?? '');
   list.scrollTop = scroll;
@@ -1129,7 +1232,7 @@ function reorderCatalog(list, from, boundary, moving = [from]) {
   focusedRow.lastElementChild.focus({preventScroll:true});
   focusedRow.scrollIntoView({block:'nearest'});
   const count = moving.length > 1 ? moving.length + '枚を' : '';
-  byId(statusId).textContent = saved ? count + (to + 1) + '番目から並べました。' : 'このブラウザに保存できませんでした。';
+  byId(statusId).textContent = count + (to + 1) + '番目から並べました。';
 }
 
 function enableSorting(list) {
@@ -1431,7 +1534,7 @@ function showCardEditor(card = null) {
   byId('edit-card-number').value = String(index + 1);
   byId('edit-card-number').setCustomValidity('');
   byId('edit-card-description').value = card?.description ?? '';
-  byId('edit-card-tags').value = card?.tags.join('、') ?? '';
+  byId('edit-card-tags').value = formatTagsForInput(card?.tags ?? []);
   resetImageEditor(card?.image ?? '');
   if (card?.image) void loadImageEditor(card.image);
   byId('delete-card').hidden = !card;
@@ -1445,32 +1548,51 @@ function closeCardEditor() {
   cardForm.hidden = true;
 }
 
-function useCatalog(next) {
+function useCatalog(next, updatedDecks = []) {
   catalog = next;
   cards = catalog.cards;
   cardsById = new Map(cards.map(card => [card.id, card]));
-  for (const deck of decks) {
-    const remainingIds = deck.remaining.map(card => card.id);
-    deck.pool = matchingCards(deck.tags);
-    reconcileDeck(deck, remainingIds);
-  }
+  for (const [deck, {pool, drawn, remaining}] of updatedDecks) Object.assign(deck, {pool, drawn, remaining});
   renderCatalog();
   renderDeckControls();
   renderFace();
 }
 
-function applyCatalog(next, message) {
-  useCatalog(next);
-  let saved = false;
-  try {
-    localStorage.setItem(catalogKey, JSON.stringify(catalog));
-    saved = true;
-    setCatalogStatus(message);
-  } catch {
-    setCatalogStatus('このブラウザに保存できませんでした。JSONまたはHTMLで保存してください。');
+function applyCatalog(next, message, {replacing = false} = {}) {
+  const updatedDecks = new Map();
+  for (const deck of decks) {
+    const pool = matchingCards(deck.tags, next.cards);
+    const updated = { ...deck, pool, drawn: replacing ? new Set() : deck.drawn };
+    reconcileDeck(updated, replacing ? [] : deck.remaining.map(card => card.id));
+    updatedDecks.set(deck, updated);
   }
-  saveState();
-  return saved;
+  const previousPlayKey = playKey();
+  const snapshot = {
+    catalog: next,
+    revision: newId(),
+    catalogId: replacing ? newId() : catalogId,
+    state: captureState(updatedDecks.values())
+  };
+  try {
+    // Commit the catalog and matching play state in one write. Further play
+    // changes use the new revision's key without rewriting card images.
+    localStorage.setItem(catalogKey, JSON.stringify(snapshot));
+  } catch {
+    setCatalogStatus('このブラウザに保存できませんでした。変更は反映されていません。');
+    return false;
+  }
+  catalogRevision = snapshot.revision;
+  catalogId = snapshot.catalogId;
+  catalogState = snapshot.state;
+  useCatalog(next, updatedDecks);
+  byId('save-status').textContent = '';
+  setCatalogStatus(message);
+  try {
+    localStorage.removeItem(previousPlayKey);
+  } catch {
+    // An older revision's play state cannot override this snapshot.
+  }
+  return true;
 }
 
 function newId() {
@@ -1523,7 +1645,24 @@ byId('select-all-cards').addEventListener('change', event => {
 byId('bulk-tags').addEventListener('input', updateBulkControls);
 
 function tagsFromInput(value) {
+  const trimmed = value.trim();
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    try {
+      const tags = JSON.parse(trimmed);
+      if (Array.isArray(tags) && tags.every(tag => typeof tag === 'string')) return uniqueTags(tags);
+    } catch {
+      // A plain-text tag can contain brackets.
+    }
+  }
   return uniqueTags(value.split(/[,、，]/));
+}
+
+function formatTagsForInput(tags) {
+  const joined = tags.join('、');
+  const parsed = tagsFromInput(joined);
+  return !/[\r\n]/.test(joined) && tags.length === parsed.length && tags.every((tag, index) => tag === parsed[index])
+    ? joined
+    : JSON.stringify(tags);
 }
 
 function editTagsInBulk(remove) {
@@ -1544,7 +1683,7 @@ function editTagsInBulk(remove) {
   });
   const message = changed ? changed + '枚のタグを更新しました。' : '変更対象のタグはありませんでした。';
   const saved = !changed || applyCatalog({...catalog, cards: updated}, message);
-  if (changed && editorMatches) tagInput.value = cardsById.get(editingCardId).tags.join('、');
+  if (saved && changed && editorMatches) tagInput.value = formatTagsForInput(cardsById.get(editingCardId).tags);
   byId('bulk-status').textContent = saved ? message : 'このブラウザに保存できませんでした。';
 }
 
@@ -1553,10 +1692,12 @@ byId('bulk-remove-tags').addEventListener('click', () => editTagsInBulk(true));
 byId('bulk-delete-cards').addEventListener('click', () => {
   const count = selectedCards.size;
   if (!count || !window.confirm('選んだ' + count + '枚のカードを削除しますか？')) return;
-  closeCardEditor();
   const message = count + '枚のカードを削除しました。';
   const saved = applyCatalog({...catalog, cards: cards.filter(card => !selectedCards.has(card.id))}, message);
-  renderCardPicker();
+  if (saved) {
+    closeCardEditor();
+    renderCardPicker();
+  }
   byId('bulk-status').textContent = saved ? message : 'このブラウザに保存できませんでした。';
 });
 
@@ -1640,18 +1781,15 @@ cardForm.addEventListener('submit', event => {
   const index = hasNumber ? Math.min(number - 1, updatedCards.length) : updatedCards.length;
   updatedCards.splice(index, 0, card);
   const saved = applyCatalog({...catalog, cards: updatedCards}, 'カードを保存しました。');
-  renderCardPicker(saved ? '' : card.id);
-  if (!saved) {
-    showCardEditor(card);
-    return;
-  }
+  if (!saved) return;
+  renderCardPicker();
   closeCardEditor();
   cardPicker.focus();
 });
 byId('delete-card').addEventListener('click', () => {
   const card = cardsById.get(editingCardId);
   if (!card || !window.confirm('「' + card.name + '」を削除しますか？')) return;
-  applyCatalog({...catalog, cards: cards.filter(existing => existing.id !== card.id)}, 'カードを削除しました。');
+  if (!applyCatalog({...catalog, cards: cards.filter(existing => existing.id !== card.id)}, 'カードを削除しました。')) return;
   renderCardPicker();
   closeCardEditor();
   cardPicker.focus();
@@ -1690,10 +1828,12 @@ function appendJsonCards(data) {
     const number = byId('edit-card-number');
     const useNewEnd = !cardForm.hidden && !editingCardId && number.value === String(cards.length + 1);
     saved = applyCatalog({...catalog, cards: cards.concat(additions)}, message);
-    if (useNewEnd) number.value = String(cards.length + 1);
-    renderCardPicker(editingCardId ?? '');
+    if (saved) {
+      if (useNewEnd) number.value = String(cards.length + 1);
+      renderCardPicker(editingCardId ?? '');
+    }
   }
-  byId('import-status').textContent = saved ? message : 'カードを追加しましたが、このブラウザに保存できませんでした。';
+  byId('import-status').textContent = saved ? message : 'カードをこのブラウザに保存できませんでした。';
 }
 
 byId('append-json').addEventListener('click', () => chooseCatalogFile('append'));
@@ -1713,8 +1853,9 @@ catalogFile.addEventListener('change', async () => {
     if (data?.version !== 1) throw new Error('Unsupported catalog version');
     const loaded = validateCatalog(data);
     if (!window.confirm('現在のタイトルとカードを、このJSONの内容で置き換えますか？')) return;
-    const saved = applyCatalog(loaded, 'JSONを読み込みました。');
+    const saved = applyCatalog(loaded, 'JSONを読み込みました。', {replacing: true});
     byId('import-status').textContent = saved ? 'JSONを読み込みました。' : 'このブラウザに保存できませんでした。';
+    if (!saved) return;
     byId('catalog-app-title').value = catalog.title;
     byId('catalog-app-title').setCustomValidity('');
     renderCardPicker();
@@ -1730,6 +1871,14 @@ byId('cancel-reset-app').addEventListener('click', () => resetAppDialog.close())
 byId('confirm-reset-app').addEventListener('click', () => {
   if (!resetAppDialog.open) return;
   resetAppDialog.close();
+  const previousPlayKey = playKey();
+  clearTimeout(memoTimer);
+  memoTimer = null;
+  memoPending = false;
+  legacyMemo = undefined;
+  catalogRevision = null;
+  catalogId = storageId;
+  catalogState = undefined;
   resetPlayState();
   useCatalog(validateCatalog(bundledConfig));
   byId('catalog-app-title').value = catalog.title;
@@ -1739,9 +1888,12 @@ byId('confirm-reset-app').addEventListener('click', () => {
   try {
     localStorage.removeItem(storageId + ':deck-setup');
     localStorage.removeItem(storageId + ':memo');
+    localStorage.removeItem(memoKey);
     localStorage.removeItem(storageKey);
+    if (previousPlayKey !== storageKey) localStorage.removeItem(previousPlayKey);
     localStorage.removeItem(catalogKey);
     byId('save-status').textContent = '';
+    byId('memo-save-status').textContent = '';
     setCatalogStatus('このHTMLの初期状態に戻しました。');
   } catch {
     setCatalogStatus('画面は初期状態に戻りましたが、ブラウザに保存したデータを消せませんでした。');
@@ -1755,6 +1907,4 @@ renderFace();
 renderHistory();
 renderWakeStatus();
 void syncWakeLock();
-</script>
-</body>
-</html>
+</script></body></html>
