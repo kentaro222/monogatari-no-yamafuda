@@ -377,41 +377,12 @@ summary{cursor:pointer;font-weight:650}
 </dialog>
 <script id="app-config" type="application/json">
 {
-  "version": 1,
+  "version": 2,
   "title": "物語の山札",
   "cards": [],
-  "tagOrder": [
-    "場所",
-    "人物",
-    "エネミー",
-    "魔物",
-    "職業",
-    "キャラクター",
-    "フィールド",
-    "ダンジョン",
-    "街",
-    "村",
-    "城",
-    "動物",
-    "敵",
-    "アイテム",
-    "装備",
-    "イベント",
-    "ホラー",
-    "ルノルマンカード",
-    "建物",
-    "商業",
-    "鍛冶",
-    "農業",
-    "漁業",
-    "草原",
-    "森",
-    "遺跡",
-    "洞窟",
-    "アクセサリー",
-    "宿"
-  ],
-  "storageId": "yamafuda-12755774-a6c4-494e-a988-fbfc881ff1e0"
+  "tagOrder": [],
+  "images": [],
+  "storageId": "yamafuda-beb4966f-64fb-4738-9894-abe6efeda864"
 }
 </script>
 <script>
@@ -419,8 +390,8 @@ const byId = id => document.getElementById(id);
 // HTML downloads remain usable as a single file.
 const templateDocument = document.documentElement.cloneNode(true);
 templateDocument.querySelectorAll('link[data-hosted-asset]').forEach(link => link.remove());
-const template = '<!doctype html>\n' + templateDocument.outerHTML;
 const bundledConfig = JSON.parse(byId('app-config').textContent);
+templateDocument.querySelector('#app-config').textContent = '';
 const {storageId} = bundledConfig;
 const catalogKey = storageId + ':catalog-v1';
 const storageKey = storageId + ':play-state-v1';
@@ -446,8 +417,15 @@ function isEmbeddedImage(value) {
 }
 
 function validateCatalog(data) {
+  if (data?.version != null && data.version !== 1 && data.version !== 2) {
+    throw new Error('Unsupported catalog version');
+  }
   const title = typeof data?.title === 'string' ? data.title.trim() : '';
   if (!title || title.length > 80 || !Array.isArray(data.cards)) throw new Error('Invalid catalog');
+  const images = data.version === 2 ? data.images : null;
+  if (data.version === 2 && (!Array.isArray(images) || !images.every(isEmbeddedImage))) {
+    throw new Error('Invalid image table');
+  }
   const ids = new Set();
   const cards = data.cards.map(card => {
     const id = typeof card?.id === 'string' ? card.id.trim() : '';
@@ -456,13 +434,36 @@ function validateCatalog(data) {
         card.description.length > 2000 || !Array.isArray(card.tags) || card.tags.some(tag => typeof tag !== 'string')) {
       throw new Error('Invalid card');
     }
-    if (card.image != null && card.image !== '' && !isEmbeddedImage(card.image)) throw new Error('Invalid card image');
+    let image = card.image;
+    if (images) {
+      if (image != null || (card.imageIndex !== undefined &&
+          (!Number.isInteger(card.imageIndex) || card.imageIndex < 0 || card.imageIndex >= images.length))) {
+        throw new Error('Invalid card image reference');
+      }
+      image = images[card.imageIndex];
+    } else if (image != null && image !== '' && !isEmbeddedImage(image)) {
+      throw new Error('Invalid card image');
+    }
     ids.add(id);
     const entry = {id, name, description: card.description, tags: uniqueTags(card.tags)};
-    if (card.image) entry.image = card.image;
+    if (image) entry.image = image;
     return entry;
   });
-  return {version: 1, title, cards, tagOrder: uniqueTags(data.tagOrder)};
+  return {title, cards, tagOrder: uniqueTags(data.tagOrder)};
+}
+
+function serializeCatalog({title, cards, tagOrder}) {
+  const images = [];
+  const imageIndexes = new Map();
+  const serializedCards = cards.map(({image, ...card}) => {
+    if (!image) return card;
+    if (!imageIndexes.has(image)) {
+      imageIndexes.set(image, images.length);
+      images.push(image);
+    }
+    return {...card, imageIndex: imageIndexes.get(image)};
+  });
+  return {version: 2, title, cards: serializedCards, tagOrder, images};
 }
 
 function loadCatalog() {
@@ -1568,7 +1569,7 @@ function applyCatalog(next, message, {replacing = false} = {}) {
   }
   const previousPlayKey = playKey();
   const snapshot = {
-    catalog: next,
+    catalog: serializeCatalog(next),
     revision: newId(),
     catalogId: replacing ? newId() : catalogId,
     state: captureState(updatedDecks.values())
@@ -1600,11 +1601,12 @@ function newId() {
 }
 
 function exportHtml(config) {
-  const marker = '<script id="app-config" type="application/json">';
-  const start = template.indexOf(marker) + marker.length;
-  const end = template.indexOf('<' + '/script>', start);
-  const payload = JSON.stringify({...config, storageId: 'yamafuda-' + newId()}, null, 2).replace(/</g, '\\u003c');
-  return template.slice(0, start) + '\n' + payload + '\n' + template.slice(end);
+  const payload = {...serializeCatalog(config), storageId: 'yamafuda-' + newId()};
+  templateDocument.querySelector('title').textContent = config.title;
+  templateDocument.querySelector('#app-title').textContent = config.title;
+  templateDocument.querySelector('#app-config').textContent =
+    '\n' + JSON.stringify(payload, null, 2).replace(/</g, '\\u003c') + '\n';
+  return '<!doctype html>\n' + templateDocument.outerHTML;
 }
 
 function saveFile(extension, content, mimeType) {
@@ -1795,7 +1797,8 @@ byId('delete-card').addEventListener('click', () => {
   cardPicker.focus();
 });
 
-byId('export-json').addEventListener('click', () => saveFile('json', JSON.stringify(catalog, null, 2), 'application/json;charset=utf-8'));
+byId('export-json').addEventListener('click', () => saveFile('json',
+  JSON.stringify(serializeCatalog(catalog), null, 2), 'application/json;charset=utf-8'));
 byId('export-html').addEventListener('click', () => saveFile('html', exportHtml(catalog), 'text/html;charset=utf-8'));
 function chooseCatalogFile(mode) {
   catalogFile.dataset.mode = mode;
@@ -1803,10 +1806,11 @@ function chooseCatalogFile(mode) {
 }
 
 function appendJsonCards(data) {
-  if (data?.version != null && data.version !== 1) throw new Error('Unsupported catalog version');
   const entries = Array.isArray(data) ? data : data?.cards;
   if (!Array.isArray(entries)) throw new Error('Invalid card list');
   const incoming = validateCatalog({
+    version: data.version,
+    images: data.images,
     title: catalog.title,
     cards: entries.map(card => ({
       ...card, id: 'card-' + newId(), description: card?.description ?? '', tags: card?.tags ?? []
@@ -1850,7 +1854,7 @@ catalogFile.addEventListener('change', async () => {
       appendJsonCards(data);
       return;
     }
-    if (data?.version !== 1) throw new Error('Unsupported catalog version');
+    if (data?.version !== 1 && data?.version !== 2) throw new Error('Unsupported catalog version');
     const loaded = validateCatalog(data);
     if (!window.confirm('現在のタイトルとカードを、このJSONの内容で置き換えますか？')) return;
     const saved = applyCatalog(loaded, 'JSONを読み込みました。', {replacing: true});
