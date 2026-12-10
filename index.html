@@ -70,6 +70,8 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;a
 .sort-list{list-style:none;padding:0;margin:8px 0;max-height:min(45vh,20rem);overflow:auto;overscroll-behavior:contain}
 .sort-row{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .sort-row label{display:flex;align-items:center;gap:8px;flex:1;color:var(--ink);cursor:pointer}
+.tag-edit-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.tag-edit-trigger .muted{flex:none}
 .sort-row input{width:20px;height:20px;flex:none;accent-color:var(--jade)}
 .sort-handle{flex:none;min-width:44px;margin-left:auto;touch-action:none;cursor:grab;user-select:none}
 .sort-handle:active{cursor:grabbing}
@@ -314,6 +316,10 @@ summary{cursor:pointer;font-weight:650}
 <label class="catalog-field">説明<textarea id="edit-card-description" rows="3" maxlength="2000"></textarea></label>
 <label class="catalog-field">タグ<input id="edit-card-tags" type="text" placeholder="人物、街" aria-describedby="card-tag-help"></label>
 <p id="card-tag-help" class="muted">タグは「、」で区切ります。区切り文字を含むタグは ["街、村"] のように入力できます。タグがないカードは山札に入りません。</p>
+<div class="catalog-row catalog-field">
+<label>登録済みのタグ<select id="card-tag-picker"></select></label>
+<button id="attach-card-tag" class="subtle" type="button" disabled="">付ける</button>
+</div>
 <div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button></div></div>
 </form>
 <details class="catalog-section">
@@ -334,9 +340,18 @@ summary{cursor:pointer;font-weight:650}
 </details>
 </section>
 <details class="catalog-section">
-<summary>タグの並び順</summary>
+<summary>タグ管理</summary>
+<button id="new-tag" class="button" type="button">＋ 新規タグ</button>
+<form id="tag-form" hidden="">
+<label class="catalog-field">タグ名<textarea id="edit-tag-name" rows="1" required=""></textarea></label>
+<div class="dialog-actions catalog-field">
+<button id="delete-tag" class="subtle remove" type="button">タグを削除</button>
+<div class="dialog-buttons"><button id="cancel-tag" class="subtle" type="button">キャンセル</button><button class="button" type="submit">タグを保存</button></div>
+</div>
+</form>
 <p id="tag-sort-help" class="muted">右端のつまみを上下にドラッグするか、上下矢印キーで動かします。</p>
 <ol id="tag-sort-list" class="sort-list" aria-label="タグの並び順"></ol>
+<p id="tags-empty" class="muted">タグがありません。</p>
 <p id="tag-sort-status" class="muted catalog-status" role="status"></p>
 </details>
 <section class="catalog-section" aria-labelledby="catalog-files-title">
@@ -347,7 +362,7 @@ summary{cursor:pointer;font-weight:650}
 <button id="import-json" class="button danger" type="button">JSONで置き換える</button>
 <button id="export-html" class="button" type="button">HTMLを保存</button>
 </div>
-<p class="muted">HTMLには、今のタイトルとカードを初期データとして組み込みます。</p>
+<p class="muted">HTMLには、今のタイトル・カード・タグを初期データとして組み込みます。</p>
 <p id="import-status" class="muted catalog-status" role="status"></p>
 <input id="catalog-file" type="file" accept=".json,application/json" hidden="">
 </section>
@@ -449,7 +464,11 @@ function validateCatalog(data) {
     if (image) entry.image = image;
     return entry;
   });
-  return {title, cards, tagOrder: uniqueTags(data.tagOrder)};
+  return {title, cards, tagOrder: collectTags(uniqueTags(data.tagOrder), cards)};
+}
+
+function collectTags(order, sourceCards) {
+  return [...new Set([...order, ...sourceCards.flatMap(card => card.tags)])];
 }
 
 function serializeCatalog({title, cards, tagOrder}) {
@@ -533,7 +552,7 @@ function drawRecord(entry) {
     description: card.description, catalogId: entry.catalogId};
 }
 
-function captureState(savedDecks = decks) {
+function captureState(savedDecks = decks, displayed = shown) {
   const diceResult = Number(byId('dice-result').value);
   return {
     decks: Array.from(savedDecks, ({id, tags, excludedTags, name, drawn, remaining}) => ({
@@ -544,7 +563,7 @@ function captureState(savedDecks = decks) {
     nextDeckId,
     selectedDeckId: activeDeck?.id ?? null,
     history: history.map(drawRecord),
-    shown: shown ? drawRecord(shown) : null,
+    shown: displayed ? drawRecord(displayed) : null,
     memo: legacyMemo,
     diceLimit: byId('dice-limit').value,
     diceResult: Number.isSafeInteger(diceResult) && diceResult > 0 ? diceResult : null,
@@ -706,6 +725,7 @@ function sameTags(first, second) {
 }
 
 function hasDuplicate(tags, excludedTags, ignoredDeck = null) {
+  if (ignoredDeck && sameTags(ignoredDeck.tags, tags) && sameTags(ignoredDeck.excludedTags, excludedTags)) return false;
   return [...decks].some(deck => deck !== ignoredDeck &&
     sameTags(deck.tags, tags) && sameTags(deck.excludedTags, excludedTags));
 }
@@ -786,7 +806,7 @@ function addDeck(setup, {restoring = false} = {}) {
 function makeTagChoices(id, selected = []) {
   const group = byId(id);
   const choices = [];
-  const tags = new Set([...availableTags, ...selected]);
+  const tags = new Set([...catalog.tagOrder, ...selected]);
   const labels = [...tags].map(tag => {
     const label = element('label', 'choice', '');
     const input = element('input', 'sr-only', '');
@@ -801,20 +821,19 @@ function makeTagChoices(id, selected = []) {
   return choices;
 }
 
-let availableTags, includeChoices, addExcludeChoices, editIncludeChoices, editExcludeChoices;
+let includeChoices, addExcludeChoices, editIncludeChoices, editExcludeChoices;
 
 function renderCatalog() {
   document.title = catalog.title;
   byId('app-title').textContent = catalog.title;
   byId('total').textContent = 'カード ' + cards.length + ' 枚';
-  const usedTags = new Set(cards.flatMap(card => card.tags));
-  availableTags = [...new Set([...catalog.tagOrder, ...usedTags])].filter(tag => usedTags.has(tag));
   includeChoices = makeTagChoices('tag-choices');
   addExcludeChoices = makeTagChoices('add-exclude-choices');
-  byId('decks-empty').textContent = availableTags.length
+  byId('decks-empty').textContent = cards.some(card => card.tags.length)
     ? 'タグを選んで山札を追加できます。'
     : 'カード管理からタグ付きのカードを追加できます。';
   renderSortLists();
+  renderTagManagement();
   renderGuide();
 }
 
@@ -1110,8 +1129,12 @@ const imageInput = byId('edit-card-image');
 const guidePicker = byId('guide-picker');
 const cardSortList = byId('card-sort-list');
 const tagSortList = byId('tag-sort-list');
+const tagForm = byId('tag-form');
+const tagNameInput = byId('edit-tag-name');
+const cardTagPicker = byId('card-tag-picker');
 const selectedCards = new Set();
 let editingCardId = null;
+let editingTag = null;
 let draftImage = '';
 let imageSource = null;
 let imageReadId = 0;
@@ -1197,18 +1220,39 @@ function renderSortLists() {
     row.append(label, handle);
     return row;
   }));
-  tagSortList.replaceChildren(...availableTags.map(tag => {
-    const {row, handle} = sortRow(tag, 'tag-sort-help');
-    row.append(element('span', '', tag), handle);
-    return row;
-  }));
   updateBulkControls();
+}
+
+function renderTagManagement() {
+  const counts = new Map();
+  for (const card of cards) {
+    for (const tag of card.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  const rows = document.createDocumentFragment();
+  for (const tag of catalog.tagOrder) {
+    const {row, handle} = sortRow(tag, 'tag-sort-help');
+    const edit = element('button', 'subtle tag-edit-trigger', '');
+    edit.type = 'button';
+    edit.append(element('span', '', tag), element('span', 'muted', (counts.get(tag) ?? 0) + '枚'));
+    edit.addEventListener('click', () => showTagEditor(tag));
+    row.append(edit, handle);
+    rows.append(row);
+  }
+  tagSortList.replaceChildren(rows);
+  const hasTags = catalog.tagOrder.length > 0;
+  byId('tags-empty').hidden = hasTags;
+  renderOrderedPicker(cardTagPicker, [
+    {value: '', label: hasTags ? 'タグを選択' : 'タグがありません'},
+    ...catalog.tagOrder.map(tag => ({value: tag, label: tag}))
+  ], '');
+  cardTagPicker.disabled = !hasTags;
+  byId('attach-card-tag').disabled = true;
 }
 
 function reorderCatalog(list, from, boundary, moving = [from]) {
   if (boundary < 0 || boundary > list.children.length) return;
   const isCardList = list === cardSortList;
-  const original = isCardList ? cards : availableTags;
+  const original = isCardList ? cards : catalog.tagOrder;
   const movingIndexes = new Set(moving);
   const items = original.filter((_, index) => !movingIndexes.has(index));
   const to = boundary - moving.filter(index => index < boundary).length;
@@ -1218,8 +1262,7 @@ function reorderCatalog(list, from, boundary, moving = [from]) {
   const number = byId('edit-card-number');
   const before = cards.findIndex(card => card.id === editingCardId) + 1;
   const after = isCardList ? items.findIndex(card => card.id === editingCardId) + 1 : before;
-  const next = isCardList ? {...catalog, cards: items} :
-    {...catalog, tagOrder: items.concat(catalog.tagOrder.filter(tag => !availableTags.includes(tag)))};
+  const next = isCardList ? {...catalog, cards: items} : {...catalog, tagOrder: items};
   const scroll = list.scrollTop;
   const saved = applyCatalog(next, '並び順を保存しました。');
   if (!saved) {
@@ -1536,6 +1579,8 @@ function showCardEditor(card = null) {
   byId('edit-card-number').setCustomValidity('');
   byId('edit-card-description').value = card?.description ?? '';
   byId('edit-card-tags').value = formatTagsForInput(card?.tags ?? []);
+  cardTagPicker.value = '';
+  byId('attach-card-tag').disabled = true;
   resetImageEditor(card?.image ?? '');
   if (card?.image) void loadImageEditor(card.image);
   byId('delete-card').hidden = !card;
@@ -1553,18 +1598,27 @@ function useCatalog(next, updatedDecks = []) {
   catalog = next;
   cards = catalog.cards;
   cardsById = new Map(cards.map(card => [card.id, card]));
-  for (const [deck, {pool, drawn, remaining}] of updatedDecks) Object.assign(deck, {pool, drawn, remaining});
+  for (const [deck, {tags, excludedTags, pool, drawn, remaining}] of updatedDecks) {
+    Object.assign(deck, {tags, excludedTags, pool, drawn, remaining});
+  }
   renderCatalog();
   renderDeckControls();
   renderFace();
 }
 
-function applyCatalog(next, message, {replacing = false} = {}) {
+function applyCatalog(next, message, {replacing = false, tagChange} = {}) {
+  next = {...next, tagOrder: collectTags(next.tagOrder, next.cards)};
   const updatedDecks = new Map();
+  let nextShown = shown;
   for (const deck of decks) {
-    const pool = matchingCards(deck.tags, next.cards);
-    const updated = { ...deck, pool, drawn: replacing ? new Set() : deck.drawn };
-    reconcileDeck(updated, replacing ? [] : deck.remaining.map(card => card.id));
+    const tags = tagChange ? changeTags(deck.tags, tagChange) : deck.tags;
+    const excludedTags = tagChange ? changeTags(deck.excludedTags, tagChange) : deck.excludedTags;
+    const resetForTagDeletion = tagChange?.to === null && deck.tags.includes(tagChange.from);
+    const reset = replacing || resetForTagDeletion;
+    if (resetForTagDeletion && shown?.deck === deck) nextShown = null;
+    const pool = matchingCards(tags, next.cards);
+    const updated = {...deck, tags, excludedTags, pool, drawn: reset ? new Set() : deck.drawn};
+    reconcileDeck(updated, reset ? [] : deck.remaining.map(card => card.id));
     updatedDecks.set(deck, updated);
   }
   const previousPlayKey = playKey();
@@ -1572,7 +1626,7 @@ function applyCatalog(next, message, {replacing = false} = {}) {
     catalog: serializeCatalog(next),
     revision: newId(),
     catalogId: replacing ? newId() : catalogId,
-    state: captureState(updatedDecks.values())
+    state: captureState(updatedDecks.values(), nextShown)
   };
   try {
     // Commit the catalog and matching play state in one write. Further play
@@ -1585,6 +1639,7 @@ function applyCatalog(next, message, {replacing = false} = {}) {
   catalogRevision = snapshot.revision;
   catalogId = snapshot.catalogId;
   catalogState = snapshot.state;
+  shown = nextShown;
   useCatalog(next, updatedDecks);
   byId('save-status').textContent = '';
   setCatalogStatus(message);
@@ -1631,8 +1686,10 @@ byId('open-catalog').addEventListener('click', () => {
   byId('catalog-app-title').setCustomValidity('');
   renderCardPicker();
   closeCardEditor();
+  closeTagEditor();
   setCatalogStatus('');
   byId('import-status').textContent = '';
+  byId('tag-sort-status').textContent = '';
   catalogDialog.showModal();
 });
 byId('close-catalog').addEventListener('click', () => catalogDialog.close());
@@ -1666,6 +1723,105 @@ function formatTagsForInput(tags) {
     ? joined
     : JSON.stringify(tags);
 }
+
+function showTagEditor(tag = null) {
+  editingTag = tag;
+  tagNameInput.value = tag ?? '';
+  tagNameInput.setCustomValidity('');
+  byId('delete-tag').hidden = tag === null;
+  byId('tag-sort-status').textContent = '';
+  tagForm.hidden = false;
+  tagNameInput.focus();
+}
+
+function closeTagEditor() {
+  editingTag = null;
+  tagForm.hidden = true;
+}
+
+function changeTags(tags, {from, to}) {
+  if (!tags.includes(from)) return tags;
+  return to === null
+    ? tags.filter(tag => tag !== from)
+    : [...new Set(tags.map(tag => tag === from ? to : tag))];
+}
+
+function saveTagChange(next, message, tagChange) {
+  const saved = applyCatalog(next, message, {tagChange});
+  byId('tag-sort-status').textContent = saved ? message : 'このブラウザに保存できませんでした。';
+  if (!saved) return;
+  if (tagChange) {
+    for (const id of ['edit-card-tags', 'bulk-tags']) {
+      const input = byId(id);
+      const tags = tagsFromInput(input.value);
+      if (tags.includes(tagChange.from)) input.value = formatTagsForInput(changeTags(tags, tagChange));
+    }
+    updateBulkControls();
+  }
+  closeTagEditor();
+  byId('new-tag').focus();
+}
+
+function updateTag(from, to) {
+  const tagChange = {from, to};
+  const updatedCards = cards.map(card => {
+    const tags = changeTags(card.tags, tagChange);
+    return tags === card.tags ? card : {...card, tags};
+  });
+  const message = to === null ? 'タグ「' + from + '」を削除しました。' :
+    'タグ「' + from + '」を「' + to + '」に変更しました。';
+  saveTagChange({...catalog, cards: updatedCards, tagOrder: changeTags(catalog.tagOrder, tagChange)},
+    message, tagChange);
+}
+
+byId('new-tag').addEventListener('click', () => showTagEditor());
+byId('cancel-tag').addEventListener('click', () => {
+  closeTagEditor();
+  byId('new-tag').focus();
+});
+tagNameInput.addEventListener('input', () => tagNameInput.setCustomValidity(''));
+tagForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = tagNameInput.value.trim();
+  if (!name || (name !== editingTag && catalog.tagOrder.includes(name))) {
+    tagNameInput.setCustomValidity(name ? '同じ名前のタグがすでにあります。' : 'タグ名を入力してください。');
+    tagNameInput.reportValidity();
+    return;
+  }
+  if (editingTag === null) {
+    saveTagChange({...catalog, tagOrder: [...catalog.tagOrder, name]}, 'タグ「' + name + '」を追加しました。');
+  } else if (name !== editingTag) {
+    updateTag(editingTag, name);
+  } else {
+    closeTagEditor();
+    byId('new-tag').focus();
+  }
+});
+
+byId('delete-tag').addEventListener('click', () => {
+  const tag = editingTag;
+  if (tag === null) return;
+  const count = cards.filter(card => card.tags.includes(tag)).length;
+  const affectedDecks = [...decks].filter(deck => deck.tags.includes(tag) || deck.excludedTags.includes(tag));
+  const deckNames = affectedDecks.map(deck => '「' + deck.name + '」' +
+    (deck.tags.includes(tag) ? '（引いた状態をリセット）' : '')).join('、');
+  const message = 'タグ「' + tag + '」を削除しますか？\nカード ' + count + '枚から外れます。\n山札への影響 ' +
+    (deckNames || 'なし');
+  if (window.confirm(message)) updateTag(tag, null);
+});
+
+cardTagPicker.addEventListener('change', () => {
+  byId('attach-card-tag').disabled = !cardTagPicker.value;
+});
+byId('attach-card-tag').addEventListener('click', () => {
+  const tag = cardTagPicker.value;
+  if (cardTagPicker.disabled || !tag) return;
+  const input = byId('edit-card-tags');
+  input.value = formatTagsForInput(uniqueTags([...tagsFromInput(input.value), tag]));
+  cardTagPicker.value = '';
+  byId('attach-card-tag').disabled = true;
+  cardTagPicker.focus();
+});
 
 function editTagsInBulk(remove) {
   const tags = tagsFromInput(byId('bulk-tags').value);
@@ -1808,14 +1964,16 @@ function chooseCatalogFile(mode) {
 function appendJsonCards(data) {
   const entries = Array.isArray(data) ? data : data?.cards;
   if (!Array.isArray(entries)) throw new Error('Invalid card list');
-  const incoming = validateCatalog({
+  const incomingCatalog = validateCatalog({
     version: data.version,
     images: data.images,
+    tagOrder: data.tagOrder,
     title: catalog.title,
     cards: entries.map(card => ({
       ...card, id: 'card-' + newId(), description: card?.description ?? '', tags: card?.tags ?? []
     }))
-  }).cards;
+  });
+  const incoming = incomingCatalog.cards;
   const signature = card => JSON.stringify([
     card.name.trim(), card.description.trim().replace(/\r\n/g, '\n'), [...card.tags].sort(), card.image ?? ''
   ]);
@@ -1826,12 +1984,15 @@ function appendJsonCards(data) {
     seen.add(key);
     return true;
   });
-  const message = additions.length + '枚を追加し、重複' + (incoming.length - additions.length) + '枚を省きました。';
+  const tagOrder = [...new Set([...catalog.tagOrder, ...incomingCatalog.tagOrder])];
+  const newTags = tagOrder.length - catalog.tagOrder.length;
+  const message = additions.length + '枚を追加し、重複' + (incoming.length - additions.length) + '枚を省きました。' +
+    (newTags ? 'タグを' + newTags + '件追加しました。' : '');
   let saved = true;
-  if (additions.length) {
+  if (additions.length || newTags) {
     const number = byId('edit-card-number');
     const useNewEnd = !cardForm.hidden && !editingCardId && number.value === String(cards.length + 1);
-    saved = applyCatalog({...catalog, cards: cards.concat(additions)}, message);
+    saved = applyCatalog({...catalog, cards: cards.concat(additions), tagOrder}, message);
     if (saved) {
       if (useNewEnd) number.value = String(cards.length + 1);
       renderCardPicker(editingCardId ?? '');
@@ -1856,7 +2017,7 @@ catalogFile.addEventListener('change', async () => {
     }
     if (data?.version !== 1 && data?.version !== 2) throw new Error('Unsupported catalog version');
     const loaded = validateCatalog(data);
-    if (!window.confirm('現在のタイトルとカードを、このJSONの内容で置き換えますか？')) return;
+    if (!window.confirm('現在のタイトル・カード・タグを、このJSONの内容で置き換えますか？')) return;
     const saved = applyCatalog(loaded, 'JSONを読み込みました。', {replacing: true});
     byId('import-status').textContent = saved ? 'JSONを読み込みました。' : 'このブラウザに保存できませんでした。';
     if (!saved) return;
@@ -1864,6 +2025,8 @@ catalogFile.addEventListener('change', async () => {
     byId('catalog-app-title').setCustomValidity('');
     renderCardPicker();
     closeCardEditor();
+    closeTagEditor();
+    byId('tag-sort-status').textContent = '';
   } catch {
     byId('import-status').textContent = '読み込めませんでした。JSONの形式を確認してください。';
   }
@@ -1889,6 +2052,8 @@ byId('confirm-reset-app').addEventListener('click', () => {
   byId('catalog-app-title').setCustomValidity('');
   renderCardPicker();
   closeCardEditor();
+  closeTagEditor();
+  byId('tag-sort-status').textContent = '';
   try {
     localStorage.removeItem(storageId + ':deck-setup');
     localStorage.removeItem(storageId + ':memo');
