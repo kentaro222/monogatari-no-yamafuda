@@ -2,7 +2,7 @@
 <html lang="ja"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#efe9da">
+<meta name="theme-color" content="#19372f">
 <title>物語の山札</title>
 
 
@@ -143,23 +143,10 @@ input:focus-visible,textarea:focus-visible{outline:2px solid #975627;outline-off
 .result{min-height:82px;padding-top:10px}
 #result-title{flex:none}
 #shown-filter{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-face{
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-start;
-  gap:11px;
-  width:min(100%,14.5rem);
-  min-height:16rem;
-  margin:12px auto 5px;
-  padding:19px 17px;
-  border:1px solid #a68e5e;
-  border-radius:11px;
-  background:#f7eed9;
-  box-shadow:inset 0 0 0 4px #f7eed9,inset 0 0 0 5px #d7c39b,0 3px 8px #3d352a24;
-}
-.card-name{font-size:1.23rem;line-height:1.4;overflow-wrap:anywhere;padding-bottom:8px;border-bottom:1px solid #cdb889}
-.card-art{display:block;width:100%;aspect-ratio:1 / 1;object-fit:contain;image-rendering:pixelated}
-.card-text{font-size:.875rem;white-space:pre-line;overflow-wrap:anywhere}
+.card-face{display:flex;flex-direction:column;border-radius:11px}
+.card-name{font-family:var(--serif);font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.card-art{display:block;image-rendering:pixelated}
+.card-text{white-space:pre-line;overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:650}
 .history-list{list-style:none;padding:0;margin:6px 0 0}
 .history-list li{border-top:1px solid var(--line)}
@@ -168,7 +155,7 @@ summary{cursor:pointer;font-weight:650}
 .history-filter{text-align:right}
 #clear{margin-top:6px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-@media(max-width:690px){main{grid-template-columns:minmax(0,1fr);gap:8px}.result-column{gap:8px}.card-face{width:min(100%,12rem);min-height:13rem;margin:6px auto 0}#total{display:none}.header-actions{gap:1px}}
+@media(max-width:690px){main{grid-template-columns:minmax(0,1fr);gap:8px}.result-column{gap:8px}#total{display:none}.header-actions{gap:1px}}
 @media(max-width:360px){.panel{padding:9px}.subtle{padding:3px 4px}.deck-tools{gap:3px}.deck-tools button{min-width:44px}.deck-tools .button{min-width:44px;padding-inline:7px}}
 [hidden]{display:none!important}
 header,.header-actions{flex-wrap:wrap}
@@ -236,12 +223,194 @@ main{margin-top:12px}
 #card-sort-list:is(.thumb,.full){grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}
 #card-sort-list.full{grid-template-columns:1fr}
 }
+/* Illustrated catalogue */
+html:has(#folio[open]){overflow:hidden;scrollbar-gutter:auto}
+#folio,#reader{
+ --gilt:#e3c994;--book:#19372f;--serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;
+ background:radial-gradient(ellipse at top,#2c5144,transparent 76%),var(--book);
+ color:#fff6df;border:0;padding:0;overscroll-behavior:contain
+}
+#folio{width:100%;height:100%;max-width:none;max-height:none;margin:0;overflow:auto;padding-bottom:50px;background-attachment:fixed}
+#folio::backdrop{background:#19372f}
+#reader::backdrop{background:#041913d9;backdrop-filter:blur(4px)}
+.folio-bar,#folio-grid,.folio-line,#folio-tags{width:min(1320px,93%);margin:auto}
+.folio-bar{display:flex;align-items:center;gap:15px;padding:21px 0 17px}
+.folio-title{display:flex;gap:14px;align-items:center;margin-right:auto;min-width:0}
+.folio-title small{color:var(--gilt);letter-spacing:.16em;display:block;overflow-wrap:anywhere}
+.folio-title h2{font:700 1.55rem/1.4 var(--serif);letter-spacing:.12em}
+.rose{color:var(--gilt);font-size:32px;width:45px;line-height:43px;flex:none;text-align:center;border:1px solid #c8ac70;border-radius:50%;outline:1px solid #c8ac7077;outline-offset:3px}
+.folio-controls,#reader nav{display:flex;align-items:center;gap:9px}
+.folio-bar button,#reader button,#folio-query,#folio-clear{background:#142f2866;color:#fff6df;border:1px solid #d1c19766;min-height:39px;padding:6px 14px;border-radius:7px;font-size:.89rem;white-space:nowrap}
+#folio-query{font-family:inherit;width:clamp(150px,21vw,280px);color-scheme:dark}
+#folio-query::placeholder{color:#dedbc9}
+#folio #folio-exit{border-color:transparent;background:none}
+#folio :is(button,input):focus-visible,#reader button:focus-visible{outline:2px solid #fae5aa;outline-offset:3px}
+.folio-bar button:hover,#reader button:hover,#folio-clear:hover,#folio [aria-expanded=true],#folio [aria-pressed=true],#reader [aria-pressed=true]{background:#ebd7aa;color:#163a30}
+#folio-tags{background:#fbf5e8;border-radius:9px;padding:14px;color:#1c382e;max-height:42dvh;overflow:auto}
+#folio-tags p{margin-bottom:9px;font-size:.84rem}
+.folio-line{display:flex;align-items:center;gap:14px;color:var(--gilt);letter-spacing:.1em;font-size:.83rem;margin-bottom:18px;min-height:32px}
+.folio-line:before,.folio-line:after{content:"";height:1px;background:linear-gradient(to right,transparent,#d4b880aa);flex:1}
+.folio-line:after{transform:rotate(180deg)}
+#folio-clear{min-height:30px;font-size:.8rem;padding:3px 9px}
+#folio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:clamp(16px,2vw,30px);align-items:stretch}
+#folio-empty{text-align:center;padding:50px 12px;color:#eeddb8}
+.plate{position:relative;border:0;background:none;padding:0;display:flex;min-width:0;text-align:left;border-radius:11px;content-visibility:auto;contain-intrinsic-size:auto 330px;overflow:visible}
+.card-face{
+ color:#302c21;margin:0;width:100%;min-width:0;min-height:0;gap:0;
+ border:1px solid #e6d2a7;--card-rim:inset 0 0 0 5px #f7ebd0,inset 0 0 0 6px #af8a4f,inset 0 0 0 9px #f8efd9,inset 0 0 0 10px #d7bd89;box-shadow:var(--card-rim),0 5px 14px #05150e66;
+ background:radial-gradient(ellipse at center,#fffaf0,#f7edd6 75%,#eddbb7);
+ font-family:var(--serif);padding:19px 20px 15px;align-items:center
+}
+.plate .card-face{transition:transform .18s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.plate:hover .card-face{transform:translateY(-4px)}}
+.card-name{width:100%;text-align:center;border:none;padding:0;color:#244639;font-size:1.18rem;letter-spacing:.045em}
+#folio :is(.card-name,.card-text){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card-art{width:100%;height:138px;object-fit:contain;margin:6px 0}
+ .card-text{
+  width:100%;text-align:left;color:#241f19;
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo","Yu Gothic Medium","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+  font-weight:500;font-size:.9375rem;line-height:1.8;letter-spacing:.025em;
+}
+#folio .card-text{-webkit-line-clamp:6}
+.filigree,.plate-no{display:flex;align-items:center;justify-content:center;gap:7px;color:#a48349;width:100%;font:12px/1.2 Georgia,serif}
+.filigree{margin:0 0 8px}
+.filigree:before,.filigree:after{content:"";height:1px;background:linear-gradient(to right,transparent,#bb995b);width:38%}
+.filigree:after{transform:scaleX(-1)}
+.plate-no{margin-top:auto;padding-top:12px;letter-spacing:.16em;color:#866836;font-size:11px}
+.plate-no:before,.plate-no:after{content:"";height:1px;width:16px;background:#b69a69}
+.plate.marked:after{content:"";position:absolute;right:12px;top:0;background:#923c29;width:13px;height:25px;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.emblem{margin:17px auto 15px;width:74px;height:74px;display:grid;place-items:center;border:1px solid #bc9c62;border-radius:50%;outline:1px solid #d3b880;outline-offset:4px;color:#a58449;font:48px/1 Georgia,serif}
+#reader{border-radius:15px;width:min(440px,96vw);max-width:none;max-height:96dvh;border:1px solid #ad9869;padding:0 15px}
+#reader nav{justify-content:space-between;padding:12px 0;position:sticky;top:0;background:#214137;z-index:1}
+#reader nav:last-child{top:auto;bottom:0}
+#reader button:disabled{opacity:.38}
+#reader .card-face{padding:26px 29px}
+#reader .card-art{height:clamp(110px,33dvh,310px)}
+#reader .card-name{font-size:1.5rem}
+#reader .card-text{font-size:1.125rem}
+#reader-count{font-size:.87rem;color:var(--gilt)}
+@media(max-width:760px){
+ .folio-bar{flex-wrap:wrap;gap:10px;padding:14px 0 9px}
+ .folio-title{max-width:calc(100% - 85px)}.rose{font-size:26px;width:34px;line-height:32px}
+ .folio-title h2{font-size:1.22rem}.folio-title small{font-size:.69rem}
+ .folio-controls{order:3;width:100%;gap:6px}
+ #folio-query{flex:1;min-width:0}
+ .folio-bar button,#folio-query{padding-inline:9px}
+ .folio-line{margin-bottom:8px;font-size:.77rem}
+ #folio-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+ #folio .card-face{padding:16px 14px 13px}
+ #folio .card-art{height:min(29vw,138px)}
+ #folio .card-name{font-size:1rem}
+ #folio .card-text{font-size:.875rem}
+ .plate-no{padding-top:8px}
+}
+@media(max-width:345px){#folio-grid{grid-template-columns:1fr}}
+.folio-bar{position:sticky;top:0;z-index:2;background:#214337;width:100%;padding-inline:max(3.5%,calc((100% - 1320px)/2));box-shadow:0 1px 0 #eed4a72b}
+#folio-grid .plate{scroll-margin-top:110px;min-height:345px}
+@media(max-width:760px){#folio-grid .plate{scroll-margin-top:136px;min-height:305px}}
+@media(max-height:480px){.folio-bar{position:relative}#folio-grid .plate{scroll-margin-top:0}}
+/* Study, play table and editor */
+:root{--serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;--gilt:#e3c994;--paper:#fbf6e9;--line:#d5c6ab;--jade:#204738;--ink:#302c21;--background:#18372e}
+body{min-height:100dvh;background:radial-gradient(ellipse at top,#315849,transparent 74%),var(--background);background-attachment:fixed}
+.shell{max-width:1160px;padding-inline:clamp(12px,3vw,34px)}
+header{padding:22px 0 17px;gap:15px;border-color:#d6bc8180}
+header h1{color:#fff4d8;display:flex;align-items:center;gap:16px;min-width:0}
+header h1:before{content:"✧";display:block;font:32px/43px Georgia,serif;color:var(--gilt);width:43px;flex:none;border:1px solid #c8ac70;border-radius:50%;outline:1px solid #c8ac7077;outline-offset:3px;text-align:center;margin-left:4px}
+.shell>.order-tools{margin:9px 0 16px;font-size:.9rem;letter-spacing:.08em}
+.shell>.order-tools .muted,#health,#total{color:#ecdbb8}
+.header-actions{gap:8px;max-width:100%}
+#total{margin-right:8px}
+.header-actions .subtle{color:#fff6df;background:#142f2866;border-color:#d1c19766;padding:6px 13px;min-height:40px!important}
+.header-actions .subtle:hover,#open-guide{background:#ebd7aa;color:var(--jade)}
+#open-guide:hover{background:#fff4d7}
+header button:focus-visible{outline-color:#fae5aa}
+#temporary-catalog-status{background:#ffe8c6;padding:10px;border-radius:6px}
+main,.result-column{gap:16px}
+.panel,.deck-dialog{background:linear-gradient(120deg,#fffaf0,#f7efdc);border:1px solid #d5b979;box-shadow:0 6px 20px #091e193b,inset 0 0 0 4px #fcf6e7,inset 0 0 0 5px #ded0b4;border-radius:13px}
+.panel{padding:18px;min-width:0}
+.panel h2,.deck-dialog h2,.deck-dialog h3,.panel>summary{font-family:var(--serif);letter-spacing:.06em;color:var(--jade)}
+.panel h2,.panel>summary{font-size:1.1rem}
+.panel h2:before,.deck-dialog h2:before{content:"◆";font:12px Georgia,serif;color:#997538;margin-right:9px;vertical-align:middle}
+.panel-head{align-items:center}
+.deck-dialog::backdrop{background:#071f19bd}
+.deck-dialog .button,.panel .button{border-radius:6px;box-shadow:0 1px 3px #2c1b0d26}
+#open-deck-dialog,.deck-tools .subtle{border-color:#cdbb97;background:#fffaf0}
+#open-deck-dialog:hover,.deck-tools .subtle:hover{background:#efe2c6}
+#open-deck-dialog{padding:4px 14px}
+.panel #memo{background:repeating-linear-gradient(transparent 0 29px,#d9c9ab8c 29px 30px),#fffaf0;line-height:30px;padding:0 10px;border-color:#cdbb97}
+.dice-result output{font:700 1.45rem Georgia,serif;color:var(--jade)}
+.dice-form input,.dice-form .button{min-height:40px}
+#face,#pick-preview,#draft-card{display:grid;justify-items:center;align-content:center}
+#face{margin:12px 0 4px}
+#face>.card-face,#pick-preview>.card-face,#draft-card>.card-face{max-width:310px;min-height:350px;box-shadow:var(--card-rim),0 4px 12px #432c1126}
+#face .card-art,#pick-preview .card-art,#draft-card .card-art{height:155px}
+#face .card-text,#pick-preview .card-text,#draft-card .card-text{font-size:1.0625rem}
+#face>.muted{font-size:.9rem;text-align:center;padding:10px 4px}
+#pick-preview{margin:16px auto}
+#face .fan{height:190px;margin:26px 0 12px;position:relative;width:126px;isolation:isolate}
+.fan span,.fan:before,.fan:after{content:"";position:absolute;inset:0;display:grid;place-content:center;transform-origin:50% 95%;border-radius:9px;border:2px solid #ebd7a7;box-shadow:inset 0 0 0 5px #24493d,inset 0 0 0 6px #cfb57d,inset 0 0 0 9px #24493d,inset 0 0 0 10px #af996b,0 3px 9px #241f1640;background:repeating-linear-gradient(45deg,#c2b1850d 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,#c2b1850d 0 1px,transparent 1px 7px),#24493d;color:#f2d8a4;font:52px Georgia,serif}
+.fan:before{transform:rotate(-16deg) translateX(-10px);z-index:-2}
+.fan:after{transform:rotate(16deg) translateX(10px);z-index:-1}
+.fan span:before{content:"";position:absolute;inset:30% 20%;transform:rotate(45deg);border:1px solid #d4ba7e}
+#card-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,310px);gap:20px;align-items:start}
+#card-form>div{min-width:0}
+#draft-card{position:sticky;top:54px;max-height:70dvh;overflow:auto;padding:9px;scrollbar-width:thin}
+#draft-card .card-face{min-height:330px}
+#card-sort-list.full .entry{display:flex;flex-direction:column;align-items:stretch;width:100%;height:100%;gap:5px}
+#card-sort-list.full .entry .card-face{flex:1;box-shadow:var(--card-rim),0 3px 7px #432c1121}
+#card-sort-list.full .entry .card-text{font-size:.9375rem;margin:0}
+#card-sort-list.full .entry .card-art{height:138px;background:transparent}
+#card-sort-list.full li{background:transparent;border:none;padding:6px}
+#card-sort-list.full li input{z-index:1;top:0;left:0}
+#card-sort-list.full li:has(:checked){background:#dce8d9}
+#catalog-dialog{padding:clamp(15px,2vw,24px)}
+#catalog-dialog .tabs [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--jade),inset 0 0 0 4px #c9af7566}
+@media(min-width:800px){
+ main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(180px,1fr) auto}
+ main>.panel:first-child{grid-row:1/3;align-self:stretch;display:flex;flex-direction:column}
+ .result{display:flex;flex-direction:column;flex:1}
+ #face{flex:1}
+ .memo-panel{grid-column:2;grid-row:2;align-self:stretch;display:flex;flex-direction:column}
+ .panel #memo{flex:1;min-height:120px}
+ .history-list{max-height:240px;overflow:auto}
+}
+@media(max-width:799px){
+ main{grid-template-columns:minmax(0,1fr)}
+ main,.result-column{gap:10px}
+ header{gap:14px;padding:15px 0}
+ .header-actions{width:100%;gap:5px}
+ .header-actions .subtle{flex:1;padding:4px}
+ #card-form{grid-template-columns:minmax(0,1fr);gap:10px}
+ #draft-card{position:static;max-height:none}
+ .panel{padding:14px}
+ #face .fan{height:130px;width:87px;margin:12px 0}
+ .fan span{font-size:34px}
+ .shell>.order-tools{margin:7px 0 10px}
+}
+@media(max-width:410px){
+ .deck-tools{grid-template-columns:repeat(4,1fr)}
+ .deck-tools .count{grid-column:1/-1}
+ .deck-tools button{padding-inline:3px;min-width:0}
+ #card-form .dialog-actions{flex-wrap:wrap}
+ .header-actions .subtle{font-size:.81rem}
+}
+#draft-card{align-content:start}
+#face,#draft-card,#pick-preview{grid-template-columns:minmax(0,1fr)}
+#card-sort-list.full .entry .card-face{min-height:320px}
+#draft-card .card-text{overflow-wrap:anywhere}
+@media(max-height:780px) and (min-width:800px){
+ header{padding:13px 0}
+ .shell>.order-tools{margin:6px 0 10px}
+ .panel{padding:14px}
+ #face>.card-face{min-height:310px}
+ #face .card-art{height:130px}
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog">カード管理</button><button class="subtle" id="open-tags">タグ管理</button><button class="subtle" id="open-data">データ管理</button></div></header>
-<div class="order-tools"><small class="muted">VER. 2</small><small id="health"></small></div>
+<div class="order-tools"><small class="muted">VER. 2.3</small><small id="health"></small></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -362,21 +531,21 @@ main{margin-top:12px}
 </dialog>
 <dialog id="catalog-dialog" class="deck-dialog catalog-dialog" aria-labelledby="catalog-title">
 <div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="close-catalog" class="subtle" type="button" autofocus="">閉じる</button></div>
-<nav class="tools tabs"><button class="subtle" id="tab-c">カード・図鑑</button><button class="subtle" id="tab-t">タグ管理</button><button class="subtle" id="tab-d">データ管理</button></nav>
+<nav class="tools tabs"><button class="subtle" id="tab-c">カード管理</button><button class="subtle" id="tab-t">タグ管理</button><button class="subtle" id="tab-d">データ管理</button></nav>
 <p id="catalog-status" class="muted catalog-status" role="status"></p>
 <div id="page-c"><section class="catalog-section" aria-labelledby="catalog-cards-title">
 <h3 id="catalog-cards-title" class="sr-only">カード</h3>
 <div class="catalog-row catalog-field">
 <span class="muted">名前や画像を押すと編集できます。</span><button id="new-card" class="button" type="button">＋ 新規</button>
 </div>
-<form id="card-form" hidden="">
+<form id="card-form" hidden=""><div>
 <div class="catalog-row catalog-field card-identity">
 <label>名前<input id="edit-card-name" type="text" maxlength="80" required=""></label>
 <label>カード番号<input id="edit-card-number" type="number" min="1" step="1" inputmode="numeric" placeholder="最後尾" aria-describedby="card-number-help"></label>
 </div>
 <p id="card-number-help" class="muted">指定した位置に差し込みます。空欄なら最後尾です。</p>
 <div class="catalog-field image-editor">
-<img id="edit-image-preview" class="image-preview" alt="登録する画像のプレビュー" hidden="">
+
 <label>画像（任意）<input id="edit-card-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
 <button id="choose-image" type="button" class="subtle">画像庫から選ぶ</button><button id="remove-image" class="subtle" type="button" hidden="">画像を外す</button>
 </div>
@@ -398,14 +567,14 @@ main{margin-top:12px}
 <label>登録済みのタグ<select id="card-tag-picker"></select></label>
 <button id="attach-card-tag" class="subtle" type="button" disabled="">付ける</button>
 </div>
-<div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button></div></div>
+<div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button></div></div></div><aside id="draft-card" aria-label="カードのプレビュー"></aside>
 </form>
 <div class="tools search">
 <label>検索<input id="query" type="search" placeholder="名前・説明文"></label>
 <label>対象<select id="field"><option value="both">名前と説明</option><option value="name">名前のみ</option><option value="description">説明のみ</option></select></label>
 <label>状態<select id="issue"><option value="">すべて</option><option value="tags">タグ未設定</option><option value="image">画像未設定</option><option value="text">説明文未設定</option><option value="names">同名カード</option><option value="duplicates">内容が重複</option></select></label>
 <label>順序<select id="order"><option value="">番号順</option><option value="created">追加が新しい順</option><option value="modified">編集が新しい順</option></select></label>
-<label>表示<select id="view"><option value="list">リスト</option><option value="thumb">サムネイル</option><option value="full">カード図鑑</option></select></label>
+<label>表示<select id="view"><option value="list">リスト</option><option value="thumb">サムネイル</option><option value="full">説明付き</option></select></label>
 <button class="subtle" id="clear-search">条件解除</button>
 </div>
 <details id="filter-panel"><summary id="filter-summary">タグで絞り込み</summary><div class="tools"><select id="filter-mode" aria-label="検索条件"><option value="and">すべて含む</option><option value="or">いずれかを含む</option></select></div><div id="yes" class="choice-list"></div><h3>除外</h3><div id="no" class="choice-list"></div></details>
@@ -495,6 +664,26 @@ main{margin-top:12px}
 <button id="cancel-reset-app" class="subtle" type="button" autofocus="">キャンセル</button>
 <button id="confirm-reset-app" class="button danger" type="button">リセットする</button>
 </div></div>
+</dialog>
+<dialog id="folio" aria-labelledby="folio-heading">
+  <div class="folio-bar">
+    <div class="folio-title"><span class="rose" aria-hidden="true">✧</span><div><small id="folio-title"></small><h2 id="folio-heading">カード図鑑</h2></div></div>
+    <div class="folio-controls">
+      <input type="search" id="folio-query" placeholder="名前・説明文を検索" aria-label="カード名・説明文を検索">
+      <button id="folio-filter" aria-expanded="false" aria-controls="folio-tags">タグ ▾</button>
+      <button id="folio-marked" aria-pressed="false">しおり</button>
+    </div>
+    <button id="folio-exit" aria-label="図鑑を閉じる" autofocus>閉じる</button>
+  </div>
+  <section id="folio-tags" hidden><p>選んだタグのいずれかを持つカードを表示します。</p><div id="folio-choices" class="choice-list"></div></section>
+  <div class="folio-line"><span id="folio-count" role="status"></span><button id="folio-clear" hidden>絞り込み解除</button></div>
+  <section id="folio-grid" aria-label="カード一覧"></section>
+  <p id="folio-empty" hidden></p>
+</dialog>
+<dialog id="reader" aria-label="カードを拡大">
+  <nav><button id="reader-back" autofocus>一覧へ戻る</button><button id="reader-mark" aria-pressed="false">しおりを挟む</button></nav>
+  <article id="reader-page" aria-live="polite"></article>
+  <nav><button id="reader-prev">‹ 前へ</button><span id="reader-count"></span><button id="reader-next">次へ ›</button></nav>
 </dialog>
 <script id="app-config" type="application/json">
 {
@@ -1065,7 +1254,12 @@ function renderFace() {
   const face = byId('face');
   byId('shown-filter').textContent = shown ? shown.deck.name : '';
   if (!shown) {
-    face.replaceChildren(element('p', 'muted', '山札を選んで「引く」を押してください。'));
+    const back = element('div', 'fan', '');
+    back.setAttribute('aria-hidden', 'true');
+    back.append(element('span', '', '✧'));
+    const hint = !decks.size ? (cards.length ? '図鑑を眺めるか、山札を追加して始めましょう。' : 'カードを作ると、ここで物語を始められます。')
+      : '山札を選んで「引く」を押してください。';
+    face.replaceChildren(back, element('p', 'muted', hint));
     return;
   }
   const { card } = shown;
@@ -1073,18 +1267,26 @@ function renderFace() {
   face.replaceChildren(createCardFace(card, image));
 }
 
-function createCardFace(card, imageData = card.image) {
-  const cardFace = element('div', 'card-face', '');
-  cardFace.append(element('h3', 'card-name', card.name));
+// Every display uses the same face. Play and pick omit the catalogue number.
+function createCardFace(card, imageData = card.image, number = null, lazy = false) {
+  const face = element('div', 'card-face', '');
+  face.append(element('h3', 'card-name', card.name));
+  const emblem = element('span', 'emblem', '✧');
+  emblem.setAttribute('aria-hidden', 'true');
   if (imageData) {
     const image = element('img', 'card-art', '');
     image.alt = '';
-    image.addEventListener('error', () => image.remove(), { once: true });
+    image.loading = lazy ? 'lazy' : 'eager';
+    image.addEventListener('error', () => image.replaceWith(emblem), {once:true});
     image.src = imageData;
-    cardFace.append(image);
-  }
-  if (card.description) cardFace.append(element('p', 'card-text', card.description));
-  return cardFace;
+    face.append(image);
+  } else face.append(emblem);
+  const line = element('span', 'filigree', '◆');
+  line.setAttribute('aria-hidden', 'true');
+  face.append(line);
+  if (card.description) face.append(element('p', 'card-text', card.description));
+  if (number !== null) face.append(element('span','plate-no',String(number).padStart(3,'0')));
+  return face;
 }
 
 function show(entry) {
@@ -1946,10 +2148,7 @@ function enableSorting(list, getKeys, selection, groupWithKeyboard = false) {
 function setDraftImage(data, status = '') {
   draftImage = data;
   imageInput.value = '';
-  const preview = byId('edit-image-preview');
-  if (data) preview.src = data;
-  else preview.removeAttribute('src');
-  preview.hidden = !data;
+  if (!cardForm.hidden) renderDraftCard();
   byId('remove-image').hidden = !data;
   byId('save-card').disabled = false;
   byId('image-status').textContent = status;
@@ -2210,6 +2409,21 @@ async function loadImageEditor(dataPromise, file = null) {
   }
 }
 
+function renderDraftCard() {
+  const draft = {
+    name: byId('edit-card-name').value.trim() || 'カード名',
+    description: byId('edit-card-description').value.trim(),
+    image: draftImage
+  };
+  const number = byId('edit-card-number').valueAsNumber;
+  const last = cards.length + (editingCardId ? 0 : 1);
+  const index = Number.isInteger(number) && number > 0 ? Math.min(last, number) : last;
+  byId('draft-card').replaceChildren(createCardFace(draft, draftImage, index));
+}
+for (const field of ['edit-card-name', 'edit-card-description', 'edit-card-number']) {
+  byId(field).addEventListener('input', renderDraftCard);
+}
+
 function showCardEditor(card = null) {
   if (!canLeave()) return;
   editingCardId = card?.id ?? null;
@@ -2226,14 +2440,16 @@ function showCardEditor(card = null) {
   if (card?.image) void loadImageEditor(card.image);
   byId('delete-card').hidden = !card;
   cardForm.hidden = false;
+  renderDraftCard();
   cardForm.scrollIntoView({ block: 'start' });
 }
 
 function closeCardEditor() {
   editingCardId = null;
 
-  resetImageEditor();
   cardForm.hidden = true;
+  resetImageEditor();
+  byId('draft-card').replaceChildren();
 }
 
 function useCatalog(next, updatedDecks = []) {
@@ -2641,11 +2857,123 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
   byId('bulk-status').textContent = saved ? message : 'このブラウザに保存できませんでした。';
 });
 
-byId('open-guide').addEventListener('click', () => {
-  clearSearch();
-  byId('view').value = 'full';
-  openAdmin('c');
-});
+// Browsing is independent of editing and play. Bookmarks last for this page session.
+{
+  const book=byId('folio'), reader=byId('reader'), grid=byId('folio-grid');
+  const marks=new Set();
+  const marked=byId('folio-marked'), filter=byId('folio-filter'), search=byId('folio-query');
+  let choices=[], entries=[], position=0, savedTop=0, lastRevision, lastCatalog;
+  const onlyMarked=()=>marked.getAttribute('aria-pressed')==='true';
+  function panel(open){
+    byId('folio-tags').hidden=!open;
+    filter.setAttribute('aria-expanded',String(open));
+  }
+  function plate({card, number}, large = false) {
+    return createCardFace(card, card.image, number, !large);
+  }
+  function drawBook(){
+    const q=search.value.trim().normalize('NFKC').toLowerCase();
+    const tags=selectedTags(choices);
+    const favorites=onlyMarked();
+    entries=[];
+    const fragment=document.createDocumentFragment();
+    cards.forEach((card,index)=>{
+      if(favorites&&!marks.has(card.id))return;
+      if(tags.length&&!tags.some(t=>card.tags.includes(t)))return;
+      if(q&&!([card.name,card.description].some(t=>t.normalize('NFKC').toLowerCase().includes(q))))return;
+      const item={card,number:index+1};
+      const n=entries.push(item)-1;
+      const button=element('button','plate','');
+      button.setAttribute('aria-label',card.name+'を拡大');
+      button.classList.toggle('marked',marks.has(card.id));
+      button.append(plate(item));
+      button.onclick=()=>{read(n);reader.showModal()};
+      fragment.append(button);
+    });
+    grid.replaceChildren(fragment);
+    marked.textContent=marks.size?'しおり '+marks.size:'しおり';
+    filter.textContent=(tags.length?'タグ '+tags.length:'タグ')+' ▾';
+    byId('folio-count').textContent=entries.length===cards.length?'全 '+cards.length+' 枚':entries.length+' / '+cards.length+' 枚';
+    byId('folio-clear').hidden=!(favorites||tags.length||q);
+    const empty=byId('folio-empty');
+    empty.hidden=!!entries.length;
+    empty.textContent=!cards.length?'カードを追加すると、ここに並びます。':favorites&&!marks.size?
+      'カードを開いて「しおりを挟む」を押すと、ここで見比べられます。しおりは再読み込みまで有効です。':'条件に合うカードがありません。';
+    book.scrollTop=0;
+  }
+  function markLabel(){
+    const yes=marks.has(entries[position].card.id);
+    byId('reader-mark').textContent=yes?'しおりを外す':'しおりを挟む';
+    byId('reader-mark').setAttribute('aria-pressed',String(yes));
+  }
+  function read(n){
+    if(n<0||n>=entries.length)return;
+    position=n;
+    byId('reader-page').replaceChildren(plate(entries[n],true));
+    byId('reader-count').textContent=(n+1)+' / '+entries.length;
+    byId('reader-prev').disabled=n===0;
+    byId('reader-next').disabled=n===entries.length-1;
+    markLabel();
+    reader.scrollTop=0;
+  }
+  byId('reader-mark').onclick=()=>{
+    const id=entries[position].card.id;
+    if(marks.has(id))marks.delete(id);else marks.add(id);
+    markLabel();
+    grid.children[position].classList.toggle('marked',marks.has(id));
+    marked.textContent=marks.size?'しおり '+marks.size:'しおり';
+  };
+  byId('reader-prev').onclick=()=>read(position-1);
+  byId('reader-next').onclick=()=>read(position+1);
+  reader.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();read(position+(e.key==='ArrowLeft'?-1:1));
+    }
+  };
+  byId('reader-back').onclick=()=>reader.close();
+  reader.onclose=()=>{
+    const top=book.scrollTop;
+    const id=entries[position].card.id;
+    if(onlyMarked()&&entries.some(e=>!marks.has(e.card.id))){
+      drawBook();book.scrollTop=top;
+      position=entries.findIndex(e=>e.card.id===id);
+    }
+    const target=grid.children[position];
+    if(target){
+      target.focus({preventScroll:true});
+      const bounds=target.getBoundingClientRect();
+      if(bounds.bottom<book.querySelector('.folio-bar').getBoundingClientRect().bottom||bounds.top>innerHeight)target.scrollIntoView({block:'center'});
+    }else marked.focus({preventScroll:true});
+    byId('reader-page').replaceChildren();
+  };
+  marked.onclick=()=>{marked.setAttribute('aria-pressed',String(!onlyMarked()));panel(false);drawBook()};
+  filter.onclick=()=>{panel(byId('folio-tags').hidden);book.scrollTop=0};
+  search.oninput=drawBook;
+  byId('folio-choices').onchange=drawBook;
+  function clearBook(){
+    search.value='';
+    marked.setAttribute('aria-pressed','false');
+    for(const c of choices)c.checked=false;
+    panel(false);
+    drawBook();
+  }
+  byId('folio-clear').onclick=clearBook;
+  byId('open-guide').onclick=()=>{
+    const changed=lastCatalog!==catalogId;
+    if(changed)marks.clear();
+    for(const id of marks)if(!cardsById.has(id))marks.delete(id);
+    byId('folio-title').textContent=catalog.title;
+    book.showModal();
+    if(lastRevision!==catalog||changed){
+      choices=makeTagChoices('folio-choices',changed?[]:selectedTags(choices).filter(t=>catalog.tagOrder.includes(t)));
+      if(changed){savedTop=0;clearBook()}else drawBook();
+      lastRevision=catalog;lastCatalog=catalogId;
+    }
+    book.scrollTop=savedTop;
+  };
+  byId('folio-exit').onclick=()=>book.close();
+  book.onscroll=()=>{if(book.open)savedTop=book.scrollTop};
+}
 byId('catalog-title-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const input = byId('catalog-app-title');
@@ -3209,15 +3537,14 @@ function showResults() {
       };
       const btn = element('button', 'entry', ''),
         info = element('div', '', '');
-      info.append(element('strong', '', name), document.createElement('br'));
-      if (view === 'full') info.append(element('p', '', c.description));
+      if (view !== 'full') info.append(element('strong', '', name), document.createElement('br'));
       for (const t of c.tags) {
         const pill = element('span', 'pill', t);
         pill.style.borderColor = colors.get(t);
         info.append(pill);
       }
       if (!c.tags.length) info.append(element('small', 'muted', 'タグ未設定'));
-      btn.append(picture(c.image), info);
+      btn.append(view === 'full' ? createCardFace(c, c.image, numbers.get(c.id), true) : picture(c.image), info);
       btn.onclick = () => {
         showCardEditor(c);
         byId('edit-card-name').focus();
