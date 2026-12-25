@@ -405,12 +405,41 @@ main,.result-column{gap:16px}
  #face>.card-face{min-height:310px}
  #face .card-art{height:130px}
 }
+/* Image size and transparent borders */
+.image-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#catalog-dialog .image-presets button {
+  flex: 1 0 auto;
+  min-height: 36px;
+  border-color: var(--line);
+  background: #fffaf0;
+}
+#catalog-dialog .image-presets [aria-pressed="true"] {
+  background: var(--jade);
+  color: var(--paper);
+}
+.image-adjust .image-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+.image-check input { accent-color: var(--jade); width: 17px; height: 17px; }
+#padding-options { border-top: 1px solid var(--line); padding-top: 8px; }
+#padding-options summary { font-size: .9rem; color: var(--jade); }
+.padding-values { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+@media (max-width: 480px) {
+  .padding-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog">カード管理</button><button class="subtle" id="open-tags">タグ管理</button><button class="subtle" id="open-data">データ管理</button></div></header>
-<div class="order-tools"><small class="muted">VER. 2.3</small><small id="health"></small></div>
+<div class="order-tools"><small class="muted">VER. 2.4</small><small id="health"></small></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -557,7 +586,28 @@ main,.result-column{gap:16px}
 <label>左右の位置<input id="crop-x" type="range" min="0" max="100" value="50"></label>
 <label>上下の位置<input id="crop-y" type="range" min="0" max="100" value="50"></label>
 </div>
-<label>保存する長辺（px・任意）<input id="image-resolution" type="number" min="1" step="1" inputmode="numeric"></label>
+<label for="image-resolution">余白を除く長辺の上限（px）</label>
+<div id="image-presets" class="image-presets" role="group" aria-label="長辺のプリセット">
+  <button type="button" class="subtle" data-size="">元のサイズ</button>
+  <button type="button" class="subtle" data-size="32">32</button>
+  <button type="button" class="subtle" data-size="64">64</button>
+  <button type="button" class="subtle" data-size="128">128</button>
+  <button type="button" class="subtle" data-size="256">256</button>
+  <button type="button" class="subtle" data-size="512">512</button>
+</div>
+<input id="image-resolution" type="number" min="1" step="1" inputmode="numeric">
+<label class="image-check"><input type="checkbox" id="remember-size">次に取り込む画像にもこの長辺を使う</label>
+<details id="padding-options">
+  <summary>透明な余白を追加（px）</summary>
+  <label class="image-check"><input id="link-padding" type="checkbox" checked>四辺を連動</label>
+  <div class="padding-values">
+    <label>上<input id="pad-top" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+    <label>下<input id="pad-bottom" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+    <label>左<input id="pad-left" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+    <label>右<input id="pad-right" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+  </div>
+  <button id="clear-padding" type="button" class="subtle">余白をリセット</button>
+</details>
 </fieldset>
 <p id="image-status" class="muted catalog-status" role="status"></p>
 <label class="catalog-field">説明<textarea id="edit-card-description" rows="3" maxlength="2000"></textarea></label>
@@ -2156,13 +2206,33 @@ function setDraftImage(data, status = '') {
 
 const webpThreshold = 100 * 1024;
 
+const resolutionInput = byId('image-resolution');
+const rememberSize = byId('remember-size');
+const paddingInputs = Array.from(byId('padding-options').querySelectorAll('input[type="number"]'));
+let nextImageSize = '';
+
+function updateSizeButtons() {
+  for (const button of byId('image-presets').children) {
+    const selected = resolutionInput.validity.valid && button.dataset.size === resolutionInput.value;
+    button.setAttribute('aria-pressed', String(selected));
+  }
+}
+
+function setAllPadding(value) {
+  for (const input of paddingInputs) input.value = value;
+}
+
 function resetImageSettings() {
   byId('image-crop').value = 'original';
   byId('crop-controls').hidden = true;
   byId('crop-scale').value = '100';
   byId('crop-x').value = '50';
   byId('crop-y').value = '50';
-  byId('image-resolution').value = '';
+  resolutionInput.value = '';
+  updateSizeButtons();
+  setAllPadding('0');
+  byId('link-padding').checked = true;
+  byId('padding-options').open = false;
 }
 
 function resetImageEditor(data = '') {
@@ -2284,8 +2354,14 @@ async function renderImage(source, layout) {
   if (source.animated || (!layout.changed && source.bytes <= webpThreshold)) return source;
   try {
     const canvas = document.createElement('canvas');
-    canvas.width = layout.width;
-    canvas.height = layout.height;
+    // The new canvas is transparent outside the scaled image.
+    const width = layout.width + layout.padding.left + layout.padding.right;
+    const height = layout.height + layout.padding.top + layout.padding.bottom;
+    if (layout.padded && (width > 16384 || height > 16384 || width * height > 16777216)) {
+      throw new RangeError('余白を含む画像が大きすぎます。長辺か余白を小さくしてください。');
+    }
+    canvas.width = width;
+    canvas.height = height;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Image editing unavailable');
     context.imageSmoothingEnabled = false;
@@ -2295,10 +2371,10 @@ async function renderImage(source, layout) {
       layout.top,
       layout.sourceWidth,
       layout.sourceHeight,
-      0,
-      0,
-      canvas.width,
-      canvas.height
+      layout.padding.left,
+      layout.padding.top,
+      layout.width,
+      layout.height
     );
     const png = layout.changed ? await encodeCanvas(canvas, 'image/png') : null;
     if (layout.changed && !png) throw new Error('PNG encoding failed');
@@ -2347,23 +2423,35 @@ async function refreshImageDraft() {
     x: Number(byId('crop-x').value),
     y: Number(byId('crop-y').value)
   };
-  const resolution = byId('image-resolution');
+  const resolution = resolutionInput;
   const desiredSide = resolution.valueAsNumber;
+  byId('save-card').disabled = true;
+  if (!resolution.validity.valid || paddingInputs.some(input => !input.validity.valid)) {
+    byId('image-status').textContent = '長辺は1以上、余白は0以上の整数で入力してください。';
+    return;
+  }
   const layout = imageLayout(source.width, source.height, crop, position, desiredSide);
   byId('crop-controls').hidden = !crop;
   byId('crop-x').disabled = layout.sourceWidth === source.width;
   byId('crop-y').disabled = layout.sourceHeight === source.height;
   resolution.placeholder = layout.longest + '（元の寸法）';
-  if (Number.isFinite(desiredSide) && desiredSide !== layout.target) resolution.value = layout.target;
-  byId('save-card').disabled = true;
+  layout.padding = {
+    top: Number(byId('pad-top').value),
+    bottom: Number(byId('pad-bottom').value),
+    left: Number(byId('pad-left').value),
+    right: Number(byId('pad-right').value)
+  };
+  layout.padded = Object.values(layout.padding).some(value => value > 0);
+  layout.changed = layout.changed || layout.padded;
   byId('image-status').textContent = '画像を処理中…';
   try {
     const result = await renderImage(source, layout);
     if (readId === imageReadId) setDraftImage(result.data, imageSummary(result, source.bytes));
-  } catch {
+  } catch (error) {
     if (readId !== imageReadId) return;
-    byId('save-card').disabled = false;
-    byId('image-status').textContent = '画像を調整できませんでした。プレビューの画像が保存されます。';
+    byId('image-status').textContent = error instanceof RangeError
+      ? error.message
+      : '画像を調整できませんでした。設定を変更するか画像を選び直してください。';
   }
 }
 
@@ -2398,8 +2486,13 @@ async function loadImageEditor(dataPromise, file = null) {
     adjust.hidden = animated;
     adjust.disabled = false;
     byId('image-resolution').placeholder = Math.max(imageSource.width, imageSource.height) + '（元の寸法）';
-    if (file && !animated) await refreshImageDraft();
-    else setDraftImage(data, imageSummary(imageSource, blob.size));
+    if (file && !animated) {
+      resolutionInput.value = nextImageSize;
+      updateSizeButtons();
+      await refreshImageDraft();
+    } else {
+      setDraftImage(data, imageSummary(imageSource, blob.size));
+    }
   } catch {
     if (readId !== imageReadId) return;
     adjust.disabled = false;
@@ -3002,7 +3095,47 @@ imageInput.addEventListener('change', () => {
   const file = imageInput.files[0];
   if (file) void loadImageEditor(readDataUrl(file), file);
 });
-byId('image-adjust').addEventListener('change', refreshImageDraft);
+function changeImageSize() {
+  updateSizeButtons();
+  if (rememberSize.checked && resolutionInput.validity.valid) nextImageSize = resolutionInput.value;
+  void refreshImageDraft();
+}
+
+byId('image-presets').addEventListener('click', event => {
+  const button = event.target.closest('button[data-size]');
+  if (!button) return;
+  resolutionInput.value = button.dataset.size;
+  changeImageSize();
+});
+resolutionInput.addEventListener('input', changeImageSize);
+rememberSize.addEventListener('change', () => {
+  nextImageSize = rememberSize.checked && resolutionInput.validity.valid ? resolutionInput.value : '';
+});
+
+const linkPadding = byId('link-padding');
+for (const input of paddingInputs) {
+  input.addEventListener('input', () => {
+    if (linkPadding.checked && input.validity.valid) {
+      for (const other of paddingInputs) {
+        if (other !== input) other.value = input.value || '0';
+      }
+    }
+    void refreshImageDraft();
+  });
+}
+linkPadding.addEventListener('change', () => {
+  if (linkPadding.checked) {
+    setAllPadding(byId('pad-top').value || '0');
+    void refreshImageDraft();
+  }
+});
+byId('clear-padding').addEventListener('click', () => {
+  setAllPadding('0');
+  void refreshImageDraft();
+});
+byId('image-adjust').addEventListener('change', event => {
+  if (event.target.matches('#image-crop, input[type="range"]')) void refreshImageDraft();
+});
 byId('remove-image').addEventListener('click', () => resetImageEditor());
 cardForm.addEventListener('submit', async (event) => {
   event.preventDefault();
