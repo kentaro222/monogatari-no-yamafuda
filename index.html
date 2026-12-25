@@ -516,12 +516,37 @@ main,.result-column{gap:16px}
 }
 #history-limit {border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:5px}
 .history-choice {display:flex;align-items:center;gap:8px;margin-block:10px}
+/* Image library and bulk editing */
+.asset-tile {
+  padding:9px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--paper);
+  min-width:0;
+  overflow-wrap:anywhere;
+  font-size:.88rem;
+}
+.asset-content { display:grid; gap:6px; width:100%; margin-bottom:8px; text-align:center }
+.asset-content img { background:repeating-conic-gradient(#e2dacc 0 25%, #fff 0 50%) 0/18px 18px }
+#pictures .asset-tile .remove { border:0; background:none; padding:4px }
+#resize-dialog { width:min(560px,96vw) }
+#resize-status { white-space:pre-line; margin:10px 0 }
+#resize-results { max-height:32dvh; overflow:auto; padding:0; margin:8px 0 }
+#resize-results li { display:flex; align-items:center; gap:12px; border-top:1px solid var(--line); padding:6px; font-size:.88rem; white-space:pre-line; overflow-wrap:anywhere }
+#resize-results img { width:58px; height:58px; object-fit:contain; image-rendering:pixelated }
+.inline-check { display:flex; align-items:center; gap:5px; margin-top:8px }
+.inline-check input { width:18px; height:18px; accent-color:var(--jade) }
+#save-actions { flex-wrap:wrap; margin:8px 0; justify-content:flex-end }
+#catalog-title { margin-right:auto }
+#catalog-dialog>.panel-head { flex-wrap:wrap }
+#undo-edit { white-space:normal }
+.continue-card:disabled { opacity:.55 }
 </style>
 </head>
 <body>
 <div class="shell">
 <header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog">カード管理</button><button class="subtle" id="open-tags">タグ管理</button><button class="subtle" id="open-data">データ管理</button></div></header>
-<div class="order-tools"><small class="muted">VER. 2.5</small><small id="health"></small></div>
+<div class="order-tools"><small class="muted">VER. 2.6</small><small id="health"></small></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -690,7 +715,7 @@ main,.result-column{gap:16px}
 </form>
 </dialog>
 <dialog id="catalog-dialog" class="deck-dialog catalog-dialog" aria-labelledby="catalog-title">
-<div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="close-catalog" class="subtle" type="button" autofocus="">閉じる</button></div>
+<div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="undo-edit" class="subtle" type="button" disabled>元に戻す</button><button id="close-catalog" class="subtle" type="button" autofocus="">閉じる</button></div>
 <nav class="tools tabs"><button class="subtle" id="tab-c">カード管理</button><button class="subtle" id="tab-t">タグ管理</button><button class="subtle" id="tab-d">データ管理</button></nav>
 <p id="catalog-status" class="muted catalog-status" role="status"></p>
 <div id="page-c"><section class="catalog-section" aria-labelledby="catalog-cards-title">
@@ -748,7 +773,11 @@ main,.result-column{gap:16px}
 <label>登録済みのタグ<select id="card-tag-picker"></select></label>
 <button id="attach-card-tag" class="subtle" type="button" disabled="">付ける</button>
 </div>
-<div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button></div></div></div><aside id="draft-card" aria-label="カードのプレビュー"></aside>
+<label class="inline-check"><input type="checkbox" id="carry-tags">次の新規カードにタグを引き継ぐ</label>
+<div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons" id="save-actions"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button>
+<button class="subtle continue-card" type="submit" value="next">保存して次を作成</button>
+<button class="subtle continue-card" type="submit" value="duplicate">保存して複製</button>
+</div></div></div><aside id="draft-card" aria-label="カードのプレビュー"></aside>
 </form>
 <div class="tools search">
 <label>検索<input id="query" type="search" placeholder="名前・説明文"></label>
@@ -764,7 +793,7 @@ main,.result-column{gap:16px}
 <label><span><input id="select-all-cards" type="checkbox"> 結果をすべて選択</span></label>
 <span id="bulk-count" class="muted" role="status"></span>
 </div>
-<div class="tools" id="batch"><button class="subtle" id="uncheck">選択解除</button><button class="subtle" id="copy">複製</button><button class="subtle" id="subset">選択分のJSON</button><button class="subtle" id="direct">山札を作る</button><button class="subtle" id="move">番号を指定して移動</button></div>
+<div class="tools" id="batch"><button class="subtle" id="uncheck">選択解除</button><button class="subtle" id="copy">複製</button><button class="subtle" id="bulk-resize">画像を一括縮小</button><button class="subtle" id="subset">選択分のJSON</button><button class="subtle" id="direct">山札を作る</button><button class="subtle" id="move">番号を指定して移動</button></div>
 
 <details id="bulk-panel"><summary>選択カードのタグ編集・削除</summary><label class="catalog-field">一括編集するタグ<input id="bulk-tags" type="text" placeholder="人物、街"></label>
 <div class="catalog-row catalog-field">
@@ -827,7 +856,26 @@ main,.result-column{gap:16px}
 <p id="reset-storage-status" class="muted catalog-status" role="status"></p>
 </section></div>
 </dialog>
-<dialog id="library" class="deck-dialog"><div class="order-tools"><h2>画像庫</h2><button class="subtle" id="close-library">閉じる</button></div><div class="tools"><label><span><input type="checkbox" id="orphans">未使用のみ</span></label><button id="purge" class="subtle remove">未使用画像をまとめて削除</button></div><div id="pictures"></div></dialog>
+<dialog class="deck-dialog" id="resize-dialog" aria-labelledby="resize-title">
+  <h2 id="resize-title">画像を一括縮小</h2>
+  <p id="resize-targets"></p>
+  <div class="catalog-row catalog-field">
+    <label>長辺の上限（px）<input id="resize-side" type="number" min="1" step="1" required value="256" list="resize-options"></label>
+    <datalist id="resize-options"><option value="32"><option value="64"><option value="128"><option value="256"><option value="512"></datalist>
+    <button id="resize-check" type="button" class="subtle">仕上がりを確認</button>
+  </div>
+  <label class="inline-check"><input type="checkbox" id="resize-prune">今回の縮小で未使用になる元画像を削除</label>
+  <p id="resize-status" role="status"></p>
+  <p class="muted">指定サイズ以下の画像とアニメーションは処理対象外です。</p>
+  <ul id="resize-results"></ul>
+  <div class="dialog-actions">
+    <button id="resize-close" type="button" class="subtle">キャンセル</button>
+    <button id="resize-apply" type="button" class="button" disabled>縮小を適用</button>
+  </div>
+</dialog>
+<dialog id="library" class="deck-dialog"><div class="order-tools"><h2>画像庫</h2><button class="subtle" id="close-library">閉じる</button></div><p id="library-total" class="muted"></p><div class="tools">
+<label>並び順<select id="library-sort"><option value="normal">通常</option><option value="size">容量が大きい順</option></select></label>
+<label><span><input type="checkbox" id="orphans">未使用のみ</span></label><button id="purge" class="subtle remove">未使用画像をまとめて削除</button></div><div id="pictures"></div></dialog>
 <dialog id="review" class="deck-dialog"><h2>更新・統合</h2><p id="review-note"></p><div id="diffs"></div><div class="tools"><button class="subtle" id="no-update">キャンセル</button><button class="button" id="do-update">選択内容を反映</button></div></dialog>
 <dialog id="import-confirm-dialog" class="deck-dialog" role="alertdialog" aria-labelledby="import-confirm-title" aria-describedby="import-confirm-summary import-confirm-preview">
 <h2 id="import-confirm-title">JSONの内容で置き換えますか？</h2>
@@ -2107,6 +2155,7 @@ wakeToggle.addEventListener('change', () => {
 document.addEventListener('visibilitychange', syncWakeLock);
 
 function resetPlayState() {
+  setPreviousEdit(null);
   tableCards = [];
   drawSets = [];
   renderTable();
@@ -2383,12 +2432,18 @@ function enableSorting(list, getKeys, selection, groupWithKeyboard = false) {
   });
 }
 
+function setCardSavingDisabled(disabled) {
+  for (const button of byId('save-actions').querySelectorAll('button[type="submit"]')) {
+    button.disabled = disabled;
+  }
+}
+
 function setDraftImage(data, status = '') {
   draftImage = data;
   imageInput.value = '';
   if (!cardForm.hidden) renderDraftCard();
   byId('remove-image').hidden = !data;
-  byId('save-card').disabled = false;
+  setCardSavingDisabled(false);
   byId('image-status').textContent = status;
 }
 
@@ -2613,7 +2668,7 @@ async function refreshImageDraft() {
   };
   const resolution = resolutionInput;
   const desiredSide = resolution.valueAsNumber;
-  byId('save-card').disabled = true;
+  setCardSavingDisabled(true);
   if (!resolution.validity.valid || paddingInputs.some(input => !input.validity.valid)) {
     byId('image-status').textContent = '長辺は1以上、余白は0以上の整数で入力してください。';
     return;
@@ -2647,7 +2702,7 @@ async function loadImageEditor(dataPromise, file = null) {
   const readId = ++imageReadId;
   const adjust = byId('image-adjust');
   adjust.disabled = true;
-  byId('save-card').disabled = true;
+  setCardSavingDisabled(true);
   byId('image-status').textContent = '画像を読み込み中…';
   try {
     const data = await dataPromise;
@@ -2685,7 +2740,7 @@ async function loadImageEditor(dataPromise, file = null) {
     if (readId !== imageReadId) return;
     adjust.disabled = false;
     imageInput.value = '';
-    byId('save-card').disabled = false;
+    setCardSavingDisabled(false);
     byId('image-status').textContent = '画像を読み込めませんでした。PNG・JPEG・WebP・GIFを選んでください。';
   }
 }
@@ -2748,11 +2803,33 @@ function useCatalog(next, updatedDecks = []) {
   renderHistory();
 }
 
-async function applyCatalog(next, message, { replacing = false, tagChange, importing = false } = {}) {
+// One catalogue revision, held only in memory. Unchanged images share their data strings.
+let previousEdit = null;
+function setPreviousEdit(edit) {
+  previousEdit = edit;
+  const button = byId('undo-edit');
+  button.disabled = !edit;
+  button.title = edit ? '直前の変更を取り消す　' + edit.message : '取り消せる変更はありません';
+}
+
+byId('undo-edit').onclick = async () => {
+  if (!previousEdit || catalogBusy || !canLeave()) return;
+  const edit = previousEdit;
+  if (!confirm('直前の変更を取り消しますか？\n' + edit.message)) return;
+  if (!await applyCatalog(edit.catalog, '直前の変更を取り消しました。', {undo:edit})) return;
+  clearSearch();
+  selectedTagsForSorting.clear();
+  byId('catalog-app-title').value = catalog.title;
+  for (const id of ['tag-sort-status','bulk-status','import-status']) byId(id).textContent = '';
+  renderTagManagement();
+  renderSortLists();
+};
+
+async function applyCatalog(next, message, { replacing = false, tagChange, importing = false, undo = null } = {}) {
   if (catalogBusy) return false;
   next = { ...next, tagOrder: collectTags(next.tagOrder, next.cards) };
   const now = Date.now();
-  if (!replacing)
+  if (!replacing && !undo)
     next.cards = next.cards.map((c) => {
       const old = cardsById.get(c.id);
       if (old === c || (tagChange && old)) return c;
@@ -2760,12 +2837,22 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
     });
   next = { ...next, edited: now };
   const updatedDecks = new Map();
-  let nextShown = replacing ? null : shown;
+  const beforeDecks = new Map();
+  let nextShown = replacing || undo?.replacing ? null : shown;
   for (const deck of decks) {
-    const tags = tagChange ? changeTags(deck.tags, tagChange) : deck.tags;
-    const excludedTags = tagChange ? changeTags(deck.excludedTags, tagChange) : deck.excludedTags;
+    const prior = undo?.decks.get(deck);
+    // Keep any play settings the user changed after this edit.
+    const restoreFilters = prior && deck.tags === prior.afterTags && deck.excludedTags === prior.afterExcluded;
+    const tags = restoreFilters ? prior.tags : tagChange ? changeTags(deck.tags, tagChange) : deck.tags;
+    const excludedTags = restoreFilters ? prior.excludedTags :
+      tagChange ? changeTags(deck.excludedTags, tagChange) : deck.excludedTags;
+    if (tagChange) {
+      beforeDecks.set(deck, {
+        tags:deck.tags, excludedTags:deck.excludedTags, afterTags:tags, afterExcluded:excludedTags
+      });
+    }
     const resetForTagDeletion = tagChange?.to === null && deck.tags.includes(tagChange.from);
-    const reset = replacing || resetForTagDeletion;
+    const reset = replacing || undo?.replacing || resetForTagDeletion;
     if (resetForTagDeletion && shown?.deck === deck) nextShown = null;
     const pool = matchingCards(tags, next.cards, deck.logic, deck.fixed);
     const updated = { ...deck, tags, excludedTags, pool, drawn: reset ? new Set() : deck.drawn };
@@ -2773,7 +2860,9 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
     updatedDecks.set(deck, updated);
   }
   const remainingIds = new Set(next.cards.map(card => card.id));
-  const nextTable = replacing ? [] : tableCards.filter(item => remainingIds.has(item.cardId));
+  const restoreTableItems = undo && JSON.stringify(tableCards) === undo.afterTable;
+  const sourceTable = restoreTableItems ? undo.table : tableCards;
+  const nextTable = replacing ? [] : sourceTable.filter(item => remainingIds.has(item.cardId));
   const previousPlayKey = playKey();
   const updatedPresets = tagChange
     ? next.recipes.map((preset) => ({
@@ -2786,7 +2875,7 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
   const snapshot = {
     catalog: catalogDatabase ? undefined : serializeCatalog(next),
     revision: newId(),
-    catalogId: replacing ? newId() : catalogId,
+    catalogId: undo ? undo.catalogId : replacing ? newId() : catalogId,
     state: { ...captureState(updatedDecks.values(), nextShown), tableCards: nextTable }
   };
   let stored = false;
@@ -2835,6 +2924,10 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
     catalogRevision = snapshot.revision;
     catalogState = snapshot.state;
   }
+  setPreviousEdit(undo ? null : {
+    catalog, catalogId, replacing, message, decks:beforeDecks,
+    table:tableCards.map(item => ({...item})), afterTable:JSON.stringify(nextTable)
+  });
   catalogId = snapshot.catalogId;
   tableCards = nextTable;
   shown = nextShown;
@@ -3375,10 +3468,30 @@ cardForm.addEventListener('submit', async (event) => {
   const updatedCards = cards.filter((existing) => existing.id !== card.id);
   const index = hasNumber ? Math.min(number - 1, updatedCards.length) : updatedCards.length;
   updatedCards.splice(index, 0, card);
+  const mode = event.submitter?.value;
   const saved = await applyCatalog({ ...catalog, cards: updatedCards }, 'カードを保存しました。');
   if (!saved) return;
 
   closeCardEditor();
+  if (mode === 'next' || mode === 'duplicate') {
+    showCardEditor();
+    if (mode === 'duplicate' || byId('carry-tags').checked) {
+      byId('edit-card-tags').value = formatTagsForInput(card.tags);
+    }
+    if (mode === 'duplicate') {
+      input.value = card.name;
+      byId('edit-card-description').value = card.description;
+      if (card.image) {
+        resetImageEditor(card.image);
+        void loadImageEditor(card.image);
+      }
+      setCatalogStatus(byId('catalog-status').textContent + ' 複製を編集中です。次の保存で新しいカードを追加します。');
+    }
+    renderDraftCard();
+    input.focus();
+    input.select();
+    return;
+  }
   byId('new-card').focus();
 });
 byId('delete-card').addEventListener('click', async () => {
@@ -4027,40 +4140,208 @@ on('merge-tag', () => {
     return updateTag(editingTag, target.name);
 });
 let choosing = false;
+function imageBytes(data) {
+  const length = data.length - data.indexOf(',') - 1;
+  const padding = data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0;
+  return Math.floor(length * 3 / 4) - padding;
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  const divisor = bytes < 1048576 ? 1024 : 1048576;
+  return (bytes / divisor).toLocaleString('ja-JP', {maximumFractionDigits: 2}) +
+    (divisor === 1024 ? ' KiB' : ' MiB');
+}
+
+function totalImageBytes(images) {
+  let bytes = 0;
+  for (const data of images) bytes += imageBytes(data);
+  return bytes;
+}
+
 function gallery() {
-  const counts = new Map();
-  for (const c of cards) if (c.image) counts.set(c.image, (counts.get(c.image) || 0) + 1);
+  const usage = new Map(catalog.images.map(data => [data, []]));
+  for (const card of cards) {
+    if (card.image) usage.get(card.image).push(card.name);
+  }
+  const unused = catalog.images.filter(data => !usage.get(data).length);
+  byId('library-total').textContent =
+    '画像データ ' + catalog.images.length + '点　' + formatBytes(totalImageBytes(catalog.images)) +
+    '　未使用 ' + unused.length + '点　' + formatBytes(totalImageBytes(unused));
   const grid = byId('pictures');
   grid.replaceChildren();
   byId('purge').hidden = choosing;
-  byId('purge').disabled = counts.size === catalog.images.length;
-  for (const data of catalog.images) {
-    const n = counts.get(data) || 0;
-    if (n && byId('orphans').checked) continue;
-    const b = element('button', '', '');
-    b.append(picture(data), element('span', '', n ? n + '枚で使用' : '未使用'));
-    if (choosing)
-      b.onclick = () => {
+  byId('purge').disabled = !unused.length;
+  const images = byId('orphans').checked ? unused : [...catalog.images];
+  if (val('library-sort') === 'size') images.sort((a,b) => imageBytes(b) - imageBytes(a));
+  for (const data of images) {
+    const names = usage.get(data);
+    const tile = element('div', 'asset-tile', '');
+    const image = picture(data);
+    const dimensions = element('span', 'muted', '');
+    image.onload = () => {
+      dimensions.textContent = image.naturalWidth + ' × ' + image.naturalHeight + ' px';
+    };
+    image.onerror = () => { dimensions.textContent = '画像の読み込みに失敗しました'; };
+    const format = data.slice(11, data.indexOf(';')).toUpperCase();
+    const caption = element('strong', '', format + ' ・ ' + formatBytes(imageBytes(data)));
+    const content = element(choosing ? 'button' : 'div','asset-content','');
+    content.append(image, dimensions, caption);
+    tile.append(content);
+    if (choosing) {
+      content.type = 'button';
+      content.onclick = () => {
         resetImageEditor(data);
         byId('library').close();
         void loadImageEditor(data);
       };
-    else if (!n) {
-      b.append(element('span', 'remove', ' ・ 削除'));
-      b.onclick = async () => {
-        if (confirm('この未使用画像を削除しますか？')) {
-          await applyCatalog(
-            { ...catalog, images: catalog.images.filter((i) => i !== data) },
-            '画像を削除しました。'
-          );
-          gallery();
-        }
+    }
+    if (names.length) {
+      const details = element('details','','');
+      details.append(element('summary','',names.length + '枚で使用'));
+      for (const name of names) details.append(element('div','',name));
+      tile.append(details);
+    } else if (choosing) {
+      tile.append(element('span','muted','未使用'));
+    } else {
+      const remove = element('button','subtle remove','未使用 ・ 削除');
+      remove.onclick = async () => {
+        if (catalogBusy || !confirm('この未使用画像を削除しますか？')) return;
+        await applyCatalog({...catalog, images:catalog.images.filter(image => image !== data)}, '画像を削除しました。');
+        gallery();
       };
-    } else b.disabled = true;
-    grid.append(b);
+      tile.append(remove);
+    }
+    grid.append(tile);
   }
-  if (!grid.children.length) grid.append(element('p', 'muted', '画像はありません。'));
+  if (!images.length) grid.append(element('p', 'muted', '画像はありません。'));
 }
+byId('library-sort').onchange = gallery;
+byId('library').onclose = () => { if (!byId('library').open) byId('pictures').replaceChildren(); };
+
+const resizeDialog = byId('resize-dialog');
+const resizeStatus = byId('resize-status');
+let resizeGeneration = 0;
+let resizePlan = null;
+
+function discardResize() {
+  resizeGeneration++;
+  resizePlan = null;
+  byId('resize-apply').disabled = true;
+  byId('resize-check').disabled = false;
+  byId('resize-results').replaceChildren();
+  resizeStatus.textContent = '';
+}
+
+on('bulk-resize', () => {
+  discardResize();
+  const targets = selection().filter(card => card.image);
+  byId('resize-targets').textContent = '選択 ' + selectedCards.size + '枚のうち画像付き ' +
+    targets.length + '枚 ・ 画像 ' + new Set(targets.map(card => card.image)).size + '点';
+  byId('resize-check').disabled = !targets.length;
+  byId('resize-prune').checked = false;
+  resizeDialog.showModal();
+});
+on('resize-close', () => resizeDialog.close());
+resizeDialog.onclose = () => { if (!resizeDialog.open) discardResize(); };
+byId('resize-side').oninput = discardResize;
+
+async function shrinkAsset(data, limit) {
+  const image = await decodeImage(data);
+  const width = image.naturalWidth;
+  const height = image.naturalHeight;
+  if (Math.max(width,height) <= limit) return {reason:'指定サイズ以下'};
+  const type = data.slice(5,data.indexOf(';'));
+  const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',')+1)), char => char.charCodeAt(0));
+  if (await isAnimatedImage(new Blob([bytes],{type}),type)) return {reason:'アニメーション'};
+  const layout = imageLayout(width, height, false, {size:100}, limit);
+  layout.padding = {left:0,right:0,top:0,bottom:0};
+  const result = await renderImage({image, bytes:bytes.length, animated:false},layout);
+  return {data:result.data, summary:width + ' × ' + height + ' → ' + imageSummary(result, bytes.length)};
+}
+
+function resizeOutcome() {
+  const {base, replacements, updated} = resizePlan;
+  const originals = byId('resize-prune').checked
+    ? base.images.filter(data => !replacements.has(data))
+    : base.images;
+  // Keep originals referenced by unselected cards, and preserve unrelated unused assets.
+  const images = new Set(originals);
+  for (const card of updated) if (card.image) images.add(card.image);
+  return {...base, cards:updated, images:[...images]};
+}
+
+function showResizeSummary() {
+  if (!resizePlan) return;
+  const {base, replacements, changed, skipped} = resizePlan;
+  const before = totalImageBytes(base.images);
+  const after = totalImageBytes(resizeOutcome().images);
+  const delta = after - before;
+  const change = delta === 0 ? '増減なし' : formatBytes(Math.abs(delta)) + (delta > 0 ? ' 増加' : ' 削減');
+  resizeStatus.textContent = '変更 ' + changed + '枚 ・ 画像 ' + replacements.size + '点 ・ 対象外 ' +
+    skipped + '点\n画像庫全体　' + formatBytes(before) + ' → ' + formatBytes(after) + '（' + change + '）';
+  byId('resize-apply').disabled = !changed;
+}
+byId('resize-prune').onchange = showResizeSummary;
+
+on('resize-check', async () => {
+  const limitInput = byId('resize-side');
+  if (!limitInput.reportValidity()) return;
+  discardResize();
+  const generation = resizeGeneration;
+  const limit = limitInput.valueAsNumber;
+  const base = catalog;
+  const assets = new Map();
+  for (const card of selection()) {
+    if (!card.image) continue;
+    if (!assets.has(card.image)) assets.set(card.image, []);
+    assets.get(card.image).push(card.name);
+  }
+  byId('resize-check').disabled = true;
+  const replacements = new Map();
+  let index = 0;
+  for (const [data, names] of assets) {
+    resizeStatus.textContent = '確認中　' + (++index) + ' / ' + assets.size;
+    let result;
+    try {
+      result = await shrinkAsset(data, limit);
+    } catch {
+      result = {reason:'処理できなかったため元画像を使用'};
+    }
+    if (generation !== resizeGeneration || !resizeDialog.open) return;
+    if (result.data) replacements.set(data, result.data);
+    const row = element('li','','');
+    row.append(picture(result.data || data), element('span','',names.join('、') + '\n' + (result.summary || result.reason)));
+    byId('resize-results').append(row);
+  }
+  let changed = 0;
+  const updated = base.cards.map(card => {
+    if (!selectedCards.has(card.id) || !replacements.has(card.image)) return card;
+    changed++;
+    return {...card, image:replacements.get(card.image)};
+  });
+  resizePlan = {base, replacements, updated, changed, skipped:assets.size-replacements.size};
+  byId('resize-check').disabled = false;
+  showResizeSummary();
+});
+
+on('resize-apply', async () => {
+  if (!resizePlan || !resizePlan.changed || catalogBusy) return;
+  if (resizePlan.base !== catalog) {
+    discardResize();
+    resizeStatus.textContent = 'カードが更新されました。もう一度確認してください。';
+    return;
+  }
+  resizeDialog.inert = true;
+  try {
+    const saved = await applyCatalog(resizeOutcome(), resizePlan.changed + '枚の画像を縮小しました。');
+    if (saved) resizeDialog.close();
+    else resizeStatus.textContent = byId('catalog-status').textContent;
+  } finally {
+    resizeDialog.inert = false;
+  }
+});
+resizeDialog.oncancel = event => { if (catalogBusy) event.preventDefault(); };
 for (const id of ['bank', 'choose-image'])
   on(id, () => {
     choosing = id === 'choose-image';
