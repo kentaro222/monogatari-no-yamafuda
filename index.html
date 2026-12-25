@@ -541,12 +541,82 @@ main,.result-column{gap:16px}
 #catalog-dialog>.panel-head { flex-wrap:wrap }
 #undo-edit { white-space:normal }
 .continue-card:disabled { opacity:.55 }
+/* Appearance and reading controls */
+:root {
+  --desk:#18372e;
+  --light:#315849;
+  --bar:#214337;
+  --accent:#204738;
+  --accent-hover:#315d4d;
+  --gilding:#ebd7aa;
+  --desk-text:#fff4d8;
+}
+:root[data-theme="blue"] {--desk:#18293f;--light:#3e5875;--bar:#263e59;--accent:#254260;--accent-hover:#405c7a;--gilding:#e6d6b1}
+:root[data-theme="wine"] {--desk:#3c1728;--light:#713f52;--bar:#522539;--accent:#6a2c40;--accent-hover:#84435a;--gilding:#f0d1aa}
+:root[data-theme="ink"] {--desk:#18191b;--light:#414347;--bar:#292b2e;--accent:#35363b;--accent-hover:#505158;--gilding:#dfd8c6}
+:root[data-theme="linen"] {--desk:#dfd4ba;--light:#f9f4e8;--bar:#efe5d1;--accent:#55442b;--accent-hover:#745c3b;--gilding:#ead4a8;--desk-text:#43341f}
+:root {--jade:var(--accent);--hover:var(--accent-hover)}
+body,#folio,#reader {
+  background:radial-gradient(ellipse at top,var(--light),transparent 74%),var(--desk);
+  background-attachment:fixed;
+}
+header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count,#folio-title,#folio-count,#folio-empty {color:var(--desk-text)}
+.folio-bar,#reader nav {background:var(--bar)}
+#folio-size,.header-actions .subtle,.folio-bar button,#reader button,#folio-query,#folio-clear {
+  background:var(--accent);
+  color:#fffaf0;
+}
+#open-guide,#folio [aria-pressed=true],#reader [aria-pressed=true],#folio [aria-expanded=true] {
+  background:var(--gilding);color:#302711
+}
+#folio #folio-exit {color:var(--desk-text)}
+#folio::backdrop {background:var(--desk)}
+.card-name {color:var(--accent)}
+.fan span,.fan:after,.fan:before {
+  background-color:var(--accent);
+  box-shadow:inset 0 0 0 5px var(--accent),inset 0 0 0 6px #cfb57d,inset 0 0 0 9px var(--accent),inset 0 0 0 10px #af996b,0 3px 9px #241f1640
+}
+[data-theme="linen"] :is(header h1:before,.rose) {color:#78572c;border-color:#a38148}
+#appearance {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#appearance label {display:flex;align-items:center;color:var(--ink)}
+#theme {background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:6px}
+#full-status,#recovery-info,#paste-info,#import-status {overflow-wrap:anywhere;white-space:pre-line}
+#paste-dialog {width:min(620px,96vw)}
+#paste-dialog label {margin-block:8px}
+#paste-preview {max-height:26dvh;overflow:auto;overflow-wrap:anywhere}
+#paste-preview li {padding:5px;border-bottom:1px solid var(--line);white-space:pre-line}
+#convert-progress {width:100%;accent-color:var(--jade)}
+#recovery-alert {padding:10px;background:#ffebc2;color:#5b3516;border-radius:6px}
+#reader nav:first-child {flex-wrap:wrap}
+#reader nav:first-child button {flex:auto}
+#catalog-dialog.from-book :is(.tabs,#page-c>.catalog-section>.catalog-row,#undo-edit) {display:none}
+#book-window {grid-column:1/-1; height:1px}
+#folio-grid .plate {contain-intrinsic-size:auto 350px}
+#stats+details {margin:12px 0}
+#header-full {padding-inline:10px}
+:fullscreen {overflow:auto}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes deal-card {
+    from {opacity:.12;transform:perspective(850px) rotateY(-75deg) translateY(-8px)}
+    to {opacity:1;transform:perspective(850px) rotateY(0) translateY(0)}
+  }
+  .deal {animation:deal-card .32s ease-out}
+}
+@media(max-width:600px){
+  .header-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .header-actions #total {display:none}
+  #header-full {grid-column:1/-1;min-height:32px!important}
+  #appearance {gap:6px}
+  #catalog-dialog .panel-head h2 {font-size:1rem}
+}
+#catalog-dialog.from-book .continue-card,#catalog-dialog.from-book .inline-check {display:none}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog">カード管理</button><button class="subtle" id="open-tags">タグ管理</button><button class="subtle" id="open-data">データ管理</button></div></header>
-<div class="order-tools"><small class="muted">VER. 2.6</small><small id="health"></small></div>
+<header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog">カード管理</button><button class="subtle" id="open-tags">タグ管理</button><button class="subtle" id="open-data">データ管理</button><button class="subtle" id="header-full">全画面</button></div></header>
+<p id="recovery-alert" role="alert" hidden></p>
+<div class="order-tools"><small class="muted">VER. 2.7</small><small id="health"></small></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -613,6 +683,14 @@ main,.result-column{gap:16px}
   <ol id="table-list"></ol>
 </section>
 <section class="panel session-controls"  aria-label="プレイ設定">
+<div id="appearance">
+  <label>テーマ<select id="theme">
+    <option value="green">深緑</option><option value="blue">紺碧</option><option value="wine">葡萄色</option>
+    <option value="ink">墨色</option><option value="linen">生成り</option>
+  </select></label>
+  <label><input type="checkbox" id="animation" checked>カードをめくる演出</label>
+  <span class="muted" id="full-status" role="status"></span>
+</div>
 <label class="wake-switch"><input id="wake-toggle" class="sr-only" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>画面消灯防止</label>
 <button id="reset-session" class="subtle remove" type="button">プレイをリセット</button>
 <p id="wake-status" class="muted memo-status" role="status"></p>
@@ -721,7 +799,7 @@ main,.result-column{gap:16px}
 <div id="page-c"><section class="catalog-section" aria-labelledby="catalog-cards-title">
 <h3 id="catalog-cards-title" class="sr-only">カード</h3>
 <div class="catalog-row catalog-field">
-<span class="muted">名前や画像を押すと編集できます。</span><button id="new-card" class="button" type="button">＋ 新規</button>
+<span class="muted">名前や画像を押すと編集できます。</span><div class="bulk-actions"><button class="subtle" id="paste-open">一括作成</button><button id="new-card" class="button" type="button">＋ 新規</button></div>
 </div>
 <form id="card-form" hidden=""><div>
 <div class="catalog-row catalog-field card-identity">
@@ -827,23 +905,41 @@ main,.result-column{gap:16px}
 <ol id="tag-sort-list" class="sort-list" aria-label="タグの並び順"></ol>
 <p id="tags-empty" class="muted">タグがありません。</p>
 <p id="tag-sort-status" role="status"></p></div>
-<div id="page-d" hidden><section class="catalog-section"><h3>保存状況</h3><div id="stats"></div><div class="tools" id="checks"></div><button class="subtle" id="bank">画像庫を開く</button></section>
+<div id="page-d" hidden><section class="catalog-section"><h3>保存状況</h3><div id="stats"></div>
+<details><summary>自動バックアップと復元</summary>
+<p class="muted">編集前のカード、画像、タグ、レシピ、抽選セットをこのブラウザに1世代保存します。アプリのリセット時に消去されます。</p>
+<p id="recovery-info"></p><button class="subtle" id="restore-copy">この内容に戻す</button>
+</details>
+<details><summary>バージョンと更新履歴</summary>
+<ul>
+<li>2.7　図鑑での編集、CSV・テキスト一括作成、自動復元用データ、取り消し10回、テーマと全画面、カード演出</li>
+<li>2.6　画像庫の容量管理、一括縮小、連続作成、取り消し</li>
+<li>2.5　場、まとめて引く、抽選セット、図鑑サイズ、履歴の上限</li>
+<li>2.4　画像サイズのプリセットと透明な余白</li>
+<li>2.3　説明文のゴシック体表示</li>
+<li>2.2　書斎をイメージした配色とカードの統一</li>
+<li>2.1　独立した図鑑としおり</li>
+<li>2.0　カード管理、タググループ、レシピ、個別保存</li>
+</ul></details><div class="tools" id="checks"></div><button class="subtle" id="bank">画像庫を開く</button></section>
 <form id="catalog-title-form" class="catalog-row">
 <label>アプリタイトル<input id="catalog-app-title" type="text" maxlength="80" required=""></label>
 <button class="subtle" type="submit">タイトルを保存</button>
 </form>
 <section class="catalog-section" aria-labelledby="catalog-files-title">
 <h3 id="catalog-files-title">ファイル</h3>
+<label class="inline-check"><input type="checkbox" id="include-unused">JSONに未使用画像も含める</label>
+<label class="inline-check"><input type="checkbox" id="include-sets" checked>JSON・HTMLに抽選セットと使用する山札の条件を含める</label>
 <div class="catalog-files">
 <button id="export-json" class="button" type="button">JSONを保存</button>
 <button id="export-html" class="button" type="button">HTMLを保存</button>
 </div>
-<p class="muted">HTMLには、今のタイトル・カード・タグ・グループ・レシピ・使用中の画像を初期データとして組み込みます。</p>
+<p class="muted">JSON・HTMLにはタイトル、カード、タグ、グループ、レシピ、使用中の画像、テーマと演出を収録します。抽選セットはJSON置き換え・HTML初回起動時に読み込みます。</p>
 <label class="catalog-field">読み込むJSONファイル<input id="catalog-file" type="file" accept=".json,application/json"></label>
 <div class="catalog-files">
 <button id="append-json" class="button" type="button" disabled="">JSONからカードを追加</button>
 <button id="combine" class="button" disabled>更新・統合</button><button id="import-json" class="button danger" type="button" disabled="">JSONで置き換える</button>
 </div>
+<button class="button" type="button" id="import-stop" hidden>画像の確認を中止</button>
 <p id="import-status" class="muted catalog-status" role="status"></p>
 </section>
 <section class="catalog-section" aria-labelledby="catalog-reset-title">
@@ -856,6 +952,24 @@ main,.result-column{gap:16px}
 <p id="reset-storage-status" class="muted catalog-status" role="status"></p>
 </section></div>
 </dialog>
+<dialog id="paste-dialog" class="deck-dialog" aria-labelledby="paste-title">
+  <div class="panel-head"><h2 id="paste-title">カードを一括作成</h2><button class="subtle" id="paste-close">閉じる</button></div>
+  <div class="catalog-field">
+    <label>書式<select id="paste-mode">
+      <option value="names">テキスト（1行につき1枚の名前）</option>
+      <option value="csv">CSV（カンマ区切り）</option>
+      <option value="tsv">表から貼り付け（タブ区切り）</option>
+    </select></label>
+    <p class="muted" id="paste-help"></p>
+    <label>ファイルを開く（UTF-8）<input id="paste-file" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv"></label>
+    <label>作成するカード<textarea rows="7" id="paste-text" placeholder="旅の商人&#10;港町&#10;古い鍵"></textarea></label>
+    <label>共通タグ（任意）<input id="paste-tags" placeholder="人物、街"></label>
+  </div>
+  <label class="inline-check"><input id="paste-skip" type="checkbox" checked>名前・説明・タグが一致する重複を省く</label>
+  <p id="paste-info" role="status"></p>
+  <ol id="paste-preview"></ol>
+  <div class="dialog-actions"><button class="subtle" id="paste-check">プレビュー</button><button class="button" id="paste-apply" disabled>追加</button></div>
+</dialog>
 <dialog class="deck-dialog" id="resize-dialog" aria-labelledby="resize-title">
   <h2 id="resize-title">画像を一括縮小</h2>
   <p id="resize-targets"></p>
@@ -867,7 +981,7 @@ main,.result-column{gap:16px}
   <label class="inline-check"><input type="checkbox" id="resize-prune">今回の縮小で未使用になる元画像を削除</label>
   <p id="resize-status" role="status"></p>
   <p class="muted">指定サイズ以下の画像とアニメーションは処理対象外です。</p>
-  <ul id="resize-results"></ul>
+  <progress id="convert-progress" hidden></progress><button class="subtle" id="convert-stop" hidden>処理を中断</button><ul id="resize-results"></ul>
   <div class="dialog-actions">
     <button id="resize-close" type="button" class="subtle">キャンセル</button>
     <button id="resize-apply" type="button" class="button" disabled>縮小を適用</button>
@@ -879,7 +993,7 @@ main,.result-column{gap:16px}
 <dialog id="review" class="deck-dialog"><h2>更新・統合</h2><p id="review-note"></p><div id="diffs"></div><div class="tools"><button class="subtle" id="no-update">キャンセル</button><button class="button" id="do-update">選択内容を反映</button></div></dialog>
 <dialog id="import-confirm-dialog" class="deck-dialog" role="alertdialog" aria-labelledby="import-confirm-title" aria-describedby="import-confirm-summary import-confirm-preview">
 <h2 id="import-confirm-title">JSONの内容で置き換えますか？</h2>
-<p id="import-confirm-summary">現在のタイトル・カード・タグ・画像庫・グループ・レシピを置き換えます。山札の名前と条件を残し、場と引いた状態をリセットします。</p>
+<p id="import-confirm-summary">現在のタイトル・カード・タグ・画像庫・グループ・レシピを置き換えます。場と引いた状態をリセットします。</p>
 <p id="import-confirm-preview"></p>
 <div class="dialog-actions catalog-field"><div class="dialog-buttons">
 <button id="cancel-import" class="subtle" type="button" autofocus="">キャンセル</button>
@@ -915,7 +1029,7 @@ main,.result-column{gap:16px}
   <p id="folio-empty" hidden></p>
 </dialog>
 <dialog id="reader" aria-label="カードを拡大">
-  <nav><button id="reader-back" autofocus>一覧へ戻る</button><button id="reader-place">場に出す</button><button id="reader-mark" aria-pressed="false">しおりを挟む</button></nav>
+  <nav><button id="reader-back" autofocus>一覧へ戻る</button><button id="reader-edit">編集</button><button id="reader-place">場に出す</button><button id="reader-mark" aria-pressed="false">しおりを挟む</button></nav>
   <article id="reader-page" aria-live="polite"></article>
   <nav><button id="reader-prev">‹ 前へ</button><span id="reader-count"></span><button id="reader-next">次へ ›</button></nav>
 </dialog>
@@ -942,7 +1056,191 @@ const storageKey = storageId + ':play-state-v1';
 const memoKey = storageId + ':play-memo-v1';
 // Portable JSON retains v2 names. Database references are stable IDs.
 const tables = ['cards', 'images', 'tags', 'groups', 'recipes'];
-const stores = ['catalogs', 'settings', 'play', ...tables];
+const stores = ['catalogs', 'settings', 'play', 'recovery', ...tables];
+// File exports include setup rules only. Current draws, notes and history are per browser.
+const themes = ['green','blue','wine','ink','linen'];
+function portableSetup(all = false) {
+  const used = new Set(drawSets.flatMap(set => set.rows.map(row => row.id)));
+  const sources = [...decks].filter(deck => all || used.has(deck.id)).map(deck => ({
+    id:deck.id, name:deck.name, tags:deck.tags, excludedTags:deck.excludedTags,
+    logic:deck.logic, fixed:deck.fixed?.filter(id => cardsById.has(id)) ?? null
+  }));
+  return {decks:sources, drawSets};
+}
+function exportData(config, keepUnused) {
+  return {...serializeCatalog(config,keepUnused), ...exportOptions()};
+}
+function exportOptions() {
+  const data = appearance();
+  if (drawSets.length && byId('include-sets').checked) data.setup = portableSetup();
+  return data;
+}
+
+function validateSetup(setup) {
+  if (setup === undefined) return;
+  if (!Array.isArray(setup?.decks) || !Array.isArray(setup.drawSets)) throw Error('抽選セットの形式を確認してください。');
+  const ids = new Set();
+  const names = new Set();
+  for (const deck of setup.decks) {
+    if (!Number.isSafeInteger(deck?.id) || deck.id <= 0 || ids.has(deck.id) || typeof deck.name !== 'string' || !deck.name.trim() ||
+        !stringList(deck.tags) || !stringList(deck.excludedTags) ||
+        !['and','or'].includes(deck.logic) || (deck.fixed != null && !stringList(deck.fixed))) {
+      throw Error('抽選セットの山札名・ID・条件を確認してください。');
+    }
+    ids.add(deck.id);
+  }
+  for (const set of setup.drawSets) {
+    if (typeof set?.name !== 'string' || !set.name.trim() || names.has(set.name) || !Array.isArray(set.rows) || !set.rows.length ||
+        set.rows.some(row => !ids.has(row?.id) || !Number.isSafeInteger(row.count) || row.count <= 0) ||
+        new Set(set.rows.map(row => row.id)).size !== set.rows.length) {
+      throw Error('抽選セットの名前、山札の参照、枚数を確認してください。');
+    }
+    names.add(set.name);
+  }
+}
+
+// Reassign deck IDs to avoid linking earlier history to a different deck.
+function importSetup(setup) {
+  const ids = new Map();
+  let next = nextDeckId;
+  const sources = setup.decks.map(deck => {
+    ids.set(deck.id,next);
+    return {id:next++, name:deck.name, tags:deck.tags, excludedTags:deck.excludedTags,
+      fixed:deck.fixed, logic:deck.logic};
+  });
+  const sets = setup.drawSets.map(set => ({
+    name:set.name, rows:set.rows.map(row => ({id:ids.get(row.id), count:row.count}))
+  }));
+  return {decks:sources, drawSets:sets, selectedDeckId:sources[0]?.id ?? null, nextDeckId:next};
+}
+function installSetup(setup) {
+  decks.clear();
+  activeDeck = null;
+  byId('decks').replaceChildren();
+  nextDeckId = setup.nextDeckId;
+  for (const deck of setup.decks) addDeck(deck,{restoring:true});
+  drawSets = setup.drawSets;
+  selectDeck([...decks].find(deck => deck.id === setup.selectedDeckId) || activeDeck);
+}
+function setAppearance(data) {
+  const theme = themes.includes(data.theme) ? data.theme : 'green';
+  byId('theme').value = theme;
+  document.documentElement.dataset.theme = theme;
+  byId('animation').checked = data.animation !== false;
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--desk').trim();
+}
+function appearance() {
+  return {theme:byId('theme').value,animation:byId('animation').checked};
+}
+function animateDraw(container) {
+  if (!byId('animation').checked || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const face of container.querySelectorAll('.card-face')) face.classList.add('deal');
+}
+function syncScreen() {
+  byId('header-full').textContent = document.fullscreenElement ? '全画面を終了' : '全画面';
+}
+document.addEventListener('fullscreenchange', syncScreen);
+byId('header-full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    byId('full-status').textContent = 'この環境では全画面を利用できません。';
+  }
+};
+for (const id of ['theme','animation']) {
+  byId(id).onchange = () => {
+    setAppearance(appearance());
+    saveState();
+  };
+}
+
+// The previous catalogue shares all surviving image records with the new revision.
+let recovery = null;
+let damaged = false;
+let startupNotice = '';
+const rescueKey = storageId + ':recovery-v3';
+function makeRecovery(rows) {
+  const data = serializeCatalog(catalog);
+  const images = new Map();
+  if (rows) for (const [id,row] of rows.images) images.set(row.data,id);
+  data.images = data.images.map(image => images.has(image) ? {ref:images.get(image)} : image);
+  data.setup = portableSetup(true);
+  return {time:Date.now(), data:{...data,...appearance()}};
+}
+function recoverCatalog() {
+  const data = recovery.data;
+  const images = data.images.map(item => typeof item === 'string' ? item : savedRows?.images.get(item.ref)?.data);
+  if (images.every(isEmbeddedImage)) return validateCatalog({...data,images});
+  const usable = images.filter(isEmbeddedImage);
+  const cards = data.cards.map(({imageIndex,...card}) => {
+    const image = images[imageIndex];
+    return isEmbeddedImage(image) ? {...card,image} : card;
+  });
+  const result = validateCatalog({...data,version:1,cards});
+  result.images = usable;
+  result.missingImages = images.length - usable.length;
+  return result;
+}
+function reportRecovery() {
+  const info = byId('recovery-info');
+  byId('restore-copy').disabled = !recovery;
+  info.textContent = recovery
+    ? new Date(recovery.time).toLocaleString('ja-JP') + '　' + recovery.data.title + ' ・ ' + recovery.data.cards.length + '枚'
+    : '初回の編集保存時に、変更前のデータを1世代保存します。';
+}
+byId('restore-copy').onclick = async () => {
+  if (!recovery || catalogBusy) return;
+  let restored;
+  try {
+    restored = recoverCatalog();
+  } catch (error) {
+    byId('recovery-info').textContent = '復元に失敗しました。' + error.message + ' 保存済みのJSONも利用できます。';
+    return;
+  }
+  const warning = restored.missingImages ? '画像' + restored.missingImages + '点は復元できません。' : '';
+  if (!confirm(warning + '「' + restored.title + '」' + restored.cards.length + '枚に戻し、場と山札の引いた状態をリセットしますか？')) return;
+  if (await applyCatalog(restored,'自動バックアップから復元しました。',{replacing:true})) {
+    byId('catalog-app-title').value = catalog.title;
+    clearSearch();
+  }
+};
+
+function showStartupNotice(message) {
+  const box = byId('recovery-alert');
+  box.hidden = !message;
+  box.textContent = message;
+}
+function stringList(list) {
+  return Array.isArray(list) && list.every(value => typeof value === 'string');
+}
+function validateReferences(data) {
+  if (data.tagOrder !== undefined && !stringList(data.tagOrder)) throw Error('タグの並び順は文字列の配列で指定してください。');
+  for (const [key,label] of [['groups','グループ'],['definitions','タグ'],['recipes','山札レシピ']]) {
+    const list = data[key];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) throw Error(label + 'の一覧が配列ではありません。');
+    const names = new Set(), ids = new Set();
+    list.forEach((item,index) => {
+      if (!item || typeof item.name !== 'string' || !item.name.trim() || typeof item.id !== 'string' ||
+          !item.id || names.has(item.name) || ids.has(item.id)) throw Error(label + (index+1) + '件目の名前・IDが空か重複しています。');
+      if (key === 'recipes' && (!stringList(item.tags) || !stringList(item.excludedTags))) throw Error('レシピ「'+item.name+'」のタグを確認してください。');
+      names.add(item.name);
+      ids.add(item.id);
+    });
+  }
+  validateSetup(data.setup);
+}
+function debounceSearch(fn) {
+  let timer;
+  return () => {
+    clearTimeout(timer);
+    if (cards.length < 200) return fn();
+    timer = setTimeout(fn,130);
+  };
+}
+
 let savedRows = null,
   diskRevision = null;
 const timeOf = (v) => (Number.isSafeInteger(v) && v > 0 && v < 8640000000000000 ? v : 0);
@@ -1046,12 +1344,21 @@ async function readRecords() {
   const req = {};
   await transaction('readonly', (store) => {
     for (const t of tables) req[t] = store(t).getAll();
-    for (const t of ['settings', 'catalogs', 'play']) req[t] = store(t).get(storageId);
+    for (const t of ['settings', 'catalogs', 'play', 'recovery']) req[t] = store(t).get(storageId);
   });
   const meta = req.settings.result;
-  if (!meta) return req.catalogs.result;
+  if (req.recovery.result?.data && Array.isArray(req.recovery.result.data.cards)) recovery = req.recovery.result;
+  if (!meta && !recovery) return req.catalogs.result;
+  diskRevision = meta?.revision ?? null;
   savedRows = {};
   for (const t of tables) savedRows[t] = new Map(req[t].result.map((x) => [x.id, x]));
+  if (!meta || !meta.revision || !meta.order) throw Error('保存情報が欠落しています。');
+  for (const key of tables) {
+    const order = meta.order[key];
+    if (!Array.isArray(order) || order.length !== savedRows[key].size || new Set(order).size !== order.length ||
+        order.some(id => !savedRows[key].has(id))) throw Error('保存データの一部が欠落しています。');
+  }
+  if ([...savedRows.images.values()].some(row => !isEmbeddedImage(row.data))) throw Error('保存画像が不正です。');
   const rows = (t) => meta.order[t].map((id) => savedRows[t].get(id));
   const names = (ids) => ids.map((id) => savedRows.tags.get(id).name);
   const cards = rows('cards').map(({ tags, imageId, ...c }) => ({
@@ -1072,6 +1379,7 @@ async function readRecords() {
       version: 1,
       title: meta.title,
       edited: meta.edited,
+      changeNumber: meta.changeNumber,
       cards,
       recipes,
       tagOrder: names(meta.order.tags),
@@ -1083,6 +1391,7 @@ async function readRecords() {
 }
 async function writeRecords(next, snapshot) {
   const rows = records(next);
+  const previous = makeRecovery(rows);
   const order = Object.fromEntries(tables.map((t) => [t, [...rows[t].keys()]]));
   await transaction('readwrite', (store, fail) => {
     const check = store('settings').get(storageId);
@@ -1090,8 +1399,9 @@ async function writeRecords(next, snapshot) {
       try {
         if ((check.result?.revision ?? null) !== diskRevision) return fail(Error('stale'));
         for (const t of tables) {
-          const bucket = store(t),
-            old = savedRows?.[t] || new Map();
+          const bucket = store(t);
+          if (damaged) bucket.delete();
+          const old = damaged ? new Map() : savedRows?.[t] || new Map();
           for (const id of old.keys()) if (!rows[t].has(id)) bucket.delete([storageId, id]);
           for (const [id, row] of rows[t]) {
             const prev = old.get(id);
@@ -1109,10 +1419,12 @@ async function writeRecords(next, snapshot) {
             title: next.title,
             revision: snapshot.revision,
             catalogId: snapshot.catalogId,
-            edited: next.edited
+            edited: next.edited,
+            changeNumber: next.changeNumber
           },
           storageId
         );
+        if (previous) store('recovery').put(previous,storageId);
         store('play').put(snapshot.state, storageId);
         store('catalogs').delete(storageId);
       } catch (e) {
@@ -1120,6 +1432,9 @@ async function writeRecords(next, snapshot) {
       }
     };
   });
+  recovery = previous;
+  if (damaged) startupNotice = '';
+  damaged = false;
   savedRows = rows;
   diskRevision = snapshot.revision;
 }
@@ -1128,6 +1443,7 @@ async function removeRecords(all) {
     if (all) store('catalogs').clear();
     else for (const t of stores) store(t).delete(tables.includes(t) ? undefined : storageId);
   });
+  damaged = false;
   savedRows = null;
   diskRevision = null;
 }
@@ -1162,31 +1478,28 @@ function isEmbeddedImage(value) {
 }
 
 function validateCatalog(data) {
+  validateReferences(data || {});
   if (data?.version != null && data.version !== 1 && data.version !== 2) {
-    throw new Error('Unsupported catalog version');
+    throw Error('JSONのバージョンは1または2を指定してください。');
   }
   const title = typeof data?.title === 'string' ? data.title.trim() : '';
-  if (!title || title.length > 80 || !Array.isArray(data.cards)) throw new Error('Invalid catalog');
+  if (!title || title.length > 80) throw Error('タイトルを1〜80文字で指定してください。');
+  if (!Array.isArray(data.cards)) throw Error('cards にカードの配列を指定してください。');
   const images = data.version === 2 ? data.images : null;
-  if (data.version === 2 && (!Array.isArray(images) || !images.every(isEmbeddedImage))) {
-    throw new Error('Invalid image table');
+  if (data.version === 2) {
+    if (!Array.isArray(images)) throw Error('images に画像の配列を指定してください。');
+    const bad = images.findIndex(image => !isEmbeddedImage(image));
+    if (bad >= 0) throw Error('画像' + (bad+1) + '点目の形式が不正です。');
   }
   const ids = new Set();
-  const cards = data.cards.map((card) => {
+  const cards = data.cards.map((card,index) => {
     const id = typeof card?.id === 'string' ? card.id.trim() : '';
     const name = typeof card?.name === 'string' ? card.name.trim() : '';
-    if (
-      !id ||
-      ids.has(id) ||
-      !name ||
-      name.length > 80 ||
-      typeof card.description !== 'string' ||
-      card.description.length > 2000 ||
-      !Array.isArray(card.tags) ||
-      card.tags.some((tag) => typeof tag !== 'string')
-    ) {
-      throw new Error('Invalid card');
-    }
+    const label = (index+1) + '枚目' + (name ? '「'+name.slice(0,30)+'」' : '') + '　';
+    if (!id || ids.has(id)) throw Error(label + 'IDが空か重複しています。');
+    if (!name || name.length > 80) throw Error(label + '名前を1〜80文字で指定してください。');
+    if (typeof card.description !== 'string' || card.description.length > 2000) throw Error(label+'説明を2000文字以内の文字列で指定してください。');
+    if (!stringList(card.tags)) throw Error(label+'タグを文字列の配列で指定してください。');
     let image = card.image;
     if (images) {
       if (
@@ -1194,11 +1507,11 @@ function validateCatalog(data) {
         (card.imageIndex !== undefined &&
           (!Number.isInteger(card.imageIndex) || card.imageIndex < 0 || card.imageIndex >= images.length))
       ) {
-        throw new Error('Invalid card image reference');
+        throw Error(label + '画像番号が範囲外か、画像の指定が重複しています。');
       }
       image = images[card.imageIndex];
     } else if (image != null && image !== '' && !isEmbeddedImage(image)) {
-      throw new Error('Invalid card image');
+      throw Error(label + '画像データの形式が不正です。');
     }
     ids.add(id);
     const entry = {
@@ -1220,7 +1533,9 @@ function validateCatalog(data) {
     definitions: data.definitions,
     recipes: data.recipes,
     images: images || [],
-    edited: timeOf(data.edited)
+    edited: timeOf(data.edited),
+    changeNumber: Number.isSafeInteger(data.changeNumber) ? data.changeNumber : 0,
+    setup:data.setup, theme:data.theme, animation:data.animation
   });
 }
 
@@ -1250,16 +1565,24 @@ function serializeCatalog(config, keepUnused = true) {
     definitions,
     groups,
     recipes,
-    edited
+    edited,
+    changeNumber: config.changeNumber
   };
 }
 
 function loadCatalog() {
   try {
+    const copy = JSON.parse(localStorage.getItem(rescueKey));
+    if (Array.isArray(copy?.data?.cards)) recovery = copy;
+  } catch {}
+  try {
     const stored = localStorage.getItem(catalogKey);
     if (stored !== null) return unpackCatalog(JSON.parse(stored));
   } catch {
-    // Fall back to the catalog packaged with the app.
+    startupNotice = 'ブラウザの保存データを読み込めませんでした。データ管理から復元できます。';
+    if (recovery) {
+      try { return {catalog:recoverCatalog(),revision:null,catalogId:storageId}; } catch {}
+    }
   }
   return { catalog: validateCatalog(bundledConfig), revision: null, catalogId: storageId };
 }
@@ -1360,6 +1683,7 @@ function drawRecord(entry) {
 function captureState(savedDecks = decks, displayed = shown) {
   const diceResult = Number(byId('dice-result').value);
   return {
+    ...appearance(),
     decks: Array.from(savedDecks, ({ id, tags, excludedTags, name, drawn, remaining, logic, fixed }) => ({
       id,
       tags,
@@ -1431,6 +1755,8 @@ function restoreMemo(state) {
 
 function restoreState() {
   const state = loadState();
+  setAppearance({...catalog,...state});
+  if (!state.decks && catalog.setup) Object.assign(state,importSetup(catalog.setup));
   if (!deckPresets.length && Array.isArray(state.deckPresets)) {
     const names = new Set();
     for (const preset of state.deckPresets) {
@@ -1802,6 +2128,7 @@ function takeCard(deck, index) {
   trimHistory();
   renderDeckControls();
   show(entry);
+  animateDraw(byId('face'));
   if (history.length) byId('history').prepend(createHistoryRow(entry));
   const rows = byId('history');
   if (rows.childElementCount > history.length) rows.lastElementChild.remove();
@@ -2259,7 +2586,7 @@ function renderSortLists() {
   for (const id of selectedCards) {
     if (!cardsById.has(id)) selectedCards.delete(id);
   }
-  if (!byId('page-c').hidden && catalogDialog.open) showResults();
+  if (!byId('page-c').hidden && catalogDialog.open && !catalogDialog.classList.contains('from-book')) showResults();
   updateBulkControls();
 }
 
@@ -2803,18 +3130,22 @@ function useCatalog(next, updatedDecks = []) {
   renderHistory();
 }
 
-// One catalogue revision, held only in memory. Unchanged images share their data strings.
-let previousEdit = null;
-function setPreviousEdit(edit) {
-  previousEdit = edit;
+const undoStack = [];
+function setPreviousEdit(edit, undoing = false) {
+  if (undoing) undoStack.pop();
+  else if (edit) {
+    undoStack.push(edit);
+    if (undoStack.length > 10) undoStack.shift();
+  } else undoStack.length = 0;
   const button = byId('undo-edit');
-  button.disabled = !edit;
-  button.title = edit ? '直前の変更を取り消す　' + edit.message : '取り消せる変更はありません';
+  button.disabled = !undoStack.length;
+  button.textContent = undoStack.length ? '元に戻す（' + undoStack.length + '）' : '元に戻す';
+  button.title = undoStack.at(-1)?.message || '取り消せる変更はありません';
 }
 
 byId('undo-edit').onclick = async () => {
-  if (!previousEdit || catalogBusy || !canLeave()) return;
-  const edit = previousEdit;
+  if (!undoStack.length || catalogBusy || !canLeave()) return;
+  const edit = undoStack.at(-1);
   if (!confirm('直前の変更を取り消しますか？\n' + edit.message)) return;
   if (!await applyCatalog(edit.catalog, '直前の変更を取り消しました。', {undo:edit})) return;
   clearSearch();
@@ -2835,7 +3166,7 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
       if (old === c || (tagChange && old)) return c;
       return { ...c, created: old ? old.created : now, modified: now };
     });
-  next = { ...next, edited: now };
+  next = { ...next, edited: now, changeNumber:(catalog.changeNumber || 0)+1 };
   const updatedDecks = new Map();
   const beforeDecks = new Map();
   let nextShown = replacing || undo?.replacing ? null : shown;
@@ -2872,11 +3203,15 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
       }))
     : next.recipes;
   next = normalize({ ...next, recipes: updatedPresets });
+  const importedSetup = undo?.setup || (replacing && next.setup ? importSetup(next.setup) : null);
+  const previousSetup = importedSetup ? captureState() : null;
+  const importedLook = undo?.look || (replacing && next.theme ? next : null);
+  const nextLook = importedLook ? {theme:importedLook.theme,animation:importedLook.animation} : appearance();
   const snapshot = {
     catalog: catalogDatabase ? undefined : serializeCatalog(next),
     revision: newId(),
     catalogId: undo ? undo.catalogId : replacing ? newId() : catalogId,
-    state: { ...captureState(updatedDecks.values(), nextShown), tableCards: nextTable }
+    state: { ...captureState(updatedDecks.values(), nextShown), ...importedSetup, ...nextLook, tableCards: nextTable }
   };
   let stored = false;
   let temporaryReason = '';
@@ -2888,7 +3223,11 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
     if (catalogDatabase) {
       await writeRecords(next, snapshot);
     } else {
+      const previous = makeRecovery(null);
       localStorage.setItem(catalogKey, JSON.stringify(snapshot));
+      recovery = previous;
+      try { localStorage.setItem(rescueKey,JSON.stringify(previous)); }
+      catch { startupNotice = 'バックアップはこの画面でのみ利用できます。JSONを保存してください。'; }
     }
     stored = true;
   } catch (error) {
@@ -2926,13 +3265,22 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
   }
   setPreviousEdit(undo ? null : {
     catalog, catalogId, replacing, message, decks:beforeDecks,
+    setup:previousSetup ? {decks:previousSetup.decks,drawSets:previousSetup.drawSets,nextDeckId:previousSetup.nextDeckId,selectedDeckId:previousSetup.selectedDeckId} : null,
+    look:importedLook ? appearance() : null,
     table:tableCards.map(item => ({...item})), afterTable:JSON.stringify(nextTable)
-  });
+  }, !!undo);
   catalogId = snapshot.catalogId;
   tableCards = nextTable;
   shown = nextShown;
   deckPresets = next.recipes;
+  if (importedLook) setAppearance(nextLook);
   useCatalog(next, updatedDecks);
+  if (importedSetup) {
+    installSetup(importedSetup);
+    renderDeckControls();
+    renderTable();
+  }
+  showStartupNotice(startupNotice);
   byId('save-status').textContent = '';
   setCatalogStatus(
     stored
@@ -2960,7 +3308,8 @@ function newId() {
 }
 
 function exportHtml(config) {
-  const payload = { ...serializeCatalog(config, false), storageId: 'yamafuda-' + newId() };
+  const payload = { ...exportData(config, false), storageId: 'yamafuda-' + newId() };
+  templateDocument.dataset.theme = payload.theme;
   templateDocument.querySelector('title').textContent = config.title;
   templateDocument.querySelector('#app-title').textContent = config.title;
   templateDocument.querySelector('#app-config').textContent =
@@ -3250,12 +3599,22 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
   function plate({card, number}, large = false) {
     return createCardFace(card, card.image, number, !large);
   }
+  const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(changes => {
+    for (const change of changes) {
+      const button = change.target;
+      if (!change.isIntersecting || !button.isConnected) continue;
+      observer.unobserve(button);
+      const item = entries[Number(button.dataset.index)];
+      if (item && !button.firstChild) button.append(plate(item));
+    }
+  }, {root:book,rootMargin:'650px 0px'}) : null;
   function drawBook(){
     const q=search.value.trim().normalize('NFKC').toLowerCase();
     const tags=selectedTags(choices);
     const favorites=onlyMarked();
     entries=[];
     const fragment=document.createDocumentFragment();
+    observer?.disconnect();
     cards.forEach((card,index)=>{
       if(favorites&&!marks.has(card.id))return;
       if(tags.length&&!tags.some(t=>card.tags.includes(t)))return;
@@ -3265,7 +3624,11 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
       const button=element('button','plate','');
       button.setAttribute('aria-label',card.name+'を拡大');
       button.classList.toggle('marked',marks.has(card.id));
-      button.append(plate(item));
+      if (n < 24 || !observer) button.append(plate(item));
+      else {
+        button.dataset.index = n;
+        observer.observe(button);
+      }
       button.onclick=()=>{read(n);reader.showModal()};
       fragment.append(button);
     });
@@ -3280,6 +3643,25 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
       'カードを開いて「しおりを挟む」を押すと、ここで見比べられます。しおりは再読み込みまで有効です。':'条件に合うカードがありません。';
     book.scrollTop=0;
   }
+  byId('reader-edit').onclick = () => {
+    const id = entries[position].card.id;
+    const top = book.scrollTop;
+    catalogDialog.classList.add('from-book');
+    openAdmin('c');
+    showCardEditor(cardsById.get(id));
+    byId('edit-card-name').focus();
+    catalogDialog.addEventListener('close', () => {
+      catalogDialog.classList.remove('from-book');
+      if (catalog === lastRevision) return;
+      choices = makeTagChoices('folio-choices', selectedTags(choices).filter(t => catalog.tagOrder.includes(t)));
+      lastRevision = catalog;
+      drawBook();
+      book.scrollTop = top;
+      const index = entries.findIndex(entry => entry.card.id === id);
+      if (index < 0) reader.close();
+      else read(index);
+    }, {once:true});
+  };
   function updatePlaceButton() {
     const placed = tableCards.some(item => item.cardId === entries[position].card.id);
     byId('reader-place').textContent = placed ? '場に追加済み' : '場に出す';
@@ -3322,7 +3704,7 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
   byId('reader-back').onclick=()=>reader.close();
   reader.onclose=()=>{
     const top=book.scrollTop;
-    const id=entries[position].card.id;
+    const id=entries[position]?.card.id;
     if(onlyMarked()&&entries.some(e=>!marks.has(e.card.id))){
       drawBook();book.scrollTop=top;
       position=entries.findIndex(e=>e.card.id===id);
@@ -3337,7 +3719,11 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
   };
   marked.onclick=()=>{marked.setAttribute('aria-pressed',String(!onlyMarked()));panel(false);drawBook()};
   filter.onclick=()=>{panel(byId('folio-tags').hidden);book.scrollTop=0};
-  search.oninput=drawBook;
+  const searchBook = debounceSearch(() => {
+    if (book.open && !reader.open) drawBook();
+  });
+  search.oninput = searchBook;
+
   byId('folio-choices').onchange=drawBook;
   function clearBook(){
     search.value='';
@@ -3392,6 +3778,7 @@ byId('new-card').addEventListener('click', () => {
 });
 byId('cancel-card').addEventListener('click', () => {
   closeCardEditor();
+  if (catalogDialog.classList.contains('from-book')) return catalogDialog.close();
   byId('new-card').focus();
 });
 imageInput.addEventListener('change', () => {
@@ -3473,6 +3860,7 @@ cardForm.addEventListener('submit', async (event) => {
   if (!saved) return;
 
   closeCardEditor();
+  if (catalogDialog.classList.contains('from-book')) return catalogDialog.close();
   if (mode === 'next' || mode === 'duplicate') {
     showCardEditor();
     if (mode === 'duplicate' || byId('carry-tags').checked) {
@@ -3506,14 +3894,17 @@ byId('delete-card').addEventListener('click', async () => {
     return;
 
   closeCardEditor();
+  if (catalogDialog.classList.contains('from-book')) return catalogDialog.close();
   byId('new-card').focus();
 });
 
+byId('include-unused').onchange = showStats;
+byId('include-sets').onchange = showStats;
 byId('export-json').onclick = () => {
   if (
-    saveFile('json', JSON.stringify(serializeCatalog(catalog), null, 2), 'application/json;charset=utf-8')
+    saveFile('json', JSON.stringify(exportData(catalog, byId('include-unused').checked), null, 2), 'application/json;charset=utf-8')
   ) {
-    backup = { revision: catalogRevision, time: Date.now(), edited: catalog.edited };
+    backup = { revision: catalogRevision, time: Date.now(), edited: catalog.edited, changeNumber:catalog.changeNumber };
     try {
       localStorage.setItem(storageId + ':backup-v2', JSON.stringify(backup));
     } catch {}
@@ -3533,9 +3924,33 @@ function readCatalogFile(file) {
   });
 }
 
-async function appendJsonCards(data) {
+byId('import-stop').onclick = () => {
+  catalogReadId++;
+  byId('import-stop').hidden = true;
+  byId('import-status').textContent = '読み込みを中止しました。';
+};
+async function verifyImages(config,readId) {
+  const images = config.images;
+  const stop = byId('import-stop');
+  stop.hidden = !images.length;
+  try {
+    for (const [i,data] of images.entries()) {
+      byId('import-status').textContent = '画像を確認中　' + (i+1) + ' / ' + images.length;
+      try { await decodeImage(data); }
+      catch {
+        if (catalogReadId !== readId) return false;
+        throw Error('画像' + (i+1) + '点目を表示できません。元ファイルを確認してください。');
+      }
+      if (catalogReadId !== readId) return false;
+    }
+    return true;
+  } finally {
+    if (catalogReadId === readId) stop.hidden = true;
+  }
+}
+async function appendJsonCards(data,readId) {
   const entries = Array.isArray(data) ? data : data?.cards;
-  if (!Array.isArray(entries)) throw new Error('Invalid card list');
+  if (!Array.isArray(entries)) throw Error('カードの配列または cards を指定してください。');
   const incomingCatalog = validateCatalog({
     version: data.version,
     images: data.images,
@@ -3548,6 +3963,7 @@ async function appendJsonCards(data) {
       tags: card?.tags ?? []
     }))
   });
+  if (!await verifyImages(incomingCatalog,readId)) return;
   const incoming = incomingCatalog.cards;
 
   const seen = new Set(cards.map(signature));
@@ -3615,12 +4031,14 @@ byId('confirm-import').addEventListener('click', async () => {
 });
 catalogDialog.addEventListener('close', () => {
   catalogReadId += 1;
+  byId('import-stop').hidden = true;
 });
 
 const appendJsonButton = byId('append-json');
 const replaceJsonButton = byId('import-json');
 catalogFile.addEventListener('change', () => {
   catalogReadId += 1;
+  byId('import-stop').hidden = true;
   const file = catalogFile.files[0];
   byId('combine').disabled = appendJsonButton.disabled = replaceJsonButton.disabled = !file;
   byId('import-status').textContent = file ? '追加・更新と統合・置き換えのいずれかを選んでください。' : '';
@@ -3634,6 +4052,7 @@ async function importCatalogFile(mode) {
   if (!file) return;
   const status = byId('import-status');
   const readId = ++catalogReadId;
+  byId('import-stop').hidden = true;
   status.textContent = 'JSONを読み取り中…';
   let content;
   try {
@@ -3646,8 +4065,8 @@ async function importCatalogFile(mode) {
   let data;
   try {
     data = JSON.parse(content.replace(/^\uFEFF/, ''));
-  } catch {
-    status.textContent = 'JSONの構文を読み取れませんでした。';
+  } catch (error) {
+    status.textContent = 'JSONの構文エラー　' + error.message;
     return;
   }
   if (mode !== 'append' && data?.version !== 1 && data?.version !== 2) {
@@ -3656,10 +4075,11 @@ async function importCatalogFile(mode) {
   }
   try {
     if (mode === 'append') {
-      await appendJsonCards(data);
+      await appendJsonCards(data,readId);
       return;
     }
     const loaded = validateCatalog(data);
+    if (!await verifyImages(loaded,readId)) return;
     if (mode === 'merge') return reviewMerge(loaded);
     pendingCatalogImport = loaded;
     byId('import-confirm-preview').textContent =
@@ -3668,18 +4088,18 @@ async function importCatalogFile(mode) {
       '」のカード ' +
       loaded.cards.length +
       '枚、タグ ' +
-      loaded.tagOrder.length +
-      '件';
+      loaded.tagOrder.length + '件' + (loaded.setup ?
+        '。山札構成と抽選セットをファイル内の設定（' + loaded.setup.drawSets.length + 'セット）に置き換えます。' : '。現在の山札の名前と条件を残します。');
     status.textContent = 'JSONの内容を確認してください。';
     importConfirmDialog.showModal();
-  } catch {
-    status.textContent = '読み込めませんでした。タイトル・カード・画像の形式を確認してください。';
+  } catch (error) {
+    status.textContent = '読み込みエラー　' + error.message;
   }
 }
 
 function findAppStorageKeys(allCopies) {
   const exportedCopyId = /^yamafuda-(?:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[a-z0-9]+-[a-z0-9]*)$/;
-  const appKeyType = /^(?:deck-setup|memo|catalog-v1|play-memo-v1|play-state-v1(?::[a-z0-9-]+)?)$/;
+  const appKeyType = /^(?:deck-setup|memo|recovery-v3|catalog-v1|play-memo-v1|play-state-v1(?::[a-z0-9-]+)?)$/;
   // Collect the names before deleting, because removing a key moves the indexes.
   const keys = [];
   for (let index = 0; index < localStorage.length; index += 1) {
@@ -3703,11 +4123,15 @@ async function resetAppStorage(allCopies) {
   memoPending = false;
   legacyMemo = undefined;
   catalogReadId += 1;
+  byId('import-stop').hidden = true;
   pendingCatalogImport = null;
   catalogFile.value = '';
   byId('combine').disabled = appendJsonButton.disabled = replaceJsonButton.disabled = true;
   byId('import-status').textContent = '';
-  backup = null;
+  backup = recovery = null;
+  startupNotice = '';
+  showStartupNotice('');
+  setAppearance(bundledConfig);
   byId('history-limit').value = 'all';
   byId('folio-size').value = 'medium';
   byId('folio-grid').dataset.size = 'medium';
@@ -3723,6 +4147,8 @@ async function resetAppStorage(allCopies) {
   selectedTagsForSorting.clear();
   resetPlayState();
   useCatalog(validateCatalog(bundledConfig));
+  if (bundledConfig.setup) installSetup(importSetup(bundledConfig.setup));
+  renderDeckControls();
   byId('catalog-app-title').value = catalog.title;
   byId('catalog-app-title').setCustomValidity('');
 
@@ -3888,13 +4314,18 @@ function refreshAdmin() {
   if (catalogDialog.open && !byId('page-d').hidden) showStats();
 }
 const catalogSizes = new WeakMap();
+function jsonSize(config,keepUnused) {
+  const bytes = data => new Blob([JSON.stringify(data,null,2)]).size;
+  if (!catalogSizes.has(config)) catalogSizes.set(config,new Map());
+  const sizes = catalogSizes.get(config);
+  if (!sizes.has(keepUnused)) sizes.set(keepUnused,bytes(serializeCatalog(config,keepUnused)));
+  // Joining two nonempty pretty-printed objects replaces the closing newline and braces with a comma.
+  return sizes.get(keepUnused) + bytes(exportOptions()) - 2;
+}
 function showStats() {
+  reportRecovery();
   const date = (t) => (t ? new Date(t).toLocaleString('ja-JP') : '記録なし');
-  if (!catalogSizes.has(catalog)) {
-    const json = JSON.stringify(serializeCatalog(catalog), null, 2);
-    catalogSizes.set(catalog, new Blob([json]).size);
-  }
-  const size = catalogSizes.get(catalog);
+  const size = jsonSize(catalog,byId('include-unused').checked);
   const storage = temporaryCatalog
     ? '一時利用中'
     : catalogDatabase
@@ -3913,6 +4344,7 @@ function showStats() {
       '件',
     'JSON換算 ' + (size / 1024).toFixed(1) + ' KiB',
     '最終編集　' + date(catalog.edited),
+    'JSON出力後の編集　' + Math.max(0,(catalog.changeNumber || 0) - (backup?.changeNumber || 0)) + '回（カード・タグなどの保存単位）',
     '最終JSON出力開始　' + date(backup?.time),
     'ダウンロードの完了は端末でご確認ください。'
   ].join('\n');
@@ -4031,7 +4463,8 @@ function showResults() {
 }
 for (const id of ['issue', 'field', 'order', 'view', 'filter-mode', 'yes', 'no'])
   byId(id).onchange = renderSortLists;
-byId('query').oninput = renderSortLists;
+byId('query').oninput = debounceSearch(renderSortLists);
+
 on('clear-search', () => {
   clearSearch();
   renderSortLists();
@@ -4226,6 +4659,7 @@ let resizePlan = null;
 
 function discardResize() {
   resizeGeneration++;
+  byId('convert-progress').hidden = byId('convert-stop').hidden = true;
   resizePlan = null;
   byId('resize-apply').disabled = true;
   byId('resize-check').disabled = false;
@@ -4284,6 +4718,10 @@ function showResizeSummary() {
 }
 byId('resize-prune').onchange = showResizeSummary;
 
+on('convert-stop', () => {
+  discardResize();
+  resizeStatus.textContent = '中断しました。変更は適用されていません。';
+});
 on('resize-check', async () => {
   const limitInput = byId('resize-side');
   if (!limitInput.reportValidity()) return;
@@ -4298,6 +4736,10 @@ on('resize-check', async () => {
     assets.get(card.image).push(card.name);
   }
   byId('resize-check').disabled = true;
+  const progress = byId('convert-progress');
+  progress.max = Math.max(1, assets.size);
+  progress.value = 0;
+  progress.hidden = byId('convert-stop').hidden = false;
   const replacements = new Map();
   let index = 0;
   for (const [data, names] of assets) {
@@ -4309,6 +4751,7 @@ on('resize-check', async () => {
       result = {reason:'処理できなかったため元画像を使用'};
     }
     if (generation !== resizeGeneration || !resizeDialog.open) return;
+    progress.value = index;
     if (result.data) replacements.set(data, result.data);
     const row = element('li','','');
     row.append(picture(result.data || data), element('span','',names.join('、') + '\n' + (result.summary || result.reason)));
@@ -4320,6 +4763,7 @@ on('resize-check', async () => {
     changed++;
     return {...card, image:replacements.get(card.image)};
   });
+  byId('convert-stop').hidden = true;
   resizePlan = {base, replacements, updated, changed, skipped:assets.size-replacements.size};
   byId('resize-check').disabled = false;
   showResizeSummary();
@@ -4605,6 +5049,10 @@ function drawToTable(requests, replace = false) {
   renderFace();
   renderDeckControls();
   saveTable(entries.length + '枚' + (replace ? 'を引き直しました。' : 'を場に出しました。'));
+  for (const [index,item] of plan.entries()) {
+    const slot = replace ? item.slot : tableCards.length - plan.length + index;
+    animateDraw(tableList.children[slot]);
+  }
   return '';
 }
 
@@ -4728,8 +5176,147 @@ byId('batch-form').onsubmit = event => {
   visitTable();
 };
 
+// CSV and TSV share quoting rules. Line numbers refer to the original input.
+function parseTable(text, delimiter) {
+  const rows = [];
+  let row = [], field = '', quoted = false, ended = false, line = 1, start = 1;
+  for (let i = 0; i <= text.length; i++) {
+    const ch = text[i] ?? '\n';
+    if (quoted) {
+      if (ch === '"' && text[i+1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        quoted = false;
+        ended = true;
+      } else {
+        if (ch === '\n') line++;
+        field += ch;
+      }
+    } else if (ch === delimiter || ch === '\n') {
+      row.push(field.trim());
+      field = '';
+      ended = false;
+      if (ch === '\n') {
+        if (row.some(Boolean)) rows.push({line:start, values:row});
+        row = [];
+        start = ++line;
+      }
+    } else if (ch === '"' && !field.trim() && !ended) {
+      quoted = true;
+      field = '';
+    } else if ((ended && ch.trim()) || ch === '"') {
+      throw Error(line + '行目の引用符か区切り文字を確認してください。');
+    } else field += ch;
+  }
+  if (quoted) throw Error(start + '行目の引用符が閉じていません。');
+  return rows;
+}
+
+function parseCards(text, mode, common) {
+  const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g,'\n');
+  let rows;
+  if (mode === 'names') {
+    rows = source.split('\n').map((name,i) => ({line:i+1,values:[name.trim()]})).filter(r => r.values[0]);
+  } else {
+    rows = parseTable(source,mode === 'csv' ? ',' : '\t');
+    const header = rows[0]?.values.map(value => value.toLowerCase());
+    if (header && ['名前','カード名','name'].includes(header[0]) &&
+        ['説明','説明文','description'].includes(header[1])) rows.shift();
+  }
+  if (!rows.length) throw Error('カードの名前を入力してください。');
+  return rows.map(({line,values}) => {
+    const [name,description='',tags=''] = values;
+    if (values.length > 3) throw Error(line + '行目は4列以上あります。タグは「、」で区切ってください。');
+    if (!name || name.length > 80) throw Error(line + '行目の名前を1〜80文字で入力してください。');
+    if (description.length > 2000) throw Error(line + '行目の説明を2000文字以内で入力してください。');
+    return {id:'card-'+newId(),name,description,tags:uniqueTags([...common,...tagsFromInput(tags)])};
+  });
+}
+
+const pasteDialog = byId('paste-dialog');
+let pasteVersion = 0;
+let pendingCards = [];
+function clearPaste() {
+  pasteVersion++;
+  pendingCards = [];
+  byId('paste-apply').disabled = true;
+  byId('paste-preview').replaceChildren();
+  byId('paste-info').textContent = '';
+  byId('paste-help').textContent = val('paste-mode') === 'names' ? '1行を1枚として取り込みます。' :
+    '名前、説明、タグの順です。タグは「、」で区切ります。例　港町,船が集まる町,街、海';
+}
+on('paste-open', () => {
+  if (!canLeave()) return;
+  clearPaste();
+  pasteDialog.showModal();
+});
+on('paste-close', () => pasteDialog.close());
+pasteDialog.onclose = clearPaste;
+for (const id of ['paste-text','paste-tags','paste-mode','paste-skip']) byId(id).oninput = clearPaste;
+byId('paste-file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  clearPaste();
+  const version = pasteVersion;
+  try {
+    const text = await file.text();
+    if (version !== pasteVersion) return;
+    byId('paste-text').value = text;
+    byId('paste-mode').value = /\.csv$/i.test(file.name) ? 'csv' : /\.tsv$/i.test(file.name) ? 'tsv' : 'names';
+    clearPaste();
+  } catch {
+    if (version === pasteVersion) byId('paste-info').textContent = 'ファイルを読み取れませんでした。';
+  } finally {
+    event.target.value = '';
+  }
+};
+on('paste-check', () => {
+  clearPaste();
+  try {
+    const parsed = parseCards(val('paste-text'),val('paste-mode'),tagsFromInput(val('paste-tags')));
+    const key = card => JSON.stringify([card.name,card.description,[...card.tags].sort()]);
+    const seen = new Set(cards.map(key));
+    pendingCards = parsed.filter(card => {
+      const value = key(card);
+      if (byId('paste-skip').checked && seen.has(value)) return false;
+      seen.add(value);
+      return true;
+    });
+    byId('paste-info').textContent = '追加 ' + pendingCards.length + '枚 ・ 重複を除外 ' +
+      (parsed.length - pendingCards.length) + '枚' + (pendingCards.length > 100 ? '（先頭100枚を表示）' : '');
+    for (const card of pendingCards.slice(0,100)) {
+      byId('paste-preview').append(element('li','',[card.name,card.tags.join('、'),card.description].filter(Boolean).join('\n')));
+    }
+    byId('paste-apply').disabled = !pendingCards.length;
+  } catch (error) {
+    byId('paste-info').textContent = error.message;
+  }
+});
+pasteDialog.oncancel = event => {if (catalogBusy) event.preventDefault()};
+on('paste-apply', async () => {
+  if (catalogBusy || !pendingCards.length) return;
+  pasteDialog.inert = true;
+  try {
+    const next = {...catalog,cards:cards.concat(pendingCards)};
+    if (!await applyCatalog(next,pendingCards.length+'枚を追加しました。')) {
+      byId('paste-info').textContent = byId('catalog-status').textContent;
+      return;
+    }
+    byId('paste-text').value = '';
+    pasteDialog.close();
+    clearSearch();
+    byId('order').value = 'created';
+    renderSortLists();
+    cardSortList.scrollTop = 0;
+  } finally {
+    pasteDialog.inert = false;
+  }
+});
+
 function startApp() {
   deckPresets = catalog.recipes;
+  showStartupNotice(startupNotice);
   renderCatalog();
   restoreState();
   renderTable();
@@ -4753,10 +5340,27 @@ async function startWithCatalogDatabase() {
       cards = catalog.cards;
       cardsById = new Map(cards.map((card) => [card.id, card]));
     }
-  } catch {
-    catalogDatabase?.close();
-    catalogDatabase = null;
-    catalogDatabaseUnavailable = true;
+  } catch (error) {
+    if (catalogDatabase && savedRows) {
+      damaged = true;
+      try {
+        catalog = recoverCatalog();
+        startupNotice = '保存データの破損を検出し、前回のバックアップを開きました。データ管理から復元を確定できます。';
+        if (catalog.missingImages) startupNotice += ' 画像' + catalog.missingImages + '点が欠けています。元のJSONがあれば読み込んでください。';
+      } catch {
+        catalog = validateCatalog(bundledConfig);
+        startupNotice = '保存データを読み込めず初期データを開きました。データ管理からJSONを読み込んでください。';
+      }
+      cards = catalog.cards;
+      cardsById = new Map(cards.map(card => [card.id,card]));
+      catalogRevision = null;
+      catalogId = storageId;
+    } else {
+      catalogDatabase?.close();
+      catalogDatabase = null;
+      catalogDatabaseUnavailable = true;
+      startupNotice = 'IndexedDBに接続できません。代替保存を使用します。';
+    }
   } finally {
     startApp();
     shell.inert = false;
