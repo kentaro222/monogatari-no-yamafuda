@@ -434,12 +434,94 @@ main,.result-column{gap:16px}
 @media (max-width: 480px) {
   .padding-values { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+/* Story table */
+#story-table { grid-column:1/-1; scroll-margin:10px; }
+#table-title:focus { outline:none; }
+.table-bar, .table-tools, .draw-actions {
+  display:flex;
+  gap:6px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.draw-actions {justify-content:flex-end; margin-top:8px}
+.draw-actions .subtle, .table-bar .subtle {border-color:var(--line); background:#fffaf0}
+.table-bar h2 {margin-right:auto}
+#table-list {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));
+  gap:16px;
+  margin:10px 0;
+  padding:0;
+  list-style:none;
+}
+.table-slot {display:flex; flex-direction:column; min-width:0; width:100%; max-width:370px; justify-self:center}
+.table-tools {flex-wrap:nowrap; gap:3px; padding:5px 0}
+.table-tools span {flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.table-tools button {min-height:38px}
+.table-grip {cursor:grab; touch-action:none; font-size:1.2rem; user-select:none; min-width:34px}
+.table-slot .card-face {flex:1; box-shadow:var(--card-rim),0 3px 9px #38220b30}
+.table-slot .card-text {font-size:1rem}
+.table-slot.locked .card-face {outline:2px solid var(--jade);outline-offset:2px}
+.table-slot.locked [aria-pressed] {color:white;background:var(--jade)}
+.table-slot.moving {opacity:.5}
+.table-slot.destination {outline:2px dashed var(--jade); outline-offset:4px}
+#batch-dialog {width:min(480px,96vw)}
+.batch-row {display:grid;grid-template-columns:minmax(0,1fr) auto 5rem;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;overflow-wrap:anywhere}
+#batch-decks {margin:10px 0;max-height:38dvh;overflow:auto}
+.batch-row input {min-width:0}
+#batch-message {margin:10px 0}
+#reader nav {flex-wrap:wrap;gap:4px}
+#reader nav button {padding-inline:8px}
+#table-status:not(:empty) {margin-block:8px}
+#story-table .memo-panel {box-shadow:none;border:0;background:transparent;padding:8px 0 0}
+#story-table #memo {min-height:120px}
+@media(max-width:540px) {
+  #table-list {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px}
+  .table-slot {flex:0 0 min(88%,280px);scroll-snap-align:start}
+  #reader nav button {font-size:.81rem;padding-inline:6px}
+  .table-bar h2 {flex-basis:100%}
+}
+#folio-size {
+  border:1px solid #d1c19777;
+  border-radius:6px;
+  background:var(--book);
+  color:#fff6df;
+  font-size:.88rem;
+  min-height:38px;
+  padding:4px;
+}
+#folio-grid[data-size="small"] {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));
+  gap:12px;
+}
+#folio-grid[data-size="small"] .plate {min-height:230px}
+#folio-grid[data-size="small"] .card-art {height:90px}
+#folio-grid[data-size="small"] .card-name {font-size:.98rem}
+#folio-grid[data-size="small"] .card-text {font-size:.84rem; -webkit-line-clamp:3}
+#folio-grid[data-size="large"] {grid-template-columns:repeat(auto-fill,minmax(min(100%,305px),1fr))}
+#folio-grid[data-size="large"] :is(.card-name,.card-text) {display:block;overflow:visible}
+#folio-grid[data-size="large"] .card-name {font-size:1.35rem}
+#folio-grid[data-size="large"] .card-text {font-size:1.0625rem}
+#folio-grid[data-size="large"] .card-art {height:185px}
+@media (max-width:760px) {
+  #folio-grid[data-size="small"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .folio-title {max-width:calc(100% - 162px)}
+  .folio-title h2 {font-size:1.05rem;letter-spacing:0}
+  .folio-title .rose {display:none}
+}
+@media (min-width:800px) {
+  main:has(#story-table:not([hidden])) {grid-template-rows:auto auto auto}
+  main:has(#story-table:not([hidden])) > .panel:first-child {grid-row:1}
+  main:has(#story-table:not([hidden])) .history-list {max-height:340px}
+}
+#history-limit {border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:5px}
+.history-choice {display:flex;align-items:center;gap:8px;margin-block:10px}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog">カード管理</button><button class="subtle" id="open-tags">タグ管理</button><button class="subtle" id="open-data">データ管理</button></div></header>
-<div class="order-tools"><small class="muted">VER. 2.4</small><small id="health"></small></div>
+<div class="order-tools"><small class="muted">VER. 2.5</small><small id="health"></small></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -453,9 +535,14 @@ main,.result-column{gap:16px}
 <button id="open-pick-dialog" class="subtle" type="button" aria-haspopup="dialog">選ぶ</button>
 <button id="draw-card" class="button" type="button">引く</button>
 </div>
+<div class="draw-actions"><button id="batch-open" class="subtle" hidden>まとめて引く</button></div>
 <section class="result" aria-labelledby="result-title">
 <div class="panel-head"><h2 id="result-title">めくったカード</h2><span id="shown-filter" class="muted"></span></div>
 <article id="face"></article>
+<div class="draw-actions">
+  <button class="subtle" id="place-card" hidden>場に出す</button>
+  <button class="subtle" id="jump-table" hidden>場を見る</button>
+</div>
 </section>
 </section>
 <div class="result-column">
@@ -469,7 +556,16 @@ main,.result-column{gap:16px}
 </section>
 <details class="panel">
 <summary>履歴 <span id="history-count" class="muted"></span></summary>
-<p id="history-empty" class="muted">めくったカードがここに並びます。</p>
+<label class="history-choice">履歴の上限
+  <select id="history-limit">
+    <option value="0">記録しない</option>
+    <option value="20">20枚</option>
+    <option value="50">50枚</option>
+    <option value="100">100枚</option>
+    <option value="all" selected>無制限</option>
+  </select>
+</label>
+<p id="history-empty"  class="muted">めくったカードがここに並びます。</p>
 <ol id="history" class="history-list"></ol>
 <button id="clear" class="subtle remove" type="button" hidden="">履歴を消す</button>
 </details>
@@ -480,7 +576,18 @@ main,.result-column{gap:16px}
 <p id="memo-save-status" class="muted memo-status" role="status"></p>
 <p id="save-status" class="muted memo-status" role="status"></p>
 </section>
-<section class="panel session-controls" aria-label="プレイ設定">
+<section class="panel" id="story-table" aria-labelledby="table-title" hidden>
+  <div class="table-bar">
+    <h2 id="table-title" tabindex="-1">場</h2>
+    <button id="table-top" class="subtle">山札へ</button>
+    <button id="table-redraw" class="button">引き直す</button>
+    <button id="table-clear" class="subtle remove">片付ける</button>
+  </div>
+  <p class="muted">引き直すと、固定中と手動追加のカードが残ります。⠿ をドラッグして並べ替えられます。</p>
+  <p class="muted" id="table-status" role="status"></p>
+  <ol id="table-list"></ol>
+</section>
+<section class="panel session-controls"  aria-label="プレイ設定">
 <label class="wake-switch"><input id="wake-toggle" class="sr-only" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>画面消灯防止</label>
 <button id="reset-session" class="subtle remove" type="button">プレイをリセット</button>
 <p id="wake-status" class="muted memo-status" role="status"></p>
@@ -488,7 +595,31 @@ main,.result-column{gap:16px}
 <p id="announcement" class="sr-only" role="status"></p>
 </main>
 </div>
-<dialog id="pick-dialog" class="deck-dialog" aria-labelledby="pick-title">
+<dialog id="batch-dialog" class="deck-dialog" aria-labelledby="batch-title">
+  <h2 id="batch-title">まとめて引く</h2>
+  <form id="batch-form">
+    <div class="catalog-row catalog-field">
+      <label>抽選セット<select id="draw-set"></select></label>
+      <button class="subtle remove" type="button" id="delete-set">削除</button>
+    </div>
+    <div id="batch-decks" class="catalog-field"></div>
+    <details>
+      <summary>枚数の組み合わせを保存</summary>
+      <div class="catalog-row catalog-field">
+        <label>セット名<input id="set-name" maxlength="48" placeholder="冒険の始まり"></label>
+        <button class="subtle" type="button" id="save-set">保存</button>
+      </div>
+      <p class="muted">このブラウザのプレイ設定に保存します。使用中の山札を外すと、その山札を含むセットも消えます。</p>
+      <p id="set-message" class="muted" role="status"></p>
+    </details>
+    <p id="batch-message" role="status"></p>
+    <div class="dialog-buttons">
+      <button class="subtle" type="button" id="batch-cancel">キャンセル</button>
+      <button class="button" id="batch-submit" type="submit">引いて場に出す</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="pick-dialog"  class="deck-dialog" aria-labelledby="pick-title">
 <h2 id="pick-title">山札から選ぶ</h2>
 <p id="pick-deck-name" class="muted"></p>
 <form id="pick-card">
@@ -700,7 +831,7 @@ main,.result-column{gap:16px}
 <dialog id="review" class="deck-dialog"><h2>更新・統合</h2><p id="review-note"></p><div id="diffs"></div><div class="tools"><button class="subtle" id="no-update">キャンセル</button><button class="button" id="do-update">選択内容を反映</button></div></dialog>
 <dialog id="import-confirm-dialog" class="deck-dialog" role="alertdialog" aria-labelledby="import-confirm-title" aria-describedby="import-confirm-summary import-confirm-preview">
 <h2 id="import-confirm-title">JSONの内容で置き換えますか？</h2>
-<p id="import-confirm-summary">現在のタイトル・カード・タグ・画像庫・グループ・レシピを置き換えます。山札の名前と条件を残し、引いた状態をリセットします。</p>
+<p id="import-confirm-summary">現在のタイトル・カード・タグ・画像庫・グループ・レシピを置き換えます。山札の名前と条件を残し、場と引いた状態をリセットします。</p>
 <p id="import-confirm-preview"></p>
 <div class="dialog-actions catalog-field"><div class="dialog-buttons">
 <button id="cancel-import" class="subtle" type="button" autofocus="">キャンセル</button>
@@ -723,7 +854,12 @@ main,.result-column{gap:16px}
       <button id="folio-filter" aria-expanded="false" aria-controls="folio-tags">タグ ▾</button>
       <button id="folio-marked" aria-pressed="false">しおり</button>
     </div>
-    <button id="folio-exit" aria-label="図鑑を閉じる" autofocus>閉じる</button>
+    <select id="folio-size" aria-label="図鑑のカードサイズ">
+      <option value="small">小</option>
+      <option value="medium" selected>標準</option>
+      <option value="large">大</option>
+    </select>
+    <button id="folio-exit"  aria-label="図鑑を閉じる" autofocus>閉じる</button>
   </div>
   <section id="folio-tags" hidden><p>選んだタグのいずれかを持つカードを表示します。</p><div id="folio-choices" class="choice-list"></div></section>
   <div class="folio-line"><span id="folio-count" role="status"></span><button id="folio-clear" hidden>絞り込み解除</button></div>
@@ -731,7 +867,7 @@ main,.result-column{gap:16px}
   <p id="folio-empty" hidden></p>
 </dialog>
 <dialog id="reader" aria-label="カードを拡大">
-  <nav><button id="reader-back" autofocus>一覧へ戻る</button><button id="reader-mark" aria-pressed="false">しおりを挟む</button></nav>
+  <nav><button id="reader-back" autofocus>一覧へ戻る</button><button id="reader-place">場に出す</button><button id="reader-mark" aria-pressed="false">しおりを挟む</button></nav>
   <article id="reader-page" aria-live="polite"></article>
   <nav><button id="reader-prev">‹ 前へ</button><span id="reader-count"></span><button id="reader-next">次へ ›</button></nav>
 </dialog>
@@ -1188,6 +1324,10 @@ function captureState(savedDecks = decks, displayed = shown) {
     })),
     nextDeckId,
     selectedDeckId: activeDeck?.id ?? null,
+    tableCards,
+    drawSets,
+    historyLimit: byId('history-limit').value,
+    folioSize: byId('folio-size').value,
     history: history.map(drawRecord),
     shown: displayed ? drawRecord(displayed) : null,
 
@@ -1281,12 +1421,21 @@ function restoreState() {
     return { deck, card, catalogId: entryCatalogId };
   }
 
+  if (['0','20','50','100','all'].includes(state.historyLimit)) {
+    byId('history-limit').value = state.historyLimit;
+  }
+  if (['small','medium','large'].includes(state.folioSize)) {
+    byId('folio-size').value = state.folioSize;
+  }
+  byId('folio-grid').dataset.size = byId('folio-size').value;
   if (Array.isArray(state.history)) {
     for (const record of state.history) {
       const entry = restoreDraw(record);
       if (entry) history.push(entry);
     }
   }
+  trimHistory();
+  restoreTable(state, decksById);
   shown = restoreDraw(state.shown);
   restoreMemo(state);
   if (typeof state.diceLimit === 'string') byId('dice-limit').value = state.diceLimit;
@@ -1301,6 +1450,7 @@ function announce(message) {
 }
 
 function renderFace() {
+  refreshTableButtons();
   const face = byId('face');
   byId('shown-filter').textContent = shown ? shown.deck.name : '';
   if (!shown) {
@@ -1313,8 +1463,8 @@ function renderFace() {
     return;
   }
   const { card } = shown;
-  const image = shown.catalogId === catalogId ? (cardsById.get(card.id)?.image ?? '') : '';
-  face.replaceChildren(createCardFace(card, image));
+  const live = currentCard(shown);
+  face.replaceChildren(createCardFace(live ?? card, live?.image ?? ''));
 }
 
 // Every display uses the same face. Play and pick omit the catalogue number.
@@ -1342,11 +1492,35 @@ function createCardFace(card, imageData = card.image, number = null, lazy = fals
 function show(entry) {
   shown = entry;
   renderFace();
-  announce(entry.card.name + '。' + entry.card.description);
+  const card = currentCard(entry) ?? entry.card;
+  announce(card.name + '。' + card.description);
   saveState();
 }
 
+function historyLimit() {
+  const value = byId('history-limit').value;
+  return value === 'all' ? Infinity : Number(value);
+}
+
+function trimHistory() {
+  if (history.length > historyLimit()) history.length = historyLimit();
+}
+
+byId('history-limit').onchange = event => {
+  const picker = event.target;
+  const discarded = history.length - historyLimit();
+  if (discarded > 0 && !confirm('古い履歴を' + discarded + '枚分削除して上限を変更しますか？')) {
+    picker.value = picker.dataset.previous;
+    return;
+  }
+  trimHistory();
+  renderHistory();
+  saveState();
+};
+
 function updateHistoryControls() {
+  byId('history-limit').dataset.previous = byId('history-limit').value;
+  byId('history-empty').textContent = historyLimit() === 0 ? '履歴の記録はオフです。' : 'めくったカードがここに並びます。';
   byId('history-count').textContent = history.length + '枚';
   byId('clear').hidden = history.length === 0;
   byId('history-empty').hidden = history.length > 0;
@@ -1357,7 +1531,7 @@ function createHistoryRow(entry) {
   const button = element('button', 'history-button', '');
   button.type = 'button';
   button.append(
-    element('span', 'history-name', entry.card.name),
+    element('span', 'history-name', (currentCard(entry) ?? entry.card).name),
     element('span', 'history-filter muted', entry.deck.name)
   );
   button.addEventListener('click', () => show(entry));
@@ -1427,6 +1601,7 @@ function candidateCount(tags, excludedTags, logic = byId('logic').value, fixed =
 }
 
 function renderDeckControls() {
+  byId('batch-open').hidden = !decks.size;
   byId('deck-tools').hidden = !activeDeck;
   byId('decks-empty').hidden = !!activeDeck;
   for (const deck of decks) {
@@ -1576,9 +1751,12 @@ function takeCard(deck, index) {
   deck.drawn.add(card.id);
   const entry = { deck, card, catalogId };
   history.unshift(entry);
+  trimHistory();
   renderDeckControls();
   show(entry);
-  byId('history').prepend(createHistoryRow(entry));
+  if (history.length) byId('history').prepend(createHistoryRow(entry));
+  const rows = byId('history');
+  if (rows.childElementCount > history.length) rows.lastElementChild.remove();
   updateHistoryControls();
   return true;
 }
@@ -1816,6 +1994,7 @@ byId('edit-deck').addEventListener('submit', (event) => {
   renderDeckControls();
   renderFace();
   renderHistory();
+  renderTable();
   announce(
     removedFilter ? name + 'の設定を保存し、山札をリセットしました。' : name + 'の設定を保存しました。'
   );
@@ -1823,7 +2002,13 @@ byId('edit-deck').addEventListener('submit', (event) => {
 byId('remove-deck').addEventListener('click', () => {
   if (!activeDeck) return;
   const removed = activeDeck;
+  const keepSets = drawSets.filter(set => !set.rows.some(row => row.id === removed.id));
+  const affected = drawSets.length - keepSets.length;
+  if (affected && !confirm('この山札を外すと、関連する抽選セットも' + affected + '件削除します。続けますか？')) return;
+  drawSets = keepSets;
+  for (const item of tableCards) if (item.deckId === removed.id) item.deckId = null;
   decks.delete(removed);
+  renderTable();
   removed.button.parentElement.remove();
   byId('deck-edit-dialog').close();
   const next = decks.values().next().value ?? null;
@@ -1922,6 +2107,9 @@ wakeToggle.addEventListener('change', () => {
 document.addEventListener('visibilitychange', syncWakeLock);
 
 function resetPlayState() {
+  tableCards = [];
+  drawSets = [];
+  renderTable();
   decks.clear();
   byId('decks').replaceChildren();
   activeDeck = null;
@@ -1939,7 +2127,7 @@ function resetPlayState() {
 }
 
 byId('reset-session').addEventListener('click', () => {
-  if (!window.confirm('山札、履歴、メモ、サイコロの状態を消して最初から始めますか？')) return;
+  if (!window.confirm('山札、場、抽選セット、履歴、メモ、サイコロの状態を消して最初から始めますか？')) return;
   resetPlayState();
   legacyMemo = '';
   memoPending = true;
@@ -2556,6 +2744,8 @@ function useCatalog(next, updatedDecks = []) {
   renderCatalog();
   renderDeckControls();
   renderFace();
+  renderTable();
+  renderHistory();
 }
 
 async function applyCatalog(next, message, { replacing = false, tagChange, importing = false } = {}) {
@@ -2582,6 +2772,8 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
     reconcileDeck(updated, reset ? [] : deck.remaining.map((card) => card.id));
     updatedDecks.set(deck, updated);
   }
+  const remainingIds = new Set(next.cards.map(card => card.id));
+  const nextTable = replacing ? [] : tableCards.filter(item => remainingIds.has(item.cardId));
   const previousPlayKey = playKey();
   const updatedPresets = tagChange
     ? next.recipes.map((preset) => ({
@@ -2595,7 +2787,7 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
     catalog: catalogDatabase ? undefined : serializeCatalog(next),
     revision: newId(),
     catalogId: replacing ? newId() : catalogId,
-    state: captureState(updatedDecks.values(), nextShown)
+    state: { ...captureState(updatedDecks.values(), nextShown), tableCards: nextTable }
   };
   let stored = false;
   let temporaryReason = '';
@@ -2644,6 +2836,7 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
     catalogState = snapshot.state;
   }
   catalogId = snapshot.catalogId;
+  tableCards = nextTable;
   shown = nextShown;
   deckPresets = next.recipes;
   useCatalog(next, updatedDecks);
@@ -2994,6 +3187,15 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
       'カードを開いて「しおりを挟む」を押すと、ここで見比べられます。しおりは再読み込みまで有効です。':'条件に合うカードがありません。';
     book.scrollTop=0;
   }
+  function updatePlaceButton() {
+    const placed = tableCards.some(item => item.cardId === entries[position].card.id);
+    byId('reader-place').textContent = placed ? '場に追加済み' : '場に出す';
+    byId('reader-place').disabled = placed;
+  }
+  byId('reader-place').onclick = () => {
+    placeCard(entries[position].card);
+    updatePlaceButton();
+  };
   function markLabel(){
     const yes=marks.has(entries[position].card.id);
     byId('reader-mark').textContent=yes?'しおりを外す':'しおりを挟む';
@@ -3007,6 +3209,7 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
     byId('reader-prev').disabled=n===0;
     byId('reader-next').disabled=n===entries.length-1;
     markLabel();
+    updatePlaceButton();
     reader.scrollTop=0;
   }
   byId('reader-mark').onclick=()=>{
@@ -3051,6 +3254,13 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
     drawBook();
   }
   byId('folio-clear').onclick=clearBook;
+  byId('folio-size').onchange = event => {
+    const edge = book.querySelector('.folio-bar').getBoundingClientRect().bottom;
+    const first = Array.from(grid.children).find(child => child.getBoundingClientRect().bottom > edge);
+    grid.dataset.size = event.target.value;
+    if (first && book.scrollTop > 0) first.scrollIntoView({block:'start'});
+    saveState();
+  };
   byId('open-guide').onclick=()=>{
     const changed=lastCatalog!==catalogId;
     if(changed)marks.clear();
@@ -3385,6 +3595,9 @@ async function resetAppStorage(allCopies) {
   byId('combine').disabled = appendJsonButton.disabled = replaceJsonButton.disabled = true;
   byId('import-status').textContent = '';
   backup = null;
+  byId('history-limit').value = 'all';
+  byId('folio-size').value = 'medium';
+  byId('folio-grid').dataset.size = 'medium';
   clearSearch();
   byId('unused').checked = false;
   temporaryCatalog = false;
@@ -3561,9 +3774,14 @@ function refreshAdmin() {
   if (catalogDatabaseUnavailable) byId('health').textContent += ' ・ IndexedDBに接続できません';
   if (catalogDialog.open && !byId('page-d').hidden) showStats();
 }
+const catalogSizes = new WeakMap();
 function showStats() {
   const date = (t) => (t ? new Date(t).toLocaleString('ja-JP') : '記録なし');
-  const size = new Blob([JSON.stringify(serializeCatalog(catalog), null, 2)]).size;
+  if (!catalogSizes.has(catalog)) {
+    const json = JSON.stringify(serializeCatalog(catalog), null, 2);
+    catalogSizes.set(catalog, new Blob([json]).size);
+  }
+  const size = catalogSizes.get(catalog);
   const storage = temporaryCatalog
     ? '一時利用中'
     : catalogDatabase
@@ -3932,10 +4150,308 @@ function reviewMerge(incoming) {
   byId('review').showModal();
 }
 
+// The table references catalogue cards and the decks that supplied them.
+let tableCards = [];
+let drawSets = [];
+const tableList = byId('table-list');
+const drawDialog = byId('batch-dialog');
+const setPicker = byId('draw-set');
+const drawInputs = new Map();
+
+function restoreTable(state, decksById) {
+  const saved = Array.isArray(state.tableCards) ? state.tableCards : [];
+  tableCards = saved.filter(item => cardsById.has(item?.cardId)).map(item => ({
+    cardId: item.cardId,
+    deckId: decksById.has(item.deckId) ? item.deckId : null,
+    locked: !!item.locked
+  }));
+  drawSets = Array.isArray(state.drawSets) ? state.drawSets.filter(set =>
+    typeof set?.name === 'string' && Array.isArray(set.rows) && set.rows.length &&
+    set.rows.every(row => decksById.has(row?.id) && Number.isSafeInteger(row.count) && row.count > 0)
+  ) : [];
+}
+
+function currentCard(entry) {
+  return entry?.catalogId === catalogId ? cardsById.get(entry.card.id) : null;
+}
+
+function refreshTableButtons() {
+  const card = currentCard(shown);
+  byId('place-card').hidden = !card;
+  byId('place-card').disabled = !!card && tableCards.some(item => item.cardId === card.id);
+  byId('place-card').textContent = byId('place-card').disabled ? '場に追加済み' : '場に出す';
+  byId('jump-table').hidden = !tableCards.length;
+  byId('jump-table').textContent = '場を見る（' + tableCards.length + '）';
+}
+
+function saveTable(message = '') {
+  renderTable();
+  saveState();
+  byId('table-status').textContent = message;
+}
+
+function placeCard(card, deck = null) {
+  if (!card || tableCards.some(item => item.cardId === card.id)) return;
+  tableCards.push({cardId: card.id, deckId: decks.has(deck) ? deck.id : null, locked: false});
+  saveTable();
+}
+
+function visitTable() {
+  byId('table-title').focus({preventScroll: true});
+  byId('story-table').scrollIntoView({block:'start'});
+}
+
+byId('jump-table').onclick = visitTable;
+byId('place-card').onclick = () => {
+  placeCard(currentCard(shown), shown.deck);
+  visitTable();
+};
+byId('table-top').onclick = () => byId('decks-title').scrollIntoView({block:'start'});
+byId('table-clear').onclick = () => {
+  if (!confirm('固定したカードも含めて場を片付けますか？')) return;
+  tableCards = [];
+  saveTable();
+  byId('open-deck-dialog').focus();
+};
+
+function moveTableCard(from, to) {
+  if (from === to || to < 0 || to >= tableCards.length) return;
+  tableCards.splice(to, 0, tableCards.splice(from, 1)[0]);
+  saveTable();
+  tableList.children[to].querySelector('.table-grip').focus();
+}
+
+function renderTable() {
+  refreshTableButtons();
+  byId('story-table').hidden = tableCards.length === 0;
+  byId('table-title').textContent = '場　' + tableCards.length + '枚';
+  byId('table-status').textContent = '';
+  const memo = byId('memo').closest('.memo-panel');
+  const table = byId('story-table');
+  if (tableCards.length && memo.parentElement !== table) table.append(memo);
+  if (!tableCards.length && memo.parentElement === table) table.before(memo);
+  const sources = new Map([...decks].map(deck => [deck.id, deck]));
+  const rows = tableCards.map((item, index) => {
+    const card = cardsById.get(item.cardId);
+    const deck = sources.get(item.deckId);
+    const row = element('li', 'table-slot', '');
+    row.classList.toggle('locked', item.locked);
+    const controls = element('div', 'table-tools', '');
+    const grip = element('button', 'subtle table-grip', '⠿');
+    grip.setAttribute('aria-label', card.name + 'を移動');
+    grip.title = 'ドラッグまたは矢印キーで移動';
+    grip.onkeydown = event => {
+      const offset = {ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1}[event.key];
+      if (!offset) return;
+      event.preventDefault();
+      moveTableCard(index, index + offset);
+    };
+    const lock = element('button', 'subtle', item.locked ? '固定中' : '固定');
+    lock.setAttribute('aria-pressed', String(item.locked));
+    lock.onclick = () => {
+      item.locked = !item.locked;
+      saveTable();
+      tableList.children[index].querySelector('[aria-pressed]').focus({preventScroll:true});
+    };
+    const remove = element('button', 'subtle remove', '外す');
+    remove.setAttribute('aria-label', card.name + 'を場から外す');
+    remove.onclick = () => {
+      tableCards.splice(index, 1);
+      saveTable();
+    };
+    controls.append(grip, element('span','muted',deck?.name || '手動追加'), lock, remove);
+    const face = createCardFace(card, card.image, null, true);
+    row.append(controls, face);
+    return row;
+  });
+  tableList.replaceChildren(...rows);
+  byId('table-redraw').disabled = !tableCards.some(item => !item.locked && sources.has(item.deckId));
+}
+
+tableList.addEventListener('pointerdown', event => {
+  const grip = event.target.closest('.table-grip');
+  if (!grip || event.button !== 0 || !event.isPrimary) return;
+  const row = grip.closest('li');
+  const rows = [...tableList.children];
+  let target = row;
+  grip.setPointerCapture(event.pointerId);
+  row.classList.add('moving');
+  grip.onpointermove = move => {
+    const hovered = document.elementFromPoint(move.clientX, move.clientY)?.closest('.table-slot');
+    target?.classList.remove('destination');
+    target = hovered;
+    if (target && target !== row) target.classList.add('destination');
+  };
+  grip.onlostpointercapture = () => {
+    row.classList.remove('moving');
+    target?.classList.remove('destination');
+    grip.onpointermove = grip.onpointerup = grip.onlostpointercapture = null;
+  };
+  grip.onpointerup = () => moveTableCard(rows.indexOf(row), rows.indexOf(target));
+});
+
+// Plan the entire draw before consuming any cards. A short deck leaves every deck intact.
+function drawToTable(requests, replace = false) {
+  const plan = [];
+  const blocked = new Set(tableCards.map(item => item.cardId));
+  for (const {deck, count, slots} of requests) {
+    const eligible = deck.remaining.filter(card => canDraw(card, deck.excludedTags) &&
+      (!replace || !blocked.has(card.id)));
+    if (eligible.length < count) {
+      return '「' + deck.name + '」の候補は' + eligible.length + '枚です。枚数や固定を調整するか、山札をリセットしてください。';
+    }
+    for (let i = 0; i < count; i++) {
+      plan.push({deck, card:eligible[i], slot:slots?.[i]});
+    }
+  }
+  if (!plan.length) return '枚数を指定してください。';
+  const entries = [];
+  for (const {deck, card, slot} of plan) {
+    deck.drawn.add(card.id);
+    const item = {cardId:card.id, deckId:deck.id, locked:false};
+    if (replace) tableCards[slot] = item;
+    else tableCards.push(item);
+    entries.push({deck, card, catalogId});
+  }
+  for (const {deck} of requests) {
+    deck.remaining = deck.remaining.filter(card => !deck.drawn.has(card.id));
+  }
+  shown = entries.at(-1);
+  const recent = entries.reverse().concat(history).slice(0, historyLimit());
+  history.length = 0;
+  for (const entry of recent) history.push(entry);
+  renderHistory();
+  renderFace();
+  renderDeckControls();
+  saveTable(entries.length + '枚' + (replace ? 'を引き直しました。' : 'を場に出しました。'));
+  return '';
+}
+
+byId('table-redraw').onclick = () => {
+  const requests = [];
+  for (const deck of decks) {
+    const slots = [];
+    tableCards.forEach((item, index) => {
+      if (item.deckId === deck.id && !item.locked) slots.push(index);
+    });
+    if (slots.length) requests.push({deck, count:slots.length, slots});
+  }
+  const error = drawToTable(requests, true);
+  if (error) byId('table-status').textContent = error;
+};
+
+function refreshSets(name = '') {
+  setPicker.replaceChildren(new Option('抽選セットを選択', ''), ...drawSets.map(set => new Option(set.name, set.name)));
+  setPicker.value = name;
+  byId('delete-set').disabled = !name;
+}
+
+function updateBatch() {
+  let total = 0;
+  let problem = '';
+  for (const [deck, input] of drawInputs) {
+    const count = Number(input.value);
+    total += count;
+    if (!input.validity.valid) problem = '「' + deck.name + '」は0〜' + input.max + '枚で指定してください。';
+  }
+  byId('batch-message').textContent = problem || '合計 ' + total + '枚';
+  byId('batch-submit').disabled = !total || !!problem;
+}
+
+byId('batch-open').onclick = () => {
+  drawInputs.clear();
+  const list = byId('batch-decks');
+  list.replaceChildren();
+  for (const deck of decks) {
+    const left = deck.remaining.filter(card => canDraw(card, deck.excludedTags)).length;
+    const label = element('label','batch-row','');
+    const input = element('input','','');
+    input.type = 'number';
+    input.inputMode = 'numeric';
+    input.min = '0';
+    input.max = String(left);
+    input.value = deck === activeDeck && left ? '1' : '0';
+    input.oninput = updateBatch;
+    drawInputs.set(deck,input);
+    label.append(element('span','',deck.name), element('span','muted','残り '+left+'枚'), input);
+    list.append(label);
+  }
+  refreshSets();
+  byId('set-name').value = '';
+  byId('set-message').textContent = '';
+  updateBatch();
+  drawDialog.showModal();
+};
+setPicker.onchange = () => {
+  const set = drawSets.find(s => s.name === setPicker.value);
+  byId('delete-set').disabled = !set;
+  byId('set-name').value = set?.name || '';
+  byId('set-message').textContent = '';
+  for (const [deck, input] of drawInputs) {
+    input.value = String(set?.rows.find(row => row.id === deck.id)?.count ?? 0);
+  }
+  updateBatch();
+};
+byId('save-set').onclick = () => {
+  const name = byId('set-name').value.trim();
+  const message = byId('set-message');
+  if (!name) {
+    message.textContent = 'セット名を入力してください。';
+    return;
+  }
+  const rows = [];
+  for (const [deck, input] of drawInputs) {
+    if (!input.validity.valid) {
+      message.textContent = '枚数を確認してください。';
+      return;
+    }
+    if (input.valueAsNumber > 0) rows.push({id:deck.id, count:input.valueAsNumber});
+  }
+  if (!rows.length) {
+    message.textContent = '1枚以上指定してください。';
+    return;
+  }
+  const existing = drawSets.find(set => set.name === name);
+  if (existing) {
+    if (!confirm('「' + name + '」を上書きしますか？')) return;
+    existing.rows = rows;
+  } else drawSets.push({name,rows});
+  refreshSets(name);
+  message.textContent = saveState() ? '抽選セットを保存しました。' : 'この画面だけで利用できます。';
+};
+byId('delete-set').onclick = () => {
+  if (!setPicker.value || !confirm('「' + setPicker.value + '」を削除しますか？')) return;
+  drawSets = drawSets.filter(set => set.name !== setPicker.value);
+  refreshSets();
+  byId('set-name').value = '';
+  byId('set-message').textContent = saveState() ? '削除しました。' : 'この画面で削除しました。';
+};
+drawDialog.onclose = () => {
+  if (drawDialog.open) return;
+  drawInputs.clear();
+  byId('batch-decks').replaceChildren();
+};
+byId('batch-cancel').onclick = () => drawDialog.close();
+byId('batch-form').onsubmit = event => {
+  event.preventDefault();
+  const requests = [];
+  for (const [deck, input] of drawInputs) {
+    if (input.valueAsNumber > 0) requests.push({deck, count:input.valueAsNumber});
+  }
+  const error = drawToTable(requests);
+  if (error) {
+    byId('batch-message').textContent = error;
+    return;
+  }
+  drawDialog.close();
+  visitTable();
+};
+
 function startApp() {
   deckPresets = catalog.recipes;
   renderCatalog();
   restoreState();
+  renderTable();
   renderDeckControls();
   renderFace();
   renderHistory();
