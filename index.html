@@ -408,13 +408,13 @@ main,.result-column{gap:16px}
   flex-wrap: wrap;
   gap: 5px;
 }
-#catalog-dialog .image-presets button {
+#crop-dialog .image-presets button {
   flex: 1 0 auto;
   min-height: 36px;
   border-color: var(--line);
   background: #fffaf0;
 }
-#catalog-dialog .image-presets [aria-pressed="true"] {
+#crop-dialog .image-presets [aria-pressed="true"] {
   background: var(--jade);
   color: var(--paper);
 }
@@ -716,7 +716,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 #asset-dialog{width:min(600px,96vw);padding:16px}
 #asset-dialog .dialog-actions{position:sticky;bottom:-16px;flex-wrap:wrap;gap:5px;padding:10px 0;background:var(--paper)}
 #asset-dialog .dialog-actions button{min-height:40px;padding-inline:8px}
-#asset-dialog label:has(#remember-size){display:none}
+
 #asset-usage{margin:6px 0}
 #asset-names{max-height:100px;overflow:auto;overflow-wrap:anywhere}
 .asset-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center;margin:10px 0}
@@ -737,13 +737,76 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 #advanced-storage{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 #advanced-storage summary{cursor:pointer;padding:6px 0}
 #clear-all-note{margin-top:8px;line-height:1.6}
+#adjust-open{background:var(--jade);color:white;padding:8px 16px}
+#asset-controls #adjust-open{margin-top:10px}
+#crop-dialog{width:min(1060px,98%);height:min(810px,97dvh);max-height:98dvh;max-width:99vw;padding:16px;overflow:hidden}
+#crop-dialog[open]{display:flex;flex-direction:column}
+.crop-bar,#crop-strip,.crop-output,#crop-strip label{display:flex;align-items:center;gap:8px}
+.crop-bar{padding-bottom:12px;border-bottom:1px solid var(--line)}
+#crop-title{margin:0 auto 0 0}
+.crop-bar button{min-height:40px;white-space:nowrap}
+.crop-work{flex:1;display:grid;min-height:0;grid-template-columns:minmax(0,1fr) minmax(310px,34%);grid-template-rows:auto minmax(0,1fr);gap:10px 16px;margin-top:10px}
+.crop-main{grid-row:1/3;min-height:0;display:flex;flex-direction:column;gap:8px}
+#crop-stage{position:relative;min-height:0;flex:1;background:#242925;border-radius:9px;overflow:hidden}
+#crop-sheet{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);touch-action:none;cursor:crosshair;user-select:none;-webkit-touch-callout:none}
+#crop-source,#crop-preview{display:block;width:100%;height:100%;image-rendering:pixelated;background:repeating-conic-gradient(#ddd9cf 0 25%,#fff 0 50%) 0/16px 16px;pointer-events:none}
+#crop-box{position:absolute;cursor:move;box-shadow:0 0 0 2000px #090c11a6,inset 0 0 0 2px #ffe3a1;outline:1px solid #332b18}
+#crop-box:before{content:"";position:absolute;inset:33.33% 0;border-block:1px solid #fff8}
+#crop-box:after{content:"";position:absolute;inset:0 33.33%;border-inline:1px solid #fff8}
+#crop-box i{position:absolute;width:30px;height:30px;display:grid;place-items:center;transform:translate(-50%,-50%);z-index:1;cursor:nwse-resize}
+#crop-box i:after{content:"";width:12px;height:12px;border:2px solid #45391f;border-radius:50%;background:#ffe2a2}
+#crop-box [data-corner$=e]{left:100%}
+#crop-box [data-corner^=s]{top:100%}
+#crop-box [data-corner=ne],#crop-box [data-corner=sw]{cursor:nesw-resize}
+#crop-strip{justify-content:space-between}
+#crop-strip select{background:#fffaf1;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;min-height:38px;font-size:1rem}
+#crop-strip label{white-space:nowrap;min-width:0}
+#crop-strip label:last-child{flex:1}
+#crop-scale{flex:1;min-width:0;height:34px;accent-color:var(--jade)}
+#crop-hint,#keep-info{font-size:.83rem}
+.crop-output{gap:12px;justify-content:center;font-variant-numeric:tabular-nums}
+#crop-preview{width:min(15dvh,138px);height:min(15dvh,138px);object-fit:contain;border:1px solid var(--line);border-radius:6px}
+.crop-settings{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 6px 16px 2px}
+#keep-line{font-weight:bold;color:var(--jade);min-height:36px;margin:0}
+#image-adjust{margin-top:12px}
+#image-adjust .pixel-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#image-adjust .pixel-values label{display:block}
+#crop-message{color:#842d19}
+#crop-message:empty{display:none}
+@media(max-width:740px) and (orientation:portrait), (max-width:540px){
+ #crop-dialog{padding:10px}
+ .crop-work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) auto minmax(0,1fr);gap:6px;margin-top:6px}
+ .crop-main{grid-row:auto;gap:4px}
+ #crop-preview{width:clamp(46px,9dvh,84px);height:clamp(46px,9dvh,84px)}
+ .crop-output{font-size:.85rem;line-height:1.3;border-block:1px solid var(--line);padding-block:4px}
+ #crop-hint{display:none}
+}
+@media(max-width:740px){
+ .crop-bar{gap:4px;padding-bottom:6px}
+ #crop-title{font-size:.98rem}
+ .crop-bar button{font-size:.85rem;padding-inline:6px}
+ #crop-strip,#crop-strip label{gap:4px;font-size:.85rem}
+}
+@media(max-height:510px) and (min-width:541px){
+ #crop-dialog{padding:8px}
+ .crop-work{grid-template-columns:minmax(0,1fr) minmax(252px,40%);gap:4px}
+ #crop-hint{display:none}
+ .crop-output{font-size:.82rem;line-height:1.3}
+}
+@media(max-width:355px){#crop-title{font-size:0}#crop-title:after{content:"画像";font-size:.95rem}}
+@media(max-width:740px) and (min-height:610px){#crop-hint{display:block;font-size:.78rem}}
+#crop-sheet:focus-visible{outline:2px solid white}
+.crop-settings input{min-width:0}
+#crop-dialog .crop-settings{scrollbar-width:thin}
+#crop-dialog .crop-settings label{cursor:pointer}
+#crop-dialog .pixel-values input{min-width:0;padding-inline:3px}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.2.3</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 3.3</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -931,37 +994,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <label>画像（任意）<input id="edit-card-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
 <button id="choose-image" type="button" class="subtle">画像庫から選ぶ</button><button id="remove-image" class="subtle" type="button" hidden="">画像を外す</button>
 </div>
-<fieldset id="image-adjust" class="image-adjust" hidden="">
-<legend>画像を調整</legend>
-<label>切り抜き<select id="image-crop"><option value="original">そのまま</option><option value="square">1:1に切り抜く</option></select></label>
-<div id="crop-controls" class="crop-controls" hidden="">
-<label>残す範囲<input id="crop-scale" type="range" min="10" max="100" value="100"></label>
-<label>左右の位置<input id="crop-x" type="range" min="0" max="100" value="50"></label>
-<label>上下の位置<input id="crop-y" type="range" min="0" max="100" value="50"></label>
-</div>
-<label for="image-resolution">余白を除く長辺の上限（px）</label>
-<div id="image-presets" class="image-presets" role="group" aria-label="長辺のプリセット">
-  <button type="button" class="subtle" data-size="">元のサイズ</button>
-  <button type="button" class="subtle" data-size="32">32</button>
-  <button type="button" class="subtle" data-size="64">64</button>
-  <button type="button" class="subtle" data-size="128">128</button>
-  <button type="button" class="subtle" data-size="256">256</button>
-  <button type="button" class="subtle" data-size="512">512</button>
-</div>
-<input id="image-resolution" type="number" min="1" step="1" inputmode="numeric">
-<label class="image-check"><input type="checkbox" id="remember-size">次に取り込む画像にもこの長辺を使う</label>
-<details id="padding-options">
-  <summary>透明な余白を追加（px）</summary>
-  <label class="image-check"><input id="link-padding" type="checkbox" checked>四辺を連動</label>
-  <div class="padding-values">
-    <label>上<input id="pad-top" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
-    <label>下<input id="pad-bottom" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
-    <label>左<input id="pad-left" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
-    <label>右<input id="pad-right" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
-  </div>
-  <button id="clear-padding" type="button" class="subtle">余白をリセット</button>
-</details>
-</fieldset>
+<button id="adjust-open" class="subtle" type="button" aria-haspopup="dialog" hidden>画像を調整</button>
 <p id="image-status" class="muted catalog-status" role="status"></p>
 <label class="catalog-field">説明<textarea id="edit-card-description" rows="3" maxlength="2000"></textarea></label>
 <label class="catalog-field">タグ<input id="edit-card-tags" type="text" placeholder="人物、街" aria-describedby="card-tag-help"></label>
@@ -972,6 +1005,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </div>
 <label class="inline-check"><input type="checkbox" id="carry-tags">次の新規カードにタグを引き継ぐ</label>
 <div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons" id="save-actions"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button>
+<button class="subtle continue-card" id="same-original" type="submit" value="source" hidden>保存して同じ元画像から次へ</button>
 <button class="subtle continue-card" type="submit" value="next">保存して次を作成</button>
 <button class="subtle continue-card" type="submit" value="duplicate">保存して複製</button>
 </div></div></div><aside id="draft-card" aria-label="カードのプレビュー"></aside>
@@ -1051,6 +1085,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.3　画像を直接切り抜く編集画面、元画像の保管、同じイラストからの連続作成</li>
 <li>3.2.3　旧版や別の山札を含む一括削除を「高度な設定」に移動</li>
 <li>3.2.2　リセット時にカード0枚とHTML収録時の状態を選択可能に</li>
 <li>3.2.1　図鑑の配色、画像庫と保存項目の配置、全画面スイッチを調整</li>
@@ -1075,7 +1110,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <button id="export-json" class="button" type="button">JSONを保存</button>
 <button id="export-html" class="button" type="button">HTMLを保存</button>
 </div>
-<p class="muted">JSON・HTMLにはタイトル、カード、タグ、グループ、レシピ、使用中の画像、テーマと演出を収録します。抽選セットはJSON置き換え・HTML初回起動時に読み込みます。</p>
+<p class="muted">JSON・HTMLにはタイトル、カード、タグ、グループ、レシピ、使用中の画像、保管した元画像、テーマと演出を収録します。抽選セットはJSON置き換え・HTML初回起動時に読み込みます。</p>
 </section><section class="catalog-section" id="import-area"><h3>JSONの読み込み</h3><label class="catalog-field">JSONファイル<input id="catalog-file" type="file" accept=".json,application/json"></label>
 <div class="catalog-files">
 <button id="append-json" class="button" type="button" disabled="">JSONからカードを追加</button>
@@ -1150,6 +1185,75 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <dialog id="library" class="deck-dialog"><div class="order-tools"><h2>画像庫</h2><button class="subtle" id="close-library">閉じる</button></div><p id="library-total" class="muted"></p><div class="tools">
 <label>並び順<select id="library-sort"><option value="normal">通常</option><option value="size">容量が大きい順</option></select></label>
 <label><span><input type="checkbox" id="orphans">未使用のみ</span></label><button id="purge" class="subtle remove">未使用画像をまとめて削除</button></div><p id="library-note" role="status"></p><div id="pictures"></div></dialog>
+<dialog id="crop-dialog" class="deck-dialog" aria-labelledby="crop-title">
+ <div class="crop-bar">
+  <h2 id="crop-title">画像を調整</h2>
+  <button id="crop-reset" class="subtle">元に戻す</button>
+  <button id="crop-cancel" class="subtle">キャンセル</button>
+  <button id="crop-apply" class="button">決定</button>
+ </div>
+ <div class="crop-work">
+  <div class="crop-main">
+   <div id="crop-stage">
+    <div id="crop-sheet" tabindex="0" aria-label="切り抜き範囲。枠をドラッグ、または矢印キーで移動">
+     <img id="crop-source" draggable="false" alt="切り抜き元">
+     <div id="crop-box" hidden>
+      <i data-corner="nw"></i><i data-corner="ne"></i><i data-corner="sw"></i><i data-corner="se"></i>
+     </div>
+    </div>
+   </div>
+   <div id="crop-strip">
+    <label>切り抜き<select id="image-crop"><option value="original">そのまま</option><option value="square">正方形</option><option value="free">自由</option></select></label>
+    <label>範囲<input type="range" id="crop-scale" min="1" max="100" value="100" disabled></label>
+   </div>
+   <p id="crop-hint" class="muted"></p>
+  </div>
+  <div class="crop-output">
+   <canvas id="crop-preview" aria-label="仕上がりプレビュー"></canvas>
+   <div><small id="crop-source-size"></small><br><small id="crop-area-size"></small><br><strong id="crop-final-size"></strong></div>
+  </div>
+  <div class="crop-settings">
+   <label class="inline-check" id="keep-line"><input type="checkbox" id="keep-original">元画像を画像庫に残す</label>
+   <p class="muted" id="keep-info">保存した元画像は一括削除の対象外です。JSON・HTMLにも含まれます。</p>
+   <fieldset class="image-adjust" id="image-adjust">
+    <legend>位置とサイズ</legend>
+    <div id="crop-controls" class="crop-controls" hidden>
+     <label>左右の位置<input type="range" id="crop-x" min="0" step="1"></label>
+     <label>上下の位置<input type="range" id="crop-y" min="0" step="1"></label>
+     <div class="pixel-values">
+      <label>左<input id="pixel-x" type="number" min="0"></label><label>上<input id="pixel-y" type="number" min="0"></label>
+      <label>幅<input id="pixel-w" type="number" min="1"></label><label>高さ<input id="pixel-h" type="number" min="1"></label>
+     </div>
+     <button type="button" class="subtle" id="crop-center">中央に戻す</button>
+    </div>
+    <label for="image-resolution">余白を除く長辺の上限（px）</label>
+<div id="image-presets" class="image-presets" role="group" aria-label="長辺のプリセット">
+  <button type="button" class="subtle" data-size="">元のサイズ</button>
+  <button type="button" class="subtle" data-size="32">32</button>
+  <button type="button" class="subtle" data-size="64">64</button>
+  <button type="button" class="subtle" data-size="128">128</button>
+  <button type="button" class="subtle" data-size="256">256</button>
+  <button type="button" class="subtle" data-size="512">512</button>
+</div>
+<input id="image-resolution" type="number" min="1" step="1" inputmode="numeric">
+<label class="image-check"><input type="checkbox" id="remember-size">次に取り込む画像にもこの長辺を使う</label>
+<details id="padding-options">
+  <summary>透明な余白を追加（px）</summary>
+  <label class="image-check"><input id="link-padding" type="checkbox" checked>四辺を連動</label>
+  <div class="padding-values">
+    <label>上<input id="pad-top" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+    <label>下<input id="pad-bottom" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+    <label>左<input id="pad-left" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+    <label>右<input id="pad-right" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+  </div>
+  <button id="clear-padding" type="button" class="subtle">余白をリセット</button>
+</details>
+
+   </fieldset>
+  </div>
+ </div>
+ <p id="crop-message" role="status"></p>
+</dialog>
 <dialog id="asset-dialog" class="deck-dialog" aria-labelledby="asset-heading">
   <h2 id="asset-heading">画像庫の画像を編集</h2>
   <p id="asset-count"></p>
@@ -1372,6 +1476,7 @@ function recoverCatalog() {
   });
   const result = validateCatalog({...data,version:1,cards});
   result.images = usable;
+  result.originals = (data.originalIndexes || []).map(i=>images[i]).filter(isEmbeddedImage);
   result.missingImages = images.length - usable.length;
   return result;
 }
@@ -1479,13 +1584,16 @@ function normalize(data) {
     excludedTags: uniqueTags(p.excludedTags).filter((t) => tags.has(t))
   }));
   const images = [...new Set([...(data.images || []), ...data.cards.map((c) => c.image).filter(Boolean)])];
-  return { ...data, groups, definitions, tagOrder, recipes, images };
+  const available=new Set(images);
+  const originals=[...new Set(data.originals || [])].filter(data=>available.has(data));
+  return { ...data, groups, definitions, tagOrder, recipes, images, originals };
 }
 function records(c) {
   const ids = new Map(c.definitions.map((t) => [t.name, t.id]));
   const oldImages = new Map();
   if (savedRows) for (const [id, row] of savedRows.images) oldImages.set(row.data, id);
-  const images = c.images.map((data) => ({ id: oldImages.get(data) || newId(), data }));
+  const originals=new Set(c.originals);
+  const images = c.images.map((data) => ({ id: oldImages.get(data) || newId(), data, original:originals.has(data) }));
   const refs = new Map(images.map((x) => [x.data, x.id]));
   const links = (names) => names.map((n) => ids.get(n));
   const asMap = (list) => new Map(list.map((x) => [x.id, x]));
@@ -1578,6 +1686,7 @@ async function readRecords() {
       definitions: rows('tags'),
       groups: rows('groups')
     },
+    originals:rows('images').filter(row=>row.original).map(row=>row.data),
     bank: rows('images').map((i) => i.data)
   };
 }
@@ -1599,7 +1708,7 @@ async function writeRecords(next, snapshot) {
             const prev = old.get(id);
             if (
               prev &&
-              (t === 'images' ? prev.data === row.data : JSON.stringify(prev) === JSON.stringify(row))
+              (t === 'images' ? prev.data === row.data && !!prev.original === row.original : JSON.stringify(prev) === JSON.stringify(row))
             )
               continue;
             bucket.put(row, [storageId, id]);
@@ -1748,6 +1857,8 @@ function validateCatalog(data) {
     definitions: data.definitions,
     recipes: data.recipes,
     images: images || [],
+    originals:images && Array.isArray(data.originalIndexes)
+      ? data.originalIndexes.filter(Number.isInteger).map(i=>images[i]).filter(Boolean) : [],
     edited: timeOf(data.edited),
     changeNumber: Number.isSafeInteger(data.changeNumber) ? data.changeNumber : 0,
     setup:data.setup, theme:data.theme, animation:data.animation
@@ -1770,11 +1881,20 @@ function serializeCatalog(config, keepUnused = true) {
     }
     return { ...card, imageIndex: imageIndexes.get(image) };
   });
+  const originalIndexes = [];
+  for (const image of config.originals || []) {
+    if (!imageIndexes.has(image)) {
+      imageIndexes.set(image,images.length);
+      images.push(image);
+    }
+    originalIndexes.push(imageIndexes.get(image));
+  }
   if (keepUnused) for (const image of config.images) if (!imageIndexes.has(image)) images.push(image);
   return {
     version: 2,
     title,
     cards: serializedCards,
+    ...(originalIndexes.length ? {originalIndexes} : {}),
     tagOrder,
     images,
     definitions,
@@ -3008,6 +3128,9 @@ function setCardSavingDisabled(disabled) {
 
 function setDraftImage(data, status = '') {
   draftImage = data;
+  const kept=originalToKeep();
+  byId('same-original').hidden=!kept || assetOriginal!==null;
+  if (kept) status+=' ・ 元画像も保存';
   if (assetOriginal!==null) byId('asset-after').src=data;
   imageInput.value = '';
   if (!cardForm.hidden) renderDraftCard();
@@ -3038,8 +3161,6 @@ function resetImageSettings() {
   byId('image-crop').value = 'original';
   byId('crop-controls').hidden = true;
   byId('crop-scale').value = '100';
-  byId('crop-x').value = '50';
-  byId('crop-y').value = '50';
   resolutionInput.value = '';
   updateSizeButtons();
   setAllPadding('0');
@@ -3050,8 +3171,10 @@ function resetImageSettings() {
 function resetImageEditor(data = '') {
   imageReadId += 1;
   imageSource = null;
+  cropRect = null;
+  keepOriginal.checked=false;
   resetImageSettings();
-  byId('image-adjust').hidden = true;
+  byId('adjust-open').hidden = true;
   setDraftImage(data);
 }
 
@@ -3141,22 +3264,19 @@ function encodeCanvas(canvas, type, quality) {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-function imageLayout(width, height, crop, position, desiredSide) {
-  const side = Math.max(1, Math.round((Math.min(width, height) * position.size) / 100));
-  const sourceWidth = crop ? side : width;
-  const sourceHeight = crop ? side : height;
+function imageLayout(width, height, desiredSide) {
+  const sourceWidth=width, sourceHeight=height;
   const longest = Math.max(sourceWidth, sourceHeight);
   const target = Number.isFinite(desiredSide)
     ? Math.min(longest, Math.max(1, Math.round(desiredSide)))
     : longest;
   return {
-    left: crop ? Math.round(((width - side) * position.x) / 100) : 0,
-    top: crop ? Math.round(((height - side) * position.y) / 100) : 0,
+    left:0, top:0,
     sourceWidth,
     sourceHeight,
     width: Math.max(1, Math.round((sourceWidth * target) / longest)),
     height: Math.max(1, Math.round((sourceHeight * target) / longest)),
-    changed: sourceWidth !== width || sourceHeight !== height || target !== longest,
+    changed: target !== longest,
     target,
     longest
   };
@@ -3225,40 +3345,268 @@ function imageSummary(image, originalBytes) {
   return image.width + ' × ' + image.height + 'px・' + format + '・' + size + note;
 }
 
+// Keep the crop in source pixels. Only encode when the user confirms.
+const cropDialog = byId('crop-dialog'), sheet = byId('crop-sheet'), frame = byId('crop-box');
+const cropMode = byId('image-crop'), keepOriginal = byId('keep-original');
+const cropFields = [...cropDialog.querySelectorAll('input,select')];
+let cropRect = null, beforeAdjust = null, cropBusy = false;
+const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+function fitSheet() {
+  if (!cropDialog.open || !imageSource) return;
+  const stage=byId('crop-stage'), {width,height}=imageSource;
+  const scale=Math.min((stage.clientWidth-34)/width,(stage.clientHeight-34)/height);
+  sheet.style.width=Math.max(1,width*scale)+'px';
+  sheet.style.height=Math.max(1,height*scale)+'px';
+}
+new ResizeObserver(fitSheet).observe(byId('crop-stage'));
+function fitRect(x,y,w,h) {
+  const {width,height}=imageSource;
+  w=clamp(Math.round(w),1,width);
+  h=clamp(Math.round(h),1,height);
+  if (cropMode.value==='square') w=h=Math.min(w,h);
+  return {x:clamp(Math.round(x),0,width-w),y:clamp(Math.round(y),0,height-h),w,h};
+}
+function centerRect() {
+  const {w,h}=cropRect;
+  cropRect=fitRect((imageSource.width-w)/2,(imageSource.height-h)/2,w,h);
+  paintCrop();
+}
+function cropLayout() {
+  const {x,y,w,h}=cropRect;
+  const layout=imageLayout(w,h,resolutionInput.valueAsNumber);
+  layout.left=x;
+  layout.top=y;
+  layout.padding=Object.fromEntries(['left','right','top','bottom'].map(side=>[side,Number(byId('pad-'+side).value)]));
+  layout.padded=Object.values(layout.padding).some(v=>v>0);
+  layout.changed ||= layout.padded || w!==imageSource.width || h!==imageSource.height;
+  return layout;
+}
+function paintCrop() {
+  if (!cropDialog.open || !imageSource) return;
+  const {width,height,image}=imageSource, {x,y,w,h}=cropRect;
+  const active=cropMode.value!=='original';
+  frame.hidden=byId('crop-controls').hidden=byId('crop-scale').disabled=!active;
+  Object.assign(frame.style,{left:x/width*100+'%',top:y/height*100+'%',width:w/width*100+'%',height:h/height*100+'%'});
+  byId('crop-hint').textContent=active ? '枠内で移動・四隅で伸縮・ダブルタップで中央へ' : '画像をドラッグして切り抜き範囲を指定できます';
+  for (const [k,max] of Object.entries({x:width-w,y:height-h,w:width,h:height})) {
+    const field=byId('pixel-'+k);
+    field.max=max;
+    if (document.activeElement!==field) field.value=cropRect[k];
+    if (k==='x'||k==='y') {
+      const slider=byId('crop-'+k);
+      slider.max=max;
+      slider.value=cropRect[k];
+      slider.disabled=!max;
+    }
+  }
+  byId('crop-scale').value=Math.max(w/width,h/height)*100;
+  updateSizeButtons();
+  const layout=cropLayout(), pad=layout.padding;
+  const W=layout.width+pad.left+pad.right, H=layout.height+pad.top+pad.bottom;
+  resolutionInput.placeholder=layout.longest+'（元の寸法）';
+  const invalid=[resolutionInput,...paddingInputs].some(input=>!input.validity.valid);
+  const tooBig=layout.padded && (W>16384 || H>16384 || W*H>16777216);
+  byId('crop-message').textContent=invalid?'長辺は1以上、余白は0以上の整数を指定してください。':tooBig?'余白を含む画像が大きすぎます。':'';
+  byId('crop-apply').disabled=invalid || tooBig;
+  byId('crop-source-size').textContent='元画像　'+width+' × '+height+' px';
+  byId('crop-area-size').textContent='切り抜き　'+w+' × '+h+' px';
+  byId('crop-final-size').textContent=invalid||tooBig?'仕上がり　—':'仕上がり　'+W+' × '+H+' px';
+  const canvas=byId('crop-preview');
+  if (invalid || tooBig) { canvas.width=1;return; }
+  const scale=Math.min(1,480/Math.max(W,H));
+  canvas.width=Math.max(1,Math.round(W*scale));
+  canvas.height=Math.max(1,Math.round(H*scale));
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(image,x,y,w,h,pad.left*canvas.width/W,pad.top*canvas.height/H,
+    layout.width*canvas.width/W,layout.height*canvas.height/H);
+}
+function openCrop() {
+  if (!imageSource || imageSource.animated || cropDialog.open) return;
+  beforeAdjust={rect:{...cropRect},values:cropFields.map(i=>[i,i.value,i.checked])};
+  byId('crop-source').src=imageSource.data;
+  rememberSize.closest('label').hidden=assetOriginal!==null;
+  keepOriginal.disabled=catalog.originals.includes(imageSource.data);
+  if (keepOriginal.disabled) keepOriginal.checked=true;
+  byId('keep-info').textContent=(keepOriginal.disabled?'この元画像は保管済みです。':'')+
+    '保存した元画像は一括削除の対象外です。JSON・HTMLにも含まれます。';
+  cropDialog.showModal();
+  cropDialog.querySelector('.crop-settings').scrollTop=0;
+  fitSheet();
+  paintCrop();
+}
+function closeCrop(cancel) {
+  if (cropBusy) return;
+  if (cancel) {
+    cropRect=beforeAdjust.rect;
+    for (const [i,value,checked] of beforeAdjust.values) {
+      i.value=value;
+      if (i.type==='checkbox') i.checked=checked;
+    }
+    updateSizeButtons();
+  }
+  beforeAdjust=null;
+  pointers.clear();
+  lastTap=null;
+  gesture=null;
+  byId('crop-source').removeAttribute('src');
+  byId('crop-preview').width=1;
+  cropDialog.close();
+}
+byId('adjust-open').onclick=openCrop;
+byId('crop-cancel').onclick=()=>closeCrop(true);
+cropDialog.oncancel=e=>{e.preventDefault();closeCrop(true)};
+byId('crop-reset').onclick=()=>{
+  resetImageSettings();
+  cropRect=fitRect(0,0,imageSource.width,imageSource.height);
+  paintCrop();
+};
+byId('crop-apply').onclick=async()=>{
+  if (cropBusy) return;
+  cropBusy=cropDialog.inert=true;
+  try {
+    const saved=await refreshImageDraft();
+    if (!saved) {
+      byId('crop-message').textContent=byId('image-status').textContent;
+      setCardSavingDisabled(false);
+      return;
+    }
+    if (assetOriginal===null) nextImageSize=rememberSize.checked?resolutionInput.value:'';
+  } finally {cropBusy=cropDialog.inert=false}
+  closeCrop(false);
+};
+function chooseCrop() {
+  const {width,height}=imageSource;
+  if (cropMode.value==='original') cropRect=fitRect(0,0,width,height);
+  else if (cropMode.value==='square') {
+    const {x,y,w,h}=cropRect, size=Math.min(w,h);
+    cropRect=fitRect(x+(w-size)/2,y+(h-size)/2,size,size);
+  }
+  paintCrop();
+}
+cropMode.onchange=chooseCrop;
+byId('crop-center').onclick=centerRect;
+function scaleRect(rect,factor,dx=0,dy=0) {
+  const {width,height}=imageSource;
+  factor=Math.min(factor,width/rect.w,height/rect.h);
+  const w=Math.max(1,Math.round(rect.w*factor)), h=Math.max(1,Math.round(rect.h*factor));
+  cropRect=fitRect(rect.x+(rect.w-w)/2+dx,rect.y+(rect.h-h)/2+dy,w,h);
+  paintCrop();
+}
+byId('crop-scale').oninput=e=>scaleRect(cropRect,Number(e.target.value)/100/Math.max(cropRect.w/imageSource.width,cropRect.h/imageSource.height));
+for (const k of ['x','y','w','h']) {
+  const field=byId('pixel-'+k);
+  const set=value=>{
+    const next={...cropRect,[k]:value};
+    if (cropMode.value==='square' && (k==='w'||k==='h')) next.w=next.h=value;
+    cropRect=fitRect(next.x,next.y,next.w,next.h);
+    paintCrop();
+  };
+  field.oninput=()=>{if (field.value!=='' && field.validity.valid) set(field.valueAsNumber)};
+  field.onchange=()=>{field.value=cropRect[k]};
+  if (k==='x'||k==='y') byId('crop-'+k).oninput=e=>set(Number(e.target.value));
+}
+sheet.onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
+  if (!delta || frame.hidden) return;
+  e.preventDefault();
+  const {x,y,w,h}=cropRect;
+  cropRect=fitRect(x+delta[0],y+delta[1],w,h);
+  paintCrop();
+};
+const pointers=new Map();
+let gesture=null,lastTap=null;
+function point(e) {
+  const b=sheet.getBoundingClientRect();
+  return {x:(e.clientX-b.left)*imageSource.width/b.width,y:(e.clientY-b.top)*imageSource.height/b.height,
+    cx:e.clientX,cy:e.clientY};
+}
+function pair() {
+  const [a,b]=pointers.values();
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.cx-b.cx,a.cy-b.cy))};
+}
+sheet.onpointerdown=e=>{
+  if (e.button!==0 || pointers.size>=2) return;
+  e.preventDefault();
+  const p=point(e);
+  pointers.set(e.pointerId,p);
+  sheet.setPointerCapture(e.pointerId);
+  if (pointers.size===2) {
+    if (frame.hidden) cropMode.value='free';
+    gesture={kind:'pinch',rect:cropRect,start:pair(),moved:true};
+    lastTap=null;
+    return;
+  }
+  const bounds=frame.getBoundingClientRect();
+  const center=Math.abs(e.clientX-bounds.x-bounds.width/2)<Math.min(9,bounds.width/3) &&
+    Math.abs(e.clientY-bounds.y-bounds.height/2)<Math.min(9,bounds.height/3);
+  const kind=center?'move':e.target.dataset.corner || (e.target.closest('#crop-box')?'move':'draw');
+  gesture={kind,rect:cropRect,start:p,moved:false};
+};
+sheet.onpointermove=e=>{
+  if (!gesture || !pointers.has(e.pointerId)) return;
+  const p=point(e);
+  pointers.set(e.pointerId,p);
+  const {kind,rect,start}=gesture;
+  if (kind==='pinch') {
+    const now=pair();
+    scaleRect(rect,now.d/start.d,now.x-start.x,now.y-start.y);
+    return;
+  }
+  if (!gesture.moved && Math.hypot(p.cx-start.cx,p.cy-start.cy)<2) return;
+  gesture.moved=true;
+  if (kind==='move') {
+    cropRect=fitRect(rect.x+p.x-start.x,rect.y+p.y-start.y,rect.w,rect.h);
+  } else {
+    if (frame.hidden) cropMode.value='free';
+    const draw=kind==='draw';
+    const ax=draw?Math.round(start.x):rect.x+(kind.endsWith('w')?rect.w:0);
+    const ay=draw?Math.round(start.y):rect.y+(kind.startsWith('n')?rect.h:0);
+    const sx=draw?(p.x<ax?-1:1):(kind.endsWith('w')?-1:1);
+    const sy=draw?(p.y<ay?-1:1):(kind.startsWith('n')?-1:1);
+    const mx=sx===1?imageSource.width-ax:ax, my=sy===1?imageSource.height-ay:ay;
+    let w=clamp(Math.round((p.x-ax)*sx),1,mx), h=clamp(Math.round((p.y-ay)*sy),1,my);
+    if (cropMode.value==='square') w=h=Math.min(mx,my,Math.max(w,h));
+    cropRect=fitRect(ax-(sx<0?w:0),ay-(sy<0?h:0),w,h);
+  }
+  paintCrop();
+};
+function endPointer(e) {
+  if (!pointers.delete(e.pointerId) || !gesture) return;
+  if (!gesture.moved && e.type==='pointerup') {
+    const now=performance.now();
+    if (lastTap && now-lastTap.time<360 && Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<20) {
+      centerRect();
+      lastTap=null;
+    } else lastTap={time:now,x:e.clientX,y:e.clientY};
+  } else lastTap=null;
+  gesture=pointers.size ? {kind:'move',start:[...pointers.values()][0],rect:cropRect,moved:true} : null;
+}
+sheet.onpointerup=sheet.onpointercancel=sheet.onlostpointercapture=endPointer;
+
+function originalToKeep() {
+  return keepOriginal.checked && imageSource && draftImage && draftImage!==imageSource.data ? imageSource.data : null;
+}
+function withOriginal(next) {
+  const original=originalToKeep();
+  if (original) {
+    next.images=[...next.images,original];
+    next.originals=[...next.originals,original];
+  }
+  return next;
+}
 async function refreshImageDraft() {
   const source = imageSource;
   if (!source) return;
   const readId = ++imageReadId;
-  const crop = byId('image-crop').value === 'square';
-  const position = {
-    size: Number(byId('crop-scale').value),
-    x: Number(byId('crop-x').value),
-    y: Number(byId('crop-y').value)
-  };
-  const resolution = resolutionInput;
-  const desiredSide = resolution.valueAsNumber;
   setCardSavingDisabled(true);
-  if (!resolution.validity.valid || paddingInputs.some(input => !input.validity.valid)) {
-    byId('image-status').textContent = '長辺は1以上、余白は0以上の整数で入力してください。';
-    return;
-  }
-  const layout = imageLayout(source.width, source.height, crop, position, desiredSide);
-  byId('crop-controls').hidden = !crop;
-  byId('crop-x').disabled = layout.sourceWidth === source.width;
-  byId('crop-y').disabled = layout.sourceHeight === source.height;
-  resolution.placeholder = layout.longest + '（元の寸法）';
-  layout.padding = {
-    top: Number(byId('pad-top').value),
-    bottom: Number(byId('pad-bottom').value),
-    left: Number(byId('pad-left').value),
-    right: Number(byId('pad-right').value)
-  };
-  layout.padded = Object.values(layout.padding).some(value => value > 0);
-  layout.changed = layout.changed || layout.padded;
+  const layout=cropLayout();
   byId('image-status').textContent = '画像を処理中…';
   try {
     const result = await renderImage(source, layout);
-    if (readId === imageReadId) setDraftImage(result.data, imageSummary(result, source.bytes));
+    if (readId !== imageReadId) return false;
+    setDraftImage(result.data, imageSummary(result, source.bytes));
+    return true;
   } catch (error) {
     if (readId !== imageReadId) return;
     byId('image-status').textContent = error instanceof RangeError
@@ -3269,7 +3617,7 @@ async function refreshImageDraft() {
 
 async function loadImageEditor(dataPromise, file = null) {
   const readId = ++imageReadId;
-  const adjust = byId('image-adjust');
+  const adjust = byId('adjust-open');
   adjust.disabled = true;
   setCardSavingDisabled(true);
   byId('image-status').textContent = '画像を読み込み中…';
@@ -3295,6 +3643,8 @@ async function loadImageEditor(dataPromise, file = null) {
       animated
     };
     resetImageSettings();
+    cropRect=fitRect(0,0,imageSource.width,imageSource.height);
+    keepOriginal.checked=catalog.originals.includes(data);
     adjust.hidden = animated;
     adjust.disabled = false;
     byId('image-resolution').placeholder = Math.max(imageSource.width, imageSource.height) + '（元の寸法）';
@@ -4059,8 +4409,7 @@ imageInput.addEventListener('change', () => {
 });
 function changeImageSize() {
   updateSizeButtons();
-  if (assetOriginal===null && rememberSize.checked && resolutionInput.validity.valid) nextImageSize = resolutionInput.value;
-  void refreshImageDraft();
+  paintCrop();
 }
 
 byId('image-presets').addEventListener('click', event => {
@@ -4070,10 +4419,6 @@ byId('image-presets').addEventListener('click', event => {
   changeImageSize();
 });
 resolutionInput.addEventListener('input', changeImageSize);
-rememberSize.addEventListener('change', () => {
-  nextImageSize = rememberSize.checked && resolutionInput.validity.valid ? resolutionInput.value : '';
-});
-
 const linkPadding = byId('link-padding');
 for (const input of paddingInputs) {
   input.addEventListener('input', () => {
@@ -4082,21 +4427,18 @@ for (const input of paddingInputs) {
         if (other !== input) other.value = input.value || '0';
       }
     }
-    void refreshImageDraft();
+    paintCrop();
   });
 }
 linkPadding.addEventListener('change', () => {
   if (linkPadding.checked) {
     setAllPadding(byId('pad-top').value || '0');
-    void refreshImageDraft();
+    paintCrop();
   }
 });
 byId('clear-padding').addEventListener('click', () => {
   setAllPadding('0');
-  void refreshImageDraft();
-});
-byId('image-adjust').addEventListener('change', event => {
-  if (event.target.matches('#image-crop, input[type="range"]')) void refreshImageDraft();
+  paintCrop();
 });
 byId('remove-image').addEventListener('click', () => resetImageEditor());
 cardForm.addEventListener('submit', async (event) => {
@@ -4128,15 +4470,35 @@ cardForm.addEventListener('submit', async (event) => {
   const index = hasNumber ? Math.min(number - 1, updatedCards.length) : updatedCards.length;
   updatedCards.splice(index, 0, card);
   const mode = event.submitter?.value;
-  const saved = await applyCatalog({ ...catalog, cards: updatedCards }, 'カードを保存しました。');
+  const kept=originalToKeep();
+  const repeatRect=cropRect, repeatMode=cropMode.value;
+  const repeatValues=[resolutionInput,linkPadding,...paddingInputs].map(i=>[i,i.value,i.checked]);
+  const images=catalog.images.filter(image=>image!==imageSource?.data || image===draftImage ||
+    catalog.originals.includes(image) || cardsById.get(card.id)?.image!==image);
+  const saved = await applyCatalog(withOriginal({ ...catalog, cards: updatedCards, images }), 'カードを保存しました。');
   if (!saved) return;
 
   closeCardEditor();
   if (catalogDialog.classList.contains('from-book')) return catalogDialog.close();
-  if (mode === 'next' || mode === 'duplicate') {
+  if (mode === 'next' || mode === 'duplicate' || (mode==='source' && kept)) {
     showCardEditor();
     if (mode === 'duplicate' || byId('carry-tags').checked) {
       byId('edit-card-tags').value = formatTagsForInput(card.tags);
+    }
+    if (mode==='source') {
+      resetImageEditor(kept);
+      await loadImageEditor(kept);
+      if (imageSource?.data===kept && !cardForm.hidden) {
+        openCrop();
+        for (const [input,value,checked] of repeatValues) {
+          input.value=value;
+          if (input.type==='checkbox') input.checked=checked;
+        }
+        cropMode.value=repeatMode;
+        cropRect=repeatRect;
+        paintCrop();
+      }
+      return;
     }
     if (mode === 'duplicate') {
       input.value = card.name;
@@ -4406,6 +4768,7 @@ function resetScreen(initial,blank) {
   byId('export-scope').value = 'all';
   byId('text-ids').checked = false;
   nextImageSize = '';
+  rememberSize.checked=false;
   drawInputs.clear();
   byId('batch-decks').replaceChildren();
   byId('card-sort-list').replaceChildren();
@@ -4856,6 +5219,7 @@ on('subset', () => {
   const part = {
     ...catalog,
     cards: picked,
+    originals: [],
     tagOrder: definitions.map((t) => t.name),
     definitions,
     groups: catalog.groups.filter((g) => definitions.some((t) => t.group === g.id)),
@@ -4951,14 +5315,14 @@ function totalImageBytes(images) {
 }
 
 const assetDialog = byId('asset-dialog');
-const adjustmentHome = byId('image-adjust').previousElementSibling;
+const adjustmentHome = byId('adjust-open').previousElementSibling;
 let assetOriginal = null;
 
 function openAsset(data,names) {
   if (choosing || catalogBusy || !cardForm.hidden || assetDialog.open) return;
   assetOriginal = data;
   // The card form and library use the same controls and rendering pipeline.
-  byId('asset-controls').append(byId('image-adjust'),byId('image-status'));
+  byId('asset-controls').append(byId('adjust-open'),byId('image-status'));
   byId('asset-before').src = data;
   byId('asset-count').textContent = names.length ? '使用中の'+names.length+'枚をまとめて更新します。' : '未使用の画像です。画像庫のみ更新します。';
   byId('asset-usage').hidden = !names.length;
@@ -4973,7 +5337,7 @@ function openAsset(data,names) {
 function finishAsset() {
   if (assetOriginal===null) return;
   assetOriginal=null;
-  adjustmentHome.after(byId('image-adjust'),byId('image-status'));
+  adjustmentHome.after(byId('adjust-open'),byId('image-status'));
   byId('asset-file').value='';
   for (const id of ['asset-before','asset-after']) byId(id).removeAttribute('src');
   resetImageEditor();
@@ -4999,8 +5363,8 @@ on('asset-save',async()=>{
   const original=assetOriginal, image=draftImage;
   if (!original || !image || original===image || byId('asset-save').disabled || catalogBusy) return;
   const affected=cards.filter(c=>c.image===original).length;
-  const next={...catalog,images:catalog.images.map(item=>item===original?image:item),
-    cards:cards.map(c=>c.image===original?{...c,image}:c)};
+  const next=withOriginal({...catalog,images:catalog.images.map(item=>item===original?image:item),
+    cards:cards.map(c=>c.image===original?{...c,image}:c)});
   const message=affected ? affected+'枚の共有画像を更新しました。' : '画像庫の画像を更新しました。';
   assetDialog.inert=true;
   try {
@@ -5023,10 +5387,11 @@ function gallery() {
   for (const card of cards) {
     if (card.image) usage.get(card.image).push(card.name);
   }
-  const unused = catalog.images.filter(data => !usage.get(data).length);
+  const protectedImages=new Set(catalog.originals);
+  const unused = catalog.images.filter(data => !usage.get(data).length && !protectedImages.has(data));
   byId('library-total').textContent =
     '画像データ ' + catalog.images.length + '点　' + formatBytes(totalImageBytes(catalog.images)) +
-    '　未使用 ' + unused.length + '点　' + formatBytes(totalImageBytes(unused));
+    '　保管元画像 ' + protectedImages.size + '点　未使用 ' + unused.length + '点　' + formatBytes(totalImageBytes(unused));
   const grid = byId('pictures');
   grid.replaceChildren();
   byId('purge').hidden = choosing;
@@ -5046,6 +5411,7 @@ function gallery() {
     const caption = element('strong', '', format + ' ・ ' + formatBytes(imageBytes(data)));
     const content = element(choosing ? 'button' : 'div','asset-content','');
     content.append(image, dimensions, caption);
+    if (protectedImages.has(data)) content.append(element('strong','','元画像（保管中）'));
     tile.append(content);
     if (choosing) {
       content.type = 'button';
@@ -5061,11 +5427,11 @@ function gallery() {
       for (const name of names) details.append(element('div','',name));
       tile.append(details);
     } else if (choosing) {
-      tile.append(element('span','muted','未使用'));
+      if (!protectedImages.has(data)) tile.append(element('span','muted','未使用'));
     } else {
-      const remove = element('button','subtle remove','未使用 ・ 削除');
+      const remove = element('button','subtle remove',protectedImages.has(data)?'元画像を削除':'未使用 ・ 削除');
       remove.onclick = async () => {
-        if (catalogBusy || !confirm('この未使用画像を削除しますか？')) return;
+        if (catalogBusy || !confirm(protectedImages.has(data)?'保管した元画像を削除しますか？ 切り抜いたカードは残ります。':'この未使用画像を削除しますか？')) return;
         await applyCatalog({...catalog, images:catalog.images.filter(image => image !== data)}, '画像を削除しました。');
         gallery();
       };
@@ -5119,7 +5485,7 @@ async function shrinkAsset(data, limit) {
   const type = data.slice(5,data.indexOf(';'));
   const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',')+1)), char => char.charCodeAt(0));
   if (await isAnimatedImage(new Blob([bytes],{type}),type)) return {reason:'アニメーション'};
-  const layout = imageLayout(width, height, false, {size:100}, limit);
+  const layout = imageLayout(width, height, limit);
   layout.padding = {left:0,right:0,top:0,bottom:0};
   const result = await renderImage({image, bytes:bytes.length, animated:false},layout);
   return {data:result.data, summary:width + ' × ' + height + ' → ' + imageSummary(result, bytes.length)};
@@ -5128,7 +5494,7 @@ async function shrinkAsset(data, limit) {
 function resizeOutcome() {
   const {base, replacements, updated} = resizePlan;
   const originals = byId('resize-prune').checked
-    ? base.images.filter(data => !replacements.has(data))
+    ? base.images.filter(data => !replacements.has(data) || base.originals.includes(data))
     : base.images;
   // Keep originals referenced by unselected cards, and preserve unrelated unused assets.
   const images = new Set(originals);
@@ -5229,7 +5595,7 @@ byId('orphans').onchange = gallery;
 on('close-library', () => byId('library').close());
 on('purge', async () => {
   if (!confirm('カードに使っていない画像をすべて削除しますか？')) return;
-  await applyCatalog({ ...catalog, images: [] }, '未使用画像を削除しました。');
+  await applyCatalog({ ...catalog, images: catalog.originals }, '未使用画像を削除しました。');
   gallery();
 });
 on('combine', () => importCatalogFile('merge'));
@@ -6004,7 +6370,10 @@ async function startWithCatalogDatabase() {
     const snapshot = await readRecords();
     if (snapshot !== undefined) {
       ({ catalog, revision: catalogRevision, catalogId, state: catalogState } = unpackCatalog(snapshot));
-      if (snapshot.bank) catalog.images = snapshot.bank;
+      if (snapshot.bank) {
+        catalog.images = snapshot.bank;
+        catalog.originals = snapshot.originals || [];
+      }
       cards = catalog.cards;
       cardsById = new Map(cards.map((card) => [card.id, card]));
     }
