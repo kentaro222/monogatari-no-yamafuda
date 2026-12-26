@@ -601,7 +601,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
   .deal {animation:deal-card .32s ease-out}
 }
 @media(max-width:600px){
-  .header-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .header-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .header-actions #total {display:none}
   #appearance {gap:6px}
   #catalog-dialog .panel-head h2 {font-size:1rem}
@@ -609,7 +609,15 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 #catalog-dialog.from-book .continue-card,#catalog-dialog.from-book .inline-check {display:none}
 /* Play, catalogue and preferences */
 #header-full{min-height:40px!important;grid-column:auto;white-space:nowrap}
-#full-status{color:var(--desk-text)}
+.title-row{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}
+#header-full{color:var(--desk-text);border-color:currentColor;flex:none}
+#header-full:hover{background:var(--gilding);color:#302711}
+#settings-full{justify-self:start}
+#full-status{color:var(--ink)}
+@media(max-width:460px){
+ .title-row{width:100%;justify-content:space-between;gap:6px}
+ .title-row:has(#header-full:not([hidden])) h1:before{display:none}
+}
 #full-status:empty,#decks:empty,.draw-actions:not(:has(button:not([hidden]))){display:none}
 #open-data{font:inherit;font-size:.86em;color:var(--desk-text);background:none;border:0;padding:5px 0;text-align:right}
 #open-data:hover{text-decoration:underline}
@@ -685,13 +693,22 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 #start-tools .subtle,#batch-open{border-color:var(--line);background:#fffaf0}
 #catalog-dialog #import-json:disabled{background:#eee8da;color:#706957;border-color:var(--line)}
 #catalog-dialog .catalog-section:has(#reset-app){margin-top:32px}
+.order-tools .compact-switch{cursor:pointer;margin:0;min-height:36px;color:var(--jade)}
+#card-sort-list.compact .sort-row{padding:0 4px;min-height:0;gap:6px}
+#card-sort-list.compact button{min-height:30px;padding:2px 4px}
+#card-sort-list.compact .entry{font-size:.94rem;line-height:1.35;gap:8px}
+.compact .card-num{flex:none;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.compact .short-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card-sort-list.compact .sort-handle{font-size:1rem;line-height:1}
+#page-c:has(#compact-cards:checked) #sort-help[data-filtered]{display:block}
+@media(pointer:coarse){#card-sort-list.compact button{min-height:36px}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button><button class="subtle" id="header-full">全画面</button></div></header>
-<p id="full-status" role="status"></p><p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.0</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
+<p id="recovery-alert" role="alert" hidden></p>
+<div class="order-tools"><small class="muted">VER. 3.0.1</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -935,6 +952,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <details id="filter-panel"><summary id="filter-summary">タグで絞り込み</summary><div class="tools"><select id="filter-mode" aria-label="検索条件"><option value="and">すべて含む</option><option value="or">いずれかを含む</option></select></div><div id="yes" class="choice-list"></div><h3>除外</h3><div id="no" class="choice-list"></div></details>
 <p id="sort-help" class="muted">右端のつまみを上下にドラッグします。チェックしたカードのつまみを持つと、選択したカードをまとめて移動できます。キーボードでは上下矢印キーで1枚ずつ動かせます。</p>
 <div class="order-tools">
+<label class="inline-check compact-switch"><input type="checkbox" id="compact-cards" aria-controls="card-sort-list">番号と名前のみ</label>
 <label><span><input id="select-all-cards" type="checkbox"> 結果をすべて選択</span></label>
 <span id="bulk-count" class="muted" role="status"></span>
 </div>
@@ -983,6 +1001,8 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
     <option value="ink">墨色</option><option value="linen">生成り</option>
   </select></label>
   <label><input type="checkbox" id="animation" checked>カードをめくる演出</label>
+  <button type="button" class="subtle" id="settings-full">全画面表示にする</button>
+  <p id="full-status" role="status"></p>
 
 </div>
 <label class="wake-switch"><input id="wake-toggle" class="sr-only" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>画面消灯防止</label>
@@ -997,6 +1017,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.0.1　全画面表示を設定に移動し、カード管理に番号と名前だけの表示を追加</li>
 <li>3.0　最初のカード作成、全カードからの抽選、図鑑の鑑賞モード、管理と設定の整理</li>
 <li>2.7　図鑑での編集、CSV・テキスト一括作成、自動復元用データ、取り消し10回、テーマと全画面、カード演出</li>
 <li>2.6　画像庫の容量管理、一括縮小、連続作成、取り消し</li>
@@ -1221,18 +1242,26 @@ function animateDraw(container) {
   for (const face of container.querySelectorAll('.card-face')) face.classList.add('deal');
 }
 function syncScreen() {
+  const active = !!document.fullscreenElement;
+  byId('header-full').hidden = !active;
+  byId('settings-full').textContent = active ? '全画面を終了' : '全画面表示にする';
   byId('full-status').textContent = '';
-  byId('header-full').textContent = document.fullscreenElement ? '全画面終了' : '全画面';
 }
 document.addEventListener('fullscreenchange', syncScreen);
-byId('header-full').onclick = async () => {
+syncScreen();
+async function changeScreen(enter) {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
+    if (enter) await document.documentElement.requestFullscreen();
+    else if (document.fullscreenElement) await document.exitFullscreen();
+    syncScreen();
   } catch {
-    byId('full-status').textContent = 'この環境では全画面を利用できません。';
+    const message = enter ? 'この環境では全画面を利用できません。' : '全画面を終了できませんでした。ブラウザの操作で解除してください。';
+    if (byId('catalog-dialog').open) byId('full-status').textContent = message;
+    else window.alert(message);
   }
-};
+}
+byId('header-full').onclick = () => changeScreen(false);
+byId('settings-full').onclick = () => changeScreen(!document.fullscreenElement);
 for (const id of ['theme','animation']) {
   byId(id).onchange = () => {
     setAppearance(appearance());
@@ -4516,12 +4545,22 @@ function picture(data) {
   img.src = data;
   return img;
 }
+byId('compact-cards').onchange = () => {
+  const first = Array.from(cardSortList.children).findIndex(row =>
+    row.getBoundingClientRect().bottom > cardSortList.getBoundingClientRect().top);
+  const anchor = visible[first]?.id;
+  renderSortLists();
+  const row = cardSortList.children[visible.findIndex(c => c.id === anchor)];
+  if (row) cardSortList.scrollTop += row.getBoundingClientRect().top - cardSortList.getBoundingClientRect().top;
+};
 function showResults() {
+  const compact = byId('compact-cards').checked;
+  byId('order').disabled = byId('view').disabled = compact;
   const q = val('query').normalize('NFKC').toLowerCase().trim(),
     field = val('field'),
     issue = val('issue'),
-    order = val('order'),
-    view = val('view');
+    order = compact ? '' : val('order'),
+    view = compact ? 'compact' : val('view');
   const yes = selectedTags(includesFilter),
     no = selectedTags(excludesFilter);
   byId('filter-summary').textContent = ['タグで絞り込み', ...yes, ...no.map((t) => '−' + t)].join('　');
@@ -4536,10 +4575,12 @@ function showResults() {
       canDraw(c, no)
   );
   if (order) visible.sort((a, b) => b[order] - a[order]);
-  byId('search-more').textContent = '詳細条件' + (field !== 'both' || issue || order || view !== 'list' ? ' ●' : '');
-  const sortable = !order && visible.length === cards.length && view === 'list';
+  byId('search-more').textContent = '詳細条件' + (field !== 'both' || issue || order || (!compact && view !== 'list') ? ' ●' : '');
+  const sortable = !order && visible.length === cards.length && (compact || view === 'list');
+  byId('sort-help').toggleAttribute('data-filtered', !sortable);
   byId('sort-help').textContent = sortable
     ? '右端のつまみで選択カードをまとめて移動できます。上下キーでも並べ替えられます。'
+    : compact ? '並べ替えるには「条件解除」で全件を表示してください。'
     : 'ドラッグでの並べ替えは全件を番号順のリストで表示してください。';
   const numbers = new Map(cards.map((c, i) => [c.id, i + 1]));
   const colors = new Map(catalog.definitions.map((t) => [t.name, t.color]));
@@ -4557,16 +4598,21 @@ function showResults() {
         else selectedCards.delete(c.id);
         updateBulkControls();
       };
-      const btn = element('button', 'entry', ''),
-        info = element('div', '', '');
-      if (view !== 'full') info.append(element('strong', '', name), document.createElement('br'));
-      for (const t of c.tags) {
-        const pill = element('span', 'pill', t);
-        pill.style.borderColor = colors.get(t);
-        info.append(pill);
+      const btn = element('button', 'entry', '');
+      if (compact) {
+        btn.title = name;
+        btn.append(element('span','card-num',String(numbers.get(c.id))), element('span','short-name',c.name));
+      } else {
+        const info = element('div', '', '');
+        if (view !== 'full') info.append(element('strong', '', name), document.createElement('br'));
+        for (const t of c.tags) {
+          const pill = element('span', 'pill', t);
+          pill.style.borderColor = colors.get(t);
+          info.append(pill);
+        }
+        if (!c.tags.length) info.append(element('small', 'muted', 'タグ未設定'));
+        btn.append(view === 'full' ? createCardFace(c, c.image, numbers.get(c.id), true) : picture(c.image), info);
       }
-      if (!c.tags.length) info.append(element('small', 'muted', 'タグ未設定'));
-      btn.append(view === 'full' ? createCardFace(c, c.image, numbers.get(c.id), true) : picture(c.image), info);
       btn.onclick = () => {
         showCardEditor(c);
         byId('edit-card-name').focus();
