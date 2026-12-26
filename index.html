@@ -734,13 +734,16 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 #reset-target input{flex:none}
 #reset-app-summary{overflow-wrap:anywhere}
 #reset-app-dialog .dialog-buttons{flex-wrap:wrap}
+#advanced-storage{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+#advanced-storage summary{cursor:pointer;padding:6px 0}
+#clear-all-note{margin-top:8px;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.2.2</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 3.2.3</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -1048,6 +1051,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.2.3　旧版や別の山札を含む一括削除を「高度な設定」に移動</li>
 <li>3.2.2　リセット時にカード0枚とHTML収録時の状態を選択可能に</li>
 <li>3.2.1　図鑑の配色、画像庫と保存項目の配置、全画面スイッチを調整</li>
 <li>3.2　画像庫での共有画像の編集、カード名で照合して更新・追加</li>
@@ -1096,8 +1100,12 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <p class="muted">カード・画像・タグの編集内容、山札やメモをリセットします。元のHTMLファイルは変更されません。</p>
 <div class="catalog-files">
 <button id="reset-app" class="subtle remove" type="button" aria-haspopup="dialog">アプリ全体をリセット</button>
-<button id="clear-all-app-storage" class="subtle remove" type="button" aria-haspopup="dialog">このアプリの保存データをすべて削除</button>
 </div>
+<details id="advanced-storage">
+<summary>高度な設定</summary>
+<p id="clear-all-note">このブラウザの同じ保存領域にある、旧版や別の山札のデータも削除します。元に戻せないため、必要な山札は先にJSONで保存してください。</p>
+<div class="catalog-files"><button id="clear-all-app-storage" class="subtle remove" type="button" aria-haspopup="dialog" aria-describedby="clear-all-note">旧版・別の山札を含む保存データをすべて削除</button></div>
+</details>
 <p id="reset-storage-status" class="muted catalog-status" role="status"></p>
 </section></div>
 </dialog>
@@ -4493,7 +4501,7 @@ let resetAllCopies = false;
 function openResetAppDialog(allCopies) {
   resetAllCopies = allCopies;
   byId('reset-app-title').textContent = allCopies
-    ? 'このアプリの保存データをすべて削除しますか？'
+    ? '別の山札や旧版のデータもすべて削除しますか？'
     : 'アプリ全体をリセットしますか？';
   const custom = bundledConfig.title !== '物語の山札' || bundledConfig.cards.length ||
     bundledConfig.tagOrder?.length || bundledConfig.images?.length || bundledConfig.groups?.length ||
@@ -4506,7 +4514,7 @@ function openResetAppDialog(allCopies) {
   const original = '「'+bundledConfig.title+'」（'+bundledConfig.cards.length+'枚）';
   byId('reset-bundled-label').textContent = 'HTML収録時の'+original;
   byId('reset-app-summary').textContent = (allCopies
-    ? 'この保存領域にある旧版を含む全版の保存データを削除します。'
+    ? 'このブラウザの同じ保存領域にあるすべての山札の編集内容、履歴、メモ、自動バックアップを削除します。元に戻せません。'
     : '現在の「'+catalog.title+'」（'+cards.length+'枚）の編集内容、山札、履歴、メモ、自動バックアップを削除します。') +
     (choose?'':'このHTMLは'+original+'に戻ります。')+' 元のHTMLや書き出したJSONは変更されません。';
   updateResetButton();
@@ -4567,6 +4575,7 @@ byId('search-more').onclick = () => {
   byId('search-more').setAttribute('aria-expanded',String(!group.hidden));
 };
 function page(tab) {
+  byId('advanced-storage').open = false;
   for (const code of ['c', 't', 'd', 's']) {
     byId('page-' + code).hidden = tab !== code;
     byId('tab-' + code).setAttribute('aria-pressed', tab === code);
