@@ -166,7 +166,7 @@ main{margin-top:12px}
 .tools{display:flex;flex-wrap:wrap;align-items:end;gap:7px;margin:10px 0}
 .tools label{flex:1 1 110px}
 .tools input:not([type=checkbox]),.tools select{width:100%;font:inherit;color:var(--ink);border-radius:6px;background:#fffdf8;border:1px solid var(--line);min-height:40px;padding:6px;max-width:100%}
-.tools .subtle,#checks button,#bank{border-color:var(--line);background:#f7f2e6;white-space:normal;overflow-wrap:anywhere}
+.tools .subtle,#checks button{border-color:var(--line);background:#f7f2e6;white-space:normal;overflow-wrap:anywhere}
 .tools .subtle:hover{background:#e7e0ce}
 .tabs{border-bottom:1px solid var(--line);padding-bottom:10px}
 .tabs button{flex:1}
@@ -319,8 +319,7 @@ header h1:before{content:"✧";display:block;font:32px/43px Georgia,serif;color:
 .header-actions{gap:8px;max-width:100%}
 #total{margin-right:8px}
 .header-actions .subtle{color:#fff6df;background:#142f2866;border-color:#d1c19766;padding:6px 13px;min-height:40px!important}
-.header-actions .subtle:hover,#open-guide{background:#ebd7aa;color:var(--jade)}
-#open-guide:hover{background:#fff4d7}
+.header-actions .subtle:hover{background:var(--gilding);color:#302711}
 header button:focus-visible{outline-color:#fae5aa}
 #temporary-catalog-status{background:#ffe8c6;padding:10px;border-radius:6px}
 main,.result-column{gap:16px}
@@ -564,7 +563,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
   background:var(--accent);
   color:#fffaf0;
 }
-#open-guide,#folio [aria-pressed=true],#reader [aria-pressed=true],#folio [aria-expanded=true] {
+#folio [aria-pressed=true],#reader [aria-pressed=true],#folio [aria-expanded=true] {
   background:var(--gilding);color:#302711
 }
 #folio #folio-exit {color:var(--desk-text)}
@@ -612,7 +611,9 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 .title-row{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}
 #header-full{color:var(--desk-text);border-color:currentColor;flex:none}
 #header-full:hover{background:var(--gilding);color:#302711}
-#settings-full{justify-self:start}
+#page-d .order-tools h3{margin:0}
+#bank{padding-inline:18px}
+@media(prefers-reduced-motion:no-preference){.switch-track::after{transition:transform .15s ease}}
 #full-status{color:var(--ink)}
 @media(max-width:460px){
  .title-row{width:100%;justify-content:space-between;gap:6px}
@@ -734,7 +735,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <div class="shell">
 <header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.2</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 3.2.1</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -1027,22 +1028,22 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
     <option value="ink">墨色</option><option value="linen">生成り</option>
   </select></label>
   <label><input type="checkbox" id="animation" checked>カードをめくる演出</label>
-  <button type="button" class="subtle" id="settings-full">全画面表示にする</button>
-  <p id="full-status" role="status"></p>
-
 </div>
+<label class="wake-switch"><input id="settings-full" class="sr-only" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>全画面表示</label>
+<p id="full-status" role="status"></p>
 <label class="wake-switch"><input id="wake-toggle" class="sr-only" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>画面消灯防止</label>
 <p id="wake-status" role="status"></p></section><section class="catalog-section"><h3>プレイのリセット</h3><p class="muted">山札・場・抽選セット・履歴・メモ・サイコロを初期状態に戻します。カードとタグは残ります。</p><button id="reset-session" class="subtle remove" type="button">プレイをリセット</button>
 
 </section>
 </div>
-<div id="page-d" hidden><section class="catalog-section"><h3>保存状況</h3><div id="stats"></div>
+<div id="page-d" hidden><section class="catalog-section"><div class="order-tools"><h3>保存状況</h3><button class="button" id="bank" aria-haspopup="dialog">画像庫を開く</button></div><div id="stats"></div>
 <details><summary>自動バックアップと復元</summary>
 <p class="muted">編集前のカード、画像、タグ、レシピ、抽選セットをこのブラウザに1世代保存します。アプリのリセット時に消去されます。</p>
 <p id="recovery-info"></p><button class="subtle" id="restore-copy">この内容に戻す</button>
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.2.1　図鑑の配色、画像庫と保存項目の配置、全画面スイッチを調整</li>
 <li>3.2　画像庫での共有画像の編集、カード名で照合して更新・追加</li>
 <li>3.1　CSV・テキストの読み書き、IDによる更新、選択・絞り込み結果の書き出し</li>
 <li>3.0.1　全画面表示を設定に移動し、カード管理に番号と名前だけの表示を追加</li>
@@ -1055,18 +1056,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <li>2.2　書斎をイメージした配色とカードの統一</li>
 <li>2.1　独立した図鑑としおり</li>
 <li>2.0　カード管理、タググループ、レシピ、個別保存</li>
-</ul></details><div class="tools" id="checks"></div><button class="subtle" id="bank">画像庫を開く</button></section>
-<section class="catalog-section" id="card-io">
-<h3>CSV・テキスト</h3>
-<p class="muted">文章やタグの編集用です。画像を含むバックアップにはJSONを使ってください。</p>
-<button class="subtle" id="io-open">ファイルを読み込む・貼り付ける</button>
-<label class="catalog-field">書き出す範囲<select id="export-scope"><option value="all">全カード</option><option value="selected">選択したカード</option><option value="filtered">絞り込み結果</option></select></label>
-<label class="inline-check"><input type="checkbox" id="text-ids">テキストにも更新用IDを付ける</label>
-<div class="catalog-files"><button class="button" id="save-csv">CSVを保存</button><button class="button" id="save-text">テキストを保存</button><button class="subtle" id="copy-text">文章をコピー</button></div>
-<textarea readonly hidden id="copy-fallback" rows="5" aria-label="コピー用テキスト"></textarea>
-<p id="io-status" role="status"></p>
-<p class="muted">CSVはUTF-8（BOM付き）です。既存カードの更新にはID列を残してください。選択と絞り込みは「カード」で指定できます。</p>
-</section>
+</ul></details><div class="tools" id="checks"></div></section>
 <section class="catalog-section" aria-labelledby="catalog-files-title">
 <h3 id="catalog-files-title">JSON・HTMLの書き出し</h3>
 <label class="inline-check"><input type="checkbox" id="include-unused">JSONに未使用画像も含める</label>
@@ -1083,6 +1073,17 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </div>
 <button class="button" type="button" id="import-stop" hidden>画像の確認を中止</button>
 <p id="import-status" class="muted catalog-status" role="status"></p>
+</section>
+<section class="catalog-section" id="card-io">
+<h3>CSV・テキスト</h3>
+<p class="muted">文章やタグの編集用です。画像を含むバックアップにはJSONを使ってください。</p>
+<button class="subtle" id="io-open">ファイルを読み込む・貼り付ける</button>
+<label class="catalog-field">書き出す範囲<select id="export-scope"><option value="all">全カード</option><option value="selected">選択したカード</option><option value="filtered">絞り込み結果</option></select></label>
+<label class="inline-check"><input type="checkbox" id="text-ids">テキストにも更新用IDを付ける</label>
+<div class="catalog-files"><button class="button" id="save-csv">CSVを保存</button><button class="button" id="save-text">テキストを保存</button><button class="subtle" id="copy-text">文章をコピー</button></div>
+<textarea readonly hidden id="copy-fallback" rows="5" aria-label="コピー用テキスト"></textarea>
+<p id="io-status" role="status"></p>
+<p class="muted">CSVはUTF-8（BOM付き）です。既存カードの更新にはID列を残してください。選択と絞り込みは「カード」で指定できます。</p>
 </section>
 <section class="catalog-section" aria-labelledby="catalog-reset-title">
 <h3 id="catalog-reset-title">初期状態に戻す</h3>
@@ -1298,24 +1299,29 @@ function animateDraw(container) {
 function syncScreen() {
   const active = !!document.fullscreenElement;
   byId('header-full').hidden = !active;
-  byId('settings-full').textContent = active ? '全画面を終了' : '全画面表示にする';
+  byId('settings-full').checked = active;
   byId('full-status').textContent = '';
 }
 document.addEventListener('fullscreenchange', syncScreen);
 syncScreen();
 async function changeScreen(enter) {
+  const toggle = byId('settings-full');
+  toggle.disabled = true;
   try {
     if (enter) await document.documentElement.requestFullscreen();
     else if (document.fullscreenElement) await document.exitFullscreen();
     syncScreen();
   } catch {
+    syncScreen();
     const message = enter ? 'この環境では全画面を利用できません。' : '全画面を終了できませんでした。ブラウザの操作で解除してください。';
     if (byId('catalog-dialog').open) byId('full-status').textContent = message;
     else window.alert(message);
+  } finally {
+    toggle.disabled = false;
   }
 }
 byId('header-full').onclick = () => changeScreen(false);
-byId('settings-full').onclick = () => changeScreen(!document.fullscreenElement);
+byId('settings-full').onchange = event => changeScreen(event.target.checked);
 for (const id of ['theme','animation']) {
   byId(id).onchange = () => {
     setAppearance(appearance());
