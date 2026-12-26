@@ -702,13 +702,23 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 #card-sort-list.compact .sort-handle{font-size:1rem;line-height:1}
 #page-c:has(#compact-cards:checked) #sort-help[data-filtered]{display:block}
 @media(pointer:coarse){#card-sort-list.compact button{min-height:36px}}
+#paste-dialog h2{margin:0}
+#paste-dialog .dialog-actions{position:sticky;bottom:-18px;background:var(--paper);padding:10px 0;z-index:1}
+#paste-info:not(:empty){margin-top:12px;font-weight:700}
+#paste-preview{padding-left:0;list-style:none}
+#card-io #io-open,#card-export{border-color:var(--line);background:#fffaf0}
+#card-io #io-open{margin:10px 0}
+#copy-fallback{width:100%}
+#card-io button{white-space:normal}
+#page-c .order-tools{gap:6px 10px}
+@media(max-width:520px){#page-c .order-tools{font-size:.85rem}#paste-dialog{padding:12px}#paste-dialog .dialog-actions{bottom:-12px}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.0.1</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 3.1</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -954,7 +964,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <div class="order-tools">
 <label class="inline-check compact-switch"><input type="checkbox" id="compact-cards" aria-controls="card-sort-list">番号と名前のみ</label>
 <label><span><input id="select-all-cards" type="checkbox"> 結果をすべて選択</span></label>
-<span id="bulk-count" class="muted" role="status"></span>
+<button class="subtle" id="card-export">書き出し</button><span id="bulk-count" class="muted" role="status"></span>
 </div>
 <div class="tools" id="batch"><button class="subtle" id="uncheck">選択解除</button><button class="subtle" id="copy">複製</button><button class="subtle" id="bulk-resize">画像を一括縮小</button><button class="subtle" id="subset">選択分のJSON</button><button class="subtle" id="direct">山札を作る</button><button class="subtle" id="move">番号を指定して移動</button></div>
 
@@ -1017,6 +1027,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.1　CSV・テキストの読み書き、IDによる更新、選択・絞り込み結果の書き出し</li>
 <li>3.0.1　全画面表示を設定に移動し、カード管理に番号と名前だけの表示を追加</li>
 <li>3.0　最初のカード作成、全カードからの抽選、図鑑の鑑賞モード、管理と設定の整理</li>
 <li>2.7　図鑑での編集、CSV・テキスト一括作成、自動復元用データ、取り消し10回、テーマと全画面、カード演出</li>
@@ -1028,8 +1039,19 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <li>2.1　独立した図鑑としおり</li>
 <li>2.0　カード管理、タググループ、レシピ、個別保存</li>
 </ul></details><div class="tools" id="checks"></div><button class="subtle" id="bank">画像庫を開く</button></section>
+<section class="catalog-section" id="card-io">
+<h3>CSV・テキスト</h3>
+<p class="muted">文章やタグの編集用です。画像を含むバックアップにはJSONを使ってください。</p>
+<button class="subtle" id="io-open">ファイルを読み込む・貼り付ける</button>
+<label class="catalog-field">書き出す範囲<select id="export-scope"><option value="all">全カード</option><option value="selected">選択したカード</option><option value="filtered">絞り込み結果</option></select></label>
+<label class="inline-check"><input type="checkbox" id="text-ids">テキストにも更新用IDを付ける</label>
+<div class="catalog-files"><button class="button" id="save-csv">CSVを保存</button><button class="button" id="save-text">テキストを保存</button><button class="subtle" id="copy-text">文章をコピー</button></div>
+<textarea readonly hidden id="copy-fallback" rows="5" aria-label="コピー用テキスト"></textarea>
+<p id="io-status" role="status"></p>
+<p class="muted">CSVはUTF-8（BOM付き）です。既存カードの更新にはID列を残してください。選択と絞り込みは「カード」で指定できます。</p>
+</section>
 <section class="catalog-section" aria-labelledby="catalog-files-title">
-<h3 id="catalog-files-title">書き出し</h3>
+<h3 id="catalog-files-title">JSON・HTMLの書き出し</h3>
 <label class="inline-check"><input type="checkbox" id="include-unused">JSONに未使用画像も含める</label>
 <label class="inline-check"><input type="checkbox" id="include-sets" checked>JSON・HTMLに抽選セットと使用する山札の条件を含める</label>
 <div class="catalog-files">
@@ -1037,7 +1059,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <button id="export-html" class="button" type="button">HTMLを保存</button>
 </div>
 <p class="muted">JSON・HTMLにはタイトル、カード、タグ、グループ、レシピ、使用中の画像、テーマと演出を収録します。抽選セットはJSON置き換え・HTML初回起動時に読み込みます。</p>
-</section><section class="catalog-section" id="import-area"><h3>読み込み</h3><label class="catalog-field">JSONファイル<input id="catalog-file" type="file" accept=".json,application/json"></label>
+</section><section class="catalog-section" id="import-area"><h3>JSONの読み込み</h3><label class="catalog-field">JSONファイル<input id="catalog-file" type="file" accept=".json,application/json"></label>
 <div class="catalog-files">
 <button id="append-json" class="button" type="button" disabled="">JSONからカードを追加</button>
 <button id="combine" class="button" disabled>更新・統合</button><button id="import-json" class="button danger" type="button" disabled="">JSONで置き換える</button>
@@ -1056,19 +1078,22 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </section></div>
 </dialog>
 <dialog id="paste-dialog" class="deck-dialog" aria-labelledby="paste-title">
-  <div class="panel-head"><h2 id="paste-title">カードを一括作成</h2><button class="subtle" id="paste-close">閉じる</button></div>
+  <div class="panel-head"><h2 id="paste-title">カードの一括読み込み</h2><button class="subtle" id="paste-close">閉じる</button></div>
   <div class="catalog-field">
     <label>書式<select id="paste-mode">
       <option value="names">テキスト（1行につき1枚の名前）</option>
-      <option value="csv">CSV（カンマ区切り）</option>
+      <option value="blocks">テキスト（【カード名】と説明文・タグ）</option><option value="csv">CSV（カンマ区切り）</option>
       <option value="tsv">表から貼り付け（タブ区切り）</option>
     </select></label>
     <p class="muted" id="paste-help"></p>
     <label>ファイルを開く（UTF-8）<input id="paste-file" type="file" accept=".csv,.tsv,.txt,text/plain,text/csv"></label>
-    <label>作成するカード<textarea rows="7" id="paste-text" placeholder="旅の商人&#10;港町&#10;古い鍵"></textarea></label>
+    <label>カードの内容<textarea rows="7" id="paste-text" placeholder="旅の商人&#10;港町&#10;古い鍵"></textarea></label>
     <label>共通タグ（任意）<input id="paste-tags" placeholder="人物、街"></label>
   </div>
-  <label class="inline-check"><input id="paste-skip" type="checkbox" checked>名前・説明・タグが一致する重複を省く</label>
+  <label class="catalog-field">読み込み方法<select id="paste-action">
+<option value="skip">重複を除いて追加</option><option value="add">すべて新規追加</option>
+<option value="update">既存カードを更新（ID照合）</option><option value="replace">全カードを置き換え</option>
+</select></label><p class="muted" id="paste-note"></p>
   <p id="paste-info" role="status"></p>
   <ol id="paste-preview"></ol>
   <div class="dialog-actions"><button class="subtle" id="paste-check">プレビュー</button><button class="button" id="paste-apply" disabled>追加</button></div>
@@ -4477,6 +4502,7 @@ function jsonSize(config,keepUnused) {
   return sizes.get(keepUnused) + bytes(exportOptions()) - 2;
 }
 function showStats() {
+  updateExportCounts();
   reportRecovery();
   const date = (t) => (t ? new Date(t).toLocaleString('ja-JP') : '記録なし');
   const size = jsonSize(catalog,byId('include-unused').checked);
@@ -4553,7 +4579,7 @@ byId('compact-cards').onchange = () => {
   const row = cardSortList.children[visible.findIndex(c => c.id === anchor)];
   if (row) cardSortList.scrollTop += row.getBoundingClientRect().top - cardSortList.getBoundingClientRect().top;
 };
-function showResults() {
+function currentResults() {
   const compact = byId('compact-cards').checked;
   byId('order').disabled = byId('view').disabled = compact;
   const q = val('query').normalize('NFKC').toLowerCase().trim(),
@@ -4564,7 +4590,7 @@ function showResults() {
   const yes = selectedTags(includesFilter),
     no = selectedTags(excludesFilter);
   byId('filter-summary').textContent = ['タグで絞り込み', ...yes, ...no.map((t) => '−' + t)].join('　');
-  visible = cards.filter(
+  const items = cards.filter(
     (c) =>
       (!issue || checks[issue]?.has(c.id)) &&
       (!q ||
@@ -4574,7 +4600,12 @@ function showResults() {
       (!yes.length || yes[val('filter-mode') === 'or' ? 'some' : 'every']((t) => c.tags.includes(t))) &&
       canDraw(c, no)
   );
-  if (order) visible.sort((a, b) => b[order] - a[order]);
+  if (order) items.sort((a,b)=>b[order]-a[order]);
+  return {items,field,issue,order,view,compact};
+}
+function showResults() {
+  const {items,field,issue,order,view,compact}=currentResults();
+  visible=items;
   byId('search-more').textContent = '詳細条件' + (field !== 'both' || issue || order || (!compact && view !== 'list') ? ' ●' : '');
   const sortable = !order && visible.length === cards.length && (compact || view === 'list');
   byId('sort-help').toggleAttribute('data-filtered', !sortable);
@@ -5366,7 +5397,7 @@ function parseTable(text, delimiter) {
         field += ch;
       }
     } else if (ch === delimiter || ch === '\n') {
-      row.push(field.trim());
+      row.push(ended ? field : field.trim());
       field = '';
       ended = false;
       if (ch === '\n') {
@@ -5379,110 +5410,323 @@ function parseTable(text, delimiter) {
       field = '';
     } else if ((ended && ch.trim()) || ch === '"') {
       throw Error(line + '行目の引用符か区切り文字を確認してください。');
-    } else field += ch;
+    } else if (!ended) field += ch;
   }
   if (quoted) throw Error(start + '行目の引用符が閉じていません。');
   return rows;
 }
 
-function parseCards(text, mode, common) {
-  const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g,'\n');
-  let rows;
-  if (mode === 'names') {
-    rows = source.split('\n').map((name,i) => ({line:i+1,values:[name.trim()]})).filter(r => r.values[0]);
-  } else {
-    rows = parseTable(source,mode === 'csv' ? ',' : '\t');
-    const header = rows[0]?.values.map(value => value.toLowerCase());
-    if (header && ['名前','カード名','name'].includes(header[0]) &&
-        ['説明','説明文','description'].includes(header[1])) rows.shift();
+// Spreadsheet cells are always quoted. Protect formula prefixes and leading
+// apostrophes, then undo exactly one escape when the file returns.
+function formulaPrefix(value) {
+  return /^(?:[\t\r\n]|\s*[=+\-@＝＋－＠'])/u.test(value);
+}
+function csvField(value) {
+  const text = String(value);
+  return '"' + (formulaPrefix(text) ? "'" : '') + text.replace(/"/g,'""') + '"';
+}
+function readField(value) {
+  return value.startsWith("'") && formulaPrefix(value.slice(1)) ? value.slice(1) : value;
+}
+function cardCSV(source) {
+  const numbers = new Map(cards.map((c,i) => [c.id,i+1]));
+  return '\uFEFF番号,カード名,説明文,タグ,ID\r\n' + source.map(c =>
+    [numbers.get(c.id), c.name, c.description, formatTagsForInput(c.tags), c.id].map(csvField).join(',')
+  ).join('\r\n') + '\r\n';
+}
+function cardText(source,withIds) {
+  return source.map(c => {
+    const lines = ['【'+c.name+'】'];
+    if (withIds) lines.push('ID: '+c.id);
+    if (c.description) {
+      for (const line of c.description.split(/\r\n?|\n/))
+        lines.push(/^\s*(?:【|#|＃|ID[:：]|\\|$)/i.test(line) ? '\\'+line : line);
+    }
+    if (c.tags.length) {
+      lines.push(c.tags.some(t => /[\s#＃]/.test(t) || t.startsWith('['))
+        ? '#'+JSON.stringify(c.tags) : c.tags.map(t=>'#'+t).join(' '));
+    } else if (withIds) lines.push('#[]');
+    return lines.join('\n');
+  }).join('\n\n');
+}
+function exportGroup(scope) {
+  if (scope === 'selected') return selection();
+  if (scope === 'filtered') return currentResults().items;
+  return cards;
+}
+function updateExportCounts() {
+  const picker = byId('export-scope');
+  const counts = [cards.length,selection().length,currentResults().items.length];
+  const labels = ['全カード','選択したカード','絞り込み結果'];
+  Array.from(picker.options).forEach((option,i) => {
+    option.textContent = labels[i]+'（'+counts[i]+'枚）';
+    option.disabled = !counts[i];
+  });
+  if (picker.selectedOptions[0]?.disabled) picker.value = 'all';
+  for (const id of ['save-csv','save-text','copy-text']) byId(id).disabled = !cards.length;
+  byId('copy-fallback').hidden = true;
+  byId('io-status').textContent = '';
+}
+function writeCards(type) {
+  const scope = val('export-scope');
+  const source = exportGroup(scope);
+  if (!source.length) return;
+  const csv = type === 'csv';
+  const content = csv ? cardCSV(source) : cardText(source,byId('text-ids').checked);
+  const status = byId('io-status');
+  if (type === 'copy') {
+    const area = byId('copy-fallback');
+    area.value = content;
+    area.hidden = false;
+    area.focus();
+    area.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    if (copied) {
+      area.hidden = true;
+      byId('copy-text').focus();
+    }
+    status.textContent = copied ? source.length+'枚をコピーしました。' : '選択された文章をコピーしてください。';
+    return;
   }
-  if (!rows.length) throw Error('カードの名前を入力してください。');
-  return rows.map(({line,values}) => {
-    const [name,description='',tags=''] = values;
-    if (values.length > 3) throw Error(line + '行目は4列以上あります。タグは「、」で区切ってください。');
-    if (!name || name.length > 80) throw Error(line + '行目の名前を1〜80文字で入力してください。');
-    if (description.length > 2000) throw Error(line + '行目の説明を2000文字以内で入力してください。');
-    return {id:'card-'+newId(),name,description,tags:uniqueTags([...common,...tagsFromInput(tags)])};
+  const suffix = {all:'',selected:'-選択',filtered:'-絞り込み'}[scope];
+  if (saveFile(csv?'csv':'txt',content,csv?'text/csv;charset=utf-8':'text/plain;charset=utf-8',suffix))
+    status.textContent = source.length+'枚の書き出しを開始しました。';
+}
+on('save-csv',()=>writeCards('csv'));
+on('save-text',()=>writeCards('txt'));
+on('copy-text',()=>writeCards('copy'));
+byId('export-scope').onchange = byId('text-ids').onchange = updateExportCounts;
+on('card-export',()=>{
+  if (!canLeave()) return;
+  byId('export-scope').value = selection().length ? 'selected' : currentResults().items.length !== cards.length ? 'filtered' : 'all';
+  page('d');
+  byId('card-io').scrollIntoView({block:'start'});
+  byId('export-scope').focus({preventScroll:true});
+});
+
+function readBlocks(source) {
+  const rows = [];
+  let row;
+  source.split('\n').forEach((line,i) => {
+    const title = line.trim().match(/^【(.*)】$/);
+    if (title) {
+      row = {line:i+1,name:title[1],body:[]};
+      rows.push(row);
+    } else if (row) row.body.push(line);
+    else if (line.trim()) throw Error((i+1)+'行目を【カード名】で始めてください。');
+  });
+  for (const row of rows) {
+    const body = row.body;
+    while (body.length && !body.at(-1).trim()) body.pop();
+    const id = body[0]?.match(/^ID[:：]\s*(.+)$/i);
+    if (id) { row.id = id[1].trim(); body.shift(); }
+    const last = body.at(-1)?.trim();
+    if (last?.startsWith('#[')) {
+      try {
+        row.tags = JSON.parse(last.slice(1));
+        if (!stringList(row.tags)) throw Error();
+      } catch { throw Error(row.line+'行目からのタグの配列を確認してください。'); }
+      body.pop();
+    } else if (last && /^(?:[#＃][^#＃\s]+\s*)+$/u.test(last)) {
+      row.tags = last.split(/[#＃]/).map(t=>t.trim()).filter(Boolean);
+      body.pop();
+    }
+    row.description = body.map(line=>line.replace(/^\\/,'')).join('\n');
+    delete row.body;
+  }
+  return rows;
+}
+function readColumns(source,delimiter) {
+  const rows = parseTable(source,delimiter);
+  if (!rows.length) return [];
+  const aliases = new Map([
+    ['カード名','name'],['名前','name'],['name','name'],['説明','description'],['説明文','description'],
+    ['description','description'],['タグ','tags'],['tags','tags'],['番号','number'],['カード番号','number'],
+    ['number','number'],['id','id'],['固有id','id'],['カードid','id']
+  ]);
+  const header = rows[0].values.map(value=>aliases.get(value.trim().toLowerCase()));
+  let fields = ['name','description','tags'];
+  const hasHeader = header.includes('name') && (header.every(Boolean) || header.filter(Boolean).length > 1);
+  if (hasHeader) {
+    if (header.some(x=>!x) || new Set(header).size!==header.length) throw Error('見出しに不明な列、または重複した列があります。');
+    fields = header;
+    rows.shift();
+  } else if (rows[0].values.length >= 4) fields = ['number','name','description','tags','id'];
+  return rows.map(({line,values})=>{
+    const row = {line};
+    if (values.length > fields.length || (hasHeader && values.length !== fields.length))
+      row.error = '列数を確認してください。カンマを含む欄は引用符で囲みます。';
+    values.forEach((value,i)=>{ if (fields[i]) row[fields[i]]=readField(value); });
+    if (!row.error && row.number && !/^[1-9]\d*$/.test(row.number.trim())) row.error = '番号は1以上の整数で指定してください。';
+    if (row.tags !== undefined) row.tags = tagsFromInput(row.tags);
+    return row;
   });
 }
+function parseCards(text,mode) {
+  const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g,'\n');
+  if (mode === 'blocks') return readBlocks(source);
+  if (mode === 'names') return source.split('\n').map((name,i)=>({line:i+1,name:name.trim()})).filter(row=>row.name);
+  return readColumns(source,mode==='csv'?',':'\t');
+}
 
+function importPlan(rows,mode,common) {
+  if (!rows.length) throw Error('取り込むカードがありません。');
+  const replacing = mode==='replace', updating = mode==='update';
+  const key = c=>JSON.stringify([c.name,c.description,[...c.tags].sort()]);
+  const seen = new Set((replacing?[]:cards).map(key));
+  const ids = new Set(), changes = new Map(), additions = [], preview = [], errors = [];
+  let added=0, updated=0, duplicates=0, unchanged=0;
+  for (const row of rows) {
+    const name = row.name?.trim();
+    const id = (row.id || '').trim();
+    const old = (replacing || updating) && id ? cardsById.get(id) : null;
+    let error = row.error;
+    if (!name || name.length>80) error = 'カード名を1〜80文字で指定してください。';
+    else if (row.description?.length>2000) error = '説明文は2000文字までです。';
+    else if ((updating || replacing) && /[\r\n]/.test(id)) error = 'IDに改行は使えません。';
+    else if (updating && !old) error = id ? '一致するIDがありません。' : '更新にはIDが必要です。';
+    else if ((updating||replacing) && id && ids.has(id)) error = 'ファイル内のIDが重複しています。';
+    if (error) { errors.push(row.line+'行目　'+error); continue; }
+    if (id) ids.add(id);
+    const card = {...old,id:old?.id || (replacing && id) || 'card-'+newId(),name,
+      description:row.description ?? old?.description ?? '',
+      tags:uniqueTags([...(row.tags ?? old?.tags ?? []),...common])};
+    const fingerprint = key(card);
+    const duplicate = seen.has(fingerprint);
+    if (duplicate && (!old || key(old)!==fingerprint)) duplicates++;
+    if (duplicate && mode==='skip') continue;
+    seen.add(fingerprint);
+    const same = old && old.name===name && old.description===card.description &&
+      JSON.stringify(old.tags)===JSON.stringify(card.tags);
+    const result = same ? old : card;
+    if (old) {
+      if (same) unchanged++; else updated++;
+      if (updating) changes.set(id,result);
+    } else added++;
+    if (!updating) additions.push(result);
+    if (preview.length<100 && (!same || replacing))
+      preview.push({line:row.line,action:same?'変更なし':old?'更新':'追加',card:result});
+  }
+  const removed = replacing ? cards.filter(c=>!ids.has(c.id)).length : 0;
+  const summary = '追加 '+added+'枚 ・ 更新 '+updated+'枚 ・ 重複'+(mode==='skip'?'除外':'')+' '+duplicates+
+    '枚 ・ エラー '+errors.length+'件'+(unchanged?' ・ 変更なし '+unchanged+'枚':'')+(replacing?' ・ 削除 '+removed+'枚':'');
+  const next = replacing ? additions : updating ? cards.map(c=>changes.get(c.id) || c) : cards.concat(additions);
+  return {next,summary,preview,errors,replacing,removed,mode,changed:replacing ?
+    next.length!==cards.length || next.some((c,i)=>c!==cards[i]) : added+updated>0};
+}
 const pasteDialog = byId('paste-dialog');
-let pasteVersion = 0;
-let pendingCards = [];
+let pasteVersion = 0, pendingPlan = null;
 function clearPaste() {
   pasteVersion++;
-  pendingCards = [];
+  pendingPlan = null;
   byId('paste-apply').disabled = true;
   byId('paste-preview').replaceChildren();
   byId('paste-info').textContent = '';
-  byId('paste-help').textContent = val('paste-mode') === 'names' ? '1行を1枚として取り込みます。' :
-    '名前、説明、タグの順です。タグは「、」で区切ります。例　港町,船が集まる町,街、海';
+  const mode = val('paste-mode'), action = val('paste-action');
+  byId('paste-help').textContent = mode==='names' ? '1行につき1枚の名前を入力します。' :
+    mode==='blocks' ? '【カード名】の次の行から説明文、最後の行に #人物 #職業 のようにタグを記入します。更新用のIDは名前の直下に置きます。' :
+    '番号・カード名・説明文・タグ・IDの順です。番号は照合に使いません。見出しがあれば列の省略や並べ替えもできます。従来の名前・説明・タグの3列にも対応します。';
+  byId('paste-text').placeholder = mode==='blocks' ? '【剣士】\n剣を携えた旅人。\n#人物 #職業\n\n【港町】\n#街' :
+    mode==='names' ? '旅の商人\n港町\n古い鍵' : ['カード名','説明文','タグ'].join(mode==='csv'?',':'\t');
+  byId('paste-note').textContent = {
+    skip:'名前・説明文・タグが同じカードを除外し、新しいIDで追加します。',
+    add:'重複も含め、すべて新しいIDで追加します。',
+    update:'IDが一致するカードだけを更新し、画像と順番を維持します。CSVで省略した列は維持し、空欄にした説明やタグは消去します。',
+    replace:'ファイル順に全カードを置き換えます。一致するIDの画像は維持し、ほかの画像は画像庫に残します。場と引いた状態をリセットします。'
+  }[action];
+  byId('paste-apply').textContent = action==='replace'?'全置き換え':action==='update'?'更新':'追加';
+  byId('paste-apply').classList.toggle('danger',action==='replace');
 }
-on('paste-open', () => {
+function openPaste() {
   if (!canLeave()) return;
+  byId('paste-action').value = 'skip';
+  if (!val('paste-text')) byId('paste-mode').value='names';
   clearPaste();
   pasteDialog.showModal();
-});
-on('paste-close', () => pasteDialog.close());
+  pasteDialog.scrollTop=0;
+}
+on('paste-open',openPaste);
+on('io-open',openPaste);
+on('paste-close',()=>pasteDialog.close());
 pasteDialog.onclose = clearPaste;
-for (const id of ['paste-text','paste-tags','paste-mode','paste-skip']) byId(id).oninput = clearPaste;
+pasteDialog.oncancel = e=>{if (catalogBusy) e.preventDefault();};
+for (const id of ['paste-text','paste-tags','paste-mode','paste-action']) byId(id).oninput = clearPaste;
+function detectFormat(text) {
+  const first = text.trimStart().split(/\r?\n/,1)[0];
+  if (/^【.*】\s*$/.test(first)) return 'blocks';
+  if (first.includes('\t')) return 'tsv';
+  if (/^(?:番号|カード番号|カード名|名前|ID|name|number),/i.test(first)) return 'csv';
+  return 'names';
+}
+byId('paste-text').addEventListener('paste',event=>{
+  const area=event.currentTarget;
+  if (area.selectionEnd-area.selectionStart===area.value.length && val('paste-mode')==='names')
+    byId('paste-mode').value=detectFormat(event.clipboardData?.getData('text/plain') || '');
+});
 byId('paste-file').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
+  event.target.value='';
   clearPaste();
-  const version = pasteVersion;
+  const version=pasteVersion;
+  byId('paste-text').value='';
+  byId('paste-info').textContent='読み込み中…';
   try {
-    const text = await file.text();
-    if (version !== pasteVersion) return;
-    byId('paste-text').value = text;
-    byId('paste-mode').value = /\.csv$/i.test(file.name) ? 'csv' : /\.tsv$/i.test(file.name) ? 'tsv' : 'names';
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (version!==pasteVersion) return;
+    byId('paste-text').value=text;
+    byId('paste-mode').value=/\.csv$/i.test(file.name)?'csv':/\.tsv$/i.test(file.name)?'tsv':detectFormat(text);
     clearPaste();
   } catch {
-    if (version === pasteVersion) byId('paste-info').textContent = 'ファイルを読み取れませんでした。';
-  } finally {
-    event.target.value = '';
+    if (version===pasteVersion) byId('paste-info').textContent='UTF-8形式のファイルを選んでください。';
   }
 };
-on('paste-check', () => {
+on('paste-check',()=>{
   clearPaste();
   try {
-    const parsed = parseCards(val('paste-text'),val('paste-mode'),tagsFromInput(val('paste-tags')));
-    const key = card => JSON.stringify([card.name,card.description,[...card.tags].sort()]);
-    const seen = new Set(cards.map(key));
-    pendingCards = parsed.filter(card => {
-      const value = key(card);
-      if (byId('paste-skip').checked && seen.has(value)) return false;
-      seen.add(value);
-      return true;
-    });
-    byId('paste-info').textContent = '追加 ' + pendingCards.length + '枚 ・ 重複を除外 ' +
-      (parsed.length - pendingCards.length) + '枚' + (pendingCards.length > 100 ? '（先頭100枚を表示）' : '');
-    for (const card of pendingCards.slice(0,100)) {
-      byId('paste-preview').append(element('li','',[card.name,card.tags.join('、'),card.description].filter(Boolean).join('\n')));
+    const rows=parseCards(val('paste-text'),val('paste-mode'));
+    const plan=importPlan(rows,val('paste-action'),tagsFromInput(val('paste-tags')));
+    const list=byId('paste-preview');
+    byId('paste-info').textContent=plan.summary+(plan.preview.length===100?'（プレビューは先頭100件まで）':'');
+    for (const error of plan.errors.slice(0,100)) list.append(element('li','form-message',error));
+    for (const {action,line,card} of plan.preview) {
+      list.append(element('li','',[line+'行目　'+action+'　'+card.name,formatTagsForInput(card.tags),card.description].filter(Boolean).join('\n')));
     }
-    byId('paste-apply').disabled = !pendingCards.length;
-  } catch (error) {
-    byId('paste-info').textContent = error.message;
+    if (plan.changed && !plan.errors.length) {
+      pendingPlan=plan;
+      byId('paste-apply').disabled=false;
+    }
+  } catch(error) {
+    byId('paste-info').textContent='エラー 1件　'+error.message;
   }
+  pasteDialog.scrollTop=pasteDialog.scrollHeight;
+  byId('paste-preview').scrollTop=0;
 });
-pasteDialog.oncancel = event => {if (catalogBusy) event.preventDefault()};
-on('paste-apply', async () => {
-  if (catalogBusy || !pendingCards.length) return;
-  pasteDialog.inert = true;
+on('paste-apply',async()=>{
+  const plan=pendingPlan;
+  if (!plan || catalogBusy) return;
+  if (plan.replacing && !confirm('現在の'+cards.length+'枚を'+plan.next.length+'枚に置き換えます。ファイルにないカード'+plan.removed+'枚を削除し、場と引いた状態をリセットします。続けますか？')) return;
+  pasteDialog.inert=true;
   try {
-    const next = {...catalog,cards:cards.concat(pendingCards)};
-    if (!await applyCatalog(next,pendingCards.length+'枚を追加しました。')) {
-      byId('paste-info').textContent = byId('catalog-status').textContent;
+    const next={...catalog,cards:plan.next};
+    if (plan.replacing) {
+      delete next.setup;
+      Object.assign(next,appearance());
+    }
+    if (!await applyCatalog(next,plan.summary,{replacing:plan.replacing})) {
+      byId('paste-info').textContent=byId('catalog-status').textContent;
       return;
     }
-    byId('paste-text').value = '';
+    byId('paste-text').value=byId('paste-tags').value='';
     pasteDialog.close();
     clearSearch();
-    byId('order').value = 'created';
+    if (plan.mode==='skip'||plan.mode==='add') byId('order').value='created';
     renderSortLists();
-    cardSortList.scrollTop = 0;
+    cardSortList.scrollTop=0;
+    if (!byId('page-d').hidden) showStats();
   } finally {
-    pasteDialog.inert = false;
+    pasteDialog.inert=false;
   }
 });
 
