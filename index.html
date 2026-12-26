@@ -122,8 +122,6 @@ input:focus-visible,textarea:focus-visible{outline:2px solid #975627;outline-off
 #memo{display:block;width:100%;min-height:6rem;resize:vertical}
 .memo-status{margin-top:4px}
 .memo-status:empty{display:none}
-.session-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
-.session-controls .memo-status{flex-basis:100%}
 .wake-switch{position:relative;display:flex;align-items:center;min-height:44px;gap:7px;color:var(--ink);cursor:pointer}
 .switch-track{width:2.25rem;height:1.25rem;padding:2px;background:#716f64;border-radius:1rem}
 .switch-track::after{content:"";display:block;width:1rem;height:1rem;border-radius:50%;background:#fffdf7}
@@ -605,32 +603,114 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 @media(max-width:600px){
   .header-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
   .header-actions #total {display:none}
-  #header-full {grid-column:1/-1;min-height:32px!important}
   #appearance {gap:6px}
   #catalog-dialog .panel-head h2 {font-size:1rem}
 }
 #catalog-dialog.from-book .continue-card,#catalog-dialog.from-book .inline-check {display:none}
+/* Play, catalogue and preferences */
+#header-full{min-height:40px!important;grid-column:auto;white-space:nowrap}
+#full-status{color:var(--desk-text)}
+#full-status:empty,#decks:empty,.draw-actions:not(:has(button:not([hidden]))){display:none}
+#open-data{font:inherit;font-size:.86em;color:var(--desk-text);background:none;border:0;padding:5px 0;text-align:right}
+#open-data:hover{text-decoration:underline}
+.shell>.order-tools{margin:3px 0 6px}
+#decks-title{margin-right:auto}
+#batch-open{min-height:44px}
+#start-tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px auto}
+#start-tools button{min-height:46px}
+#face>.muted{max-width:32em}
+#decks:empty~.result:not(:has(.card-face)) .panel-head{display:none}
+#draw-card{min-width:clamp(78px,10vw,118px);font-weight:700}
+#catalog-dialog{--pad:clamp(15px,2vw,24px);scroll-padding-top:119px}
+.admin-bar{background:#faf3e4;position:sticky;top:calc(-1 * var(--pad));margin:calc(-1 * var(--pad)) calc(6px - var(--pad)) 12px;padding:12px calc(var(--pad) - 6px) 0;z-index:5}
+.admin-bar h2{margin-right:auto}
+#page-s,#page-d{max-width:720px;margin:auto}
+#page-s #appearance{display:grid;gap:16px;margin:16px 0}
+#appearance label{gap:10px}
+#theme{min-height:44px;min-width:150px;padding-inline:10px}
+#page-s #reset-session{margin-top:10px}
+#page-s .catalog-section,#page-d .catalog-section{padding-block:16px}
+#page-d h3,#page-s h3{margin-bottom:8px}
+#page-d .catalog-files{gap:8px;margin:12px 0}
+#page-d .catalog-files button{flex:1}
+#catalog-dialog .search:not(#advanced-search){display:flex;align-items:end}
+#catalog-dialog .search:not(#advanced-search) label{flex:1 1 180px;min-width:0}
+#catalog-dialog .search button[aria-expanded=true]{background:var(--jade);color:white}
+#catalog-dialog .sort-list{max-height:54dvh}
+#page-c:has(#card-form:not([hidden]))>.catalog-section>.catalog-row{display:none}
+#folio.quiet :is(.folio-controls,#folio-size,.folio-title small,.rose){display:none}
+#folio.quiet .folio-bar{padding-block:6px}
+#folio.quiet .folio-title h2{font-size:1.1rem}
+#folio .folio-title small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:18vw}
+#folio .folio-title h2{white-space:nowrap}
+#folio .folio-bar{gap:9px}
+#folio #folio-exit:hover{background:var(--gilding);color:#302711}
+@media(max-width:980px){
+ #folio .folio-bar{flex-wrap:wrap;padding-block:9px}
+ #folio .folio-controls{order:3;width:100%}
+ #folio-query{min-width:0;flex:1}
+ #folio .folio-title small{max-width:34vw}
+ #folio .folio-title .rose{display:none}
+ #folio .folio-title h2{font-size:1.02rem;letter-spacing:0}
+}
+@media(max-width:600px){
+ header{padding-block:12px 10px;gap:10px}
+ .shell>.order-tools{font-size:.84rem;letter-spacing:0}
+ #catalog-dialog{--pad:12px;padding:var(--pad);width:calc(100% - 8px)}
+ #catalog-dialog .search:not(#advanced-search){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px}
+ #catalog-dialog .search:not(#advanced-search) :is(label,button){grid-column:auto;font-size:.81rem}
+ #catalog-dialog .search:not(#advanced-search) button{min-height:40px!important}
+ #query{font-size:16px}
+ #advanced-search{display:grid;grid-template-columns:1fr 1fr}
+ #advanced-search label{grid-column:auto;min-width:0}
+ #folio .folio-bar{gap:5px}
+ #folio .folio-title{max-width:calc(100% - 200px)}
+ #folio .folio-title small{max-width:100%}
+ #folio .folio-title>div{min-width:0}
+ #folio .folio-bar button{padding-inline:7px}
+ #folio-size{max-width:68px}
+ #start-tools button{padding-inline:9px;font-size:.91rem}
+ #draw-card{min-width:0}
+ .deck-tools .count{grid-column:1/-1}
+ .deck-tools{grid-template-columns:1fr 1fr .78fr 1.16fr}
+ .deck-tools button{font-size:.89rem}
+ #page-d .catalog-files button{flex:1 1 120px}
+}
+@media(max-height:520px){.admin-bar{position:static}#catalog-dialog{scroll-padding-top:8px}}
+#catalog-dialog:not(:has(#card-form:not([hidden]))) #quick-save,
+#catalog-dialog:has(#card-form:not([hidden])) :is(#undo-edit,.tabs){display:none}
+#catalog-dialog:has(#card-form:not([hidden])){scroll-padding-top:76px}
+#catalog-dialog:has(#card-form:not([hidden])) .admin-bar{padding-bottom:8px;border-bottom:1px solid var(--line)}
+#catalog-dialog .admin-bar button{min-height:40px}
+#start-tools .subtle,#batch-open{border-color:var(--line);background:#fffaf0}
+#catalog-dialog #import-json:disabled{background:#eee8da;color:#706957;border-color:var(--line)}
+#catalog-dialog .catalog-section:has(#reset-app){margin-top:32px}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog">カード管理</button><button class="subtle" id="open-tags">タグ管理</button><button class="subtle" id="open-data">データ管理</button><button class="subtle" id="header-full">全画面</button></div></header>
-<p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 2.7</small><small id="health"></small></div>
+<header><h1 id="app-title">物語の山札</h1><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button><button class="subtle" id="header-full">全画面</button></div></header>
+<p id="full-status" role="status"></p><p id="recovery-alert" role="alert" hidden></p>
+<div class="order-tools"><small class="muted">VER. 2.8</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
-<div class="panel-head"><h2 id="decks-title">山札</h2><button id="open-deck-dialog" class="subtle" type="button" aria-haspopup="dialog" aria-label="山札を追加">＋ 追加</button></div>
-<p id="decks-empty" class="muted" hidden="">タグを選んで山札を追加できます。</p>
+<div class="panel-head"><h2 id="decks-title">山札</h2><button id="batch-open" class="subtle" hidden>まとめて引く</button><button id="open-deck-dialog" class="subtle" type="button" aria-haspopup="dialog" aria-label="山札を追加">＋ 追加</button></div>
+<div id="start-tools" hidden>
+  <button id="first-card" class="button">カードを作る</button>
+  <button id="first-file" class="subtle">JSONを読み込む</button>
+  <button id="first-draw" class="button">全カードから1枚引く</button>
+</div>
+
 <ul id="decks" class="decks" aria-label="使う山札を選ぶ"></ul>
 <div id="deck-tools" class="deck-tools" hidden="">
 <span id="deck-count" class="count"></span>
-<button id="open-edit-dialog" class="subtle" type="button" aria-haspopup="dialog">設定</button>
+<button id="open-edit-dialog" class="subtle" type="button" aria-haspopup="dialog">山札設定</button>
 <button id="reset-deck" class="subtle" type="button" aria-label="選択中の山札をリセット">リセット</button>
 <button id="open-pick-dialog" class="subtle" type="button" aria-haspopup="dialog">選ぶ</button>
 <button id="draw-card" class="button" type="button">引く</button>
 </div>
-<div class="draw-actions"><button id="batch-open" class="subtle" hidden>まとめて引く</button></div>
+
 <section class="result" aria-labelledby="result-title">
 <div class="panel-head"><h2 id="result-title">めくったカード</h2><span id="shown-filter" class="muted"></span></div>
 <article id="face"></article>
@@ -681,19 +761,6 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
   <p class="muted">引き直すと、固定中と手動追加のカードが残ります。⠿ をドラッグして並べ替えられます。</p>
   <p class="muted" id="table-status" role="status"></p>
   <ol id="table-list"></ol>
-</section>
-<section class="panel session-controls"  aria-label="プレイ設定">
-<div id="appearance">
-  <label>テーマ<select id="theme">
-    <option value="green">深緑</option><option value="blue">紺碧</option><option value="wine">葡萄色</option>
-    <option value="ink">墨色</option><option value="linen">生成り</option>
-  </select></label>
-  <label><input type="checkbox" id="animation" checked>カードをめくる演出</label>
-  <span class="muted" id="full-status" role="status"></span>
-</div>
-<label class="wake-switch"><input id="wake-toggle" class="sr-only" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>画面消灯防止</label>
-<button id="reset-session" class="subtle remove" type="button">プレイをリセット</button>
-<p id="wake-status" class="muted memo-status" role="status"></p>
 </section>
 <p id="announcement" class="sr-only" role="status"></p>
 </main>
@@ -793,8 +860,8 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </form>
 </dialog>
 <dialog id="catalog-dialog" class="deck-dialog catalog-dialog" aria-labelledby="catalog-title">
-<div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="undo-edit" class="subtle" type="button" disabled>元に戻す</button><button id="close-catalog" class="subtle" type="button" autofocus="">閉じる</button></div>
-<nav class="tools tabs"><button class="subtle" id="tab-c">カード管理</button><button class="subtle" id="tab-t">タグ管理</button><button class="subtle" id="tab-d">データ管理</button></nav>
+<div class="admin-bar"><div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="undo-edit" class="subtle" type="button" disabled>元に戻す</button><button type="submit" class="button" form="card-form" id="quick-save">保存</button><button id="close-catalog" class="subtle" type="button" autofocus="">閉じる</button></div>
+<nav class="tools tabs" aria-label="管理と設定"><button class="subtle" id="tab-c">カード</button><button class="subtle" id="tab-t">タグ</button><button class="subtle" id="tab-d">データ</button><button class="subtle" id="tab-s">設定</button></nav></div>
 <p id="catalog-status" class="muted catalog-status" role="status"></p>
 <div id="page-c"><section class="catalog-section" aria-labelledby="catalog-cards-title">
 <h3 id="catalog-cards-title" class="sr-only">カード</h3>
@@ -859,11 +926,11 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </form>
 <div class="tools search">
 <label>検索<input id="query" type="search" placeholder="名前・説明文"></label>
-<label>対象<select id="field"><option value="both">名前と説明</option><option value="name">名前のみ</option><option value="description">説明のみ</option></select></label>
+<button id="search-more" class="subtle" aria-expanded="false" aria-controls="advanced-search">詳細条件</button><button class="subtle" id="clear-search">条件解除</button></div>
+<div class="tools search" id="advanced-search" hidden><label>対象<select id="field"><option value="both">名前と説明</option><option value="name">名前のみ</option><option value="description">説明のみ</option></select></label>
 <label>状態<select id="issue"><option value="">すべて</option><option value="tags">タグ未設定</option><option value="image">画像未設定</option><option value="text">説明文未設定</option><option value="names">同名カード</option><option value="duplicates">内容が重複</option></select></label>
 <label>順序<select id="order"><option value="">番号順</option><option value="created">追加が新しい順</option><option value="modified">編集が新しい順</option></select></label>
 <label>表示<select id="view"><option value="list">リスト</option><option value="thumb">サムネイル</option><option value="full">説明付き</option></select></label>
-<button class="subtle" id="clear-search">条件解除</button>
 </div>
 <details id="filter-panel"><summary id="filter-summary">タグで絞り込み</summary><div class="tools"><select id="filter-mode" aria-label="検索条件"><option value="and">すべて含む</option><option value="or">いずれかを含む</option></select></div><div id="yes" class="choice-list"></div><h3>除外</h3><div id="no" class="choice-list"></div></details>
 <p id="sort-help" class="muted">右端のつまみを上下にドラッグします。チェックしたカードのつまみを持つと、選択したカードをまとめて移動できます。キーボードでは上下矢印キーで1枚ずつ動かせます。</p>
@@ -905,6 +972,24 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <ol id="tag-sort-list" class="sort-list" aria-label="タグの並び順"></ol>
 <p id="tags-empty" class="muted">タグがありません。</p>
 <p id="tag-sort-status" role="status"></p></div>
+<div id="page-s" hidden><form id="catalog-title-form" class="catalog-row">
+<label>アプリタイトル<input id="catalog-app-title" type="text" maxlength="80" required=""></label>
+<button class="subtle" type="submit">タイトルを保存</button>
+</form>
+<section class="catalog-section"><h3>表示と演出</h3>
+<div id="appearance">
+  <label>テーマ<select id="theme">
+    <option value="green">深緑</option><option value="blue">紺碧</option><option value="wine">葡萄色</option>
+    <option value="ink">墨色</option><option value="linen">生成り</option>
+  </select></label>
+  <label><input type="checkbox" id="animation" checked>カードをめくる演出</label>
+
+</div>
+<label class="wake-switch"><input id="wake-toggle" class="sr-only" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span>画面消灯防止</label>
+<p id="wake-status" role="status"></p></section><section class="catalog-section"><h3>プレイのリセット</h3><p class="muted">山札・場・抽選セット・履歴・メモ・サイコロを初期状態に戻します。カードとタグは残ります。</p><button id="reset-session" class="subtle remove" type="button">プレイをリセット</button>
+
+</section>
+</div>
 <div id="page-d" hidden><section class="catalog-section"><h3>保存状況</h3><div id="stats"></div>
 <details><summary>自動バックアップと復元</summary>
 <p class="muted">編集前のカード、画像、タグ、レシピ、抽選セットをこのブラウザに1世代保存します。アプリのリセット時に消去されます。</p>
@@ -912,6 +997,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>2.8　最初のカード作成、全カードからの抽選、図鑑の鑑賞モード、管理と設定の整理</li>
 <li>2.7　図鑑での編集、CSV・テキスト一括作成、自動復元用データ、取り消し10回、テーマと全画面、カード演出</li>
 <li>2.6　画像庫の容量管理、一括縮小、連続作成、取り消し</li>
 <li>2.5　場、まとめて引く、抽選セット、図鑑サイズ、履歴の上限</li>
@@ -921,12 +1007,8 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <li>2.1　独立した図鑑としおり</li>
 <li>2.0　カード管理、タググループ、レシピ、個別保存</li>
 </ul></details><div class="tools" id="checks"></div><button class="subtle" id="bank">画像庫を開く</button></section>
-<form id="catalog-title-form" class="catalog-row">
-<label>アプリタイトル<input id="catalog-app-title" type="text" maxlength="80" required=""></label>
-<button class="subtle" type="submit">タイトルを保存</button>
-</form>
 <section class="catalog-section" aria-labelledby="catalog-files-title">
-<h3 id="catalog-files-title">ファイル</h3>
+<h3 id="catalog-files-title">書き出し</h3>
 <label class="inline-check"><input type="checkbox" id="include-unused">JSONに未使用画像も含める</label>
 <label class="inline-check"><input type="checkbox" id="include-sets" checked>JSON・HTMLに抽選セットと使用する山札の条件を含める</label>
 <div class="catalog-files">
@@ -934,7 +1016,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <button id="export-html" class="button" type="button">HTMLを保存</button>
 </div>
 <p class="muted">JSON・HTMLにはタイトル、カード、タグ、グループ、レシピ、使用中の画像、テーマと演出を収録します。抽選セットはJSON置き換え・HTML初回起動時に読み込みます。</p>
-<label class="catalog-field">読み込むJSONファイル<input id="catalog-file" type="file" accept=".json,application/json"></label>
+</section><section class="catalog-section" id="import-area"><h3>読み込み</h3><label class="catalog-field">JSONファイル<input id="catalog-file" type="file" accept=".json,application/json"></label>
 <div class="catalog-files">
 <button id="append-json" class="button" type="button" disabled="">JSONからカードを追加</button>
 <button id="combine" class="button" disabled>更新・統合</button><button id="import-json" class="button danger" type="button" disabled="">JSONで置き換える</button>
@@ -1021,6 +1103,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
       <option value="medium" selected>標準</option>
       <option value="large">大</option>
     </select>
+    <button id="folio-quiet" aria-pressed="false" title="検索と表示設定を隠す">鑑賞</button>
     <button id="folio-exit"  aria-label="図鑑を閉じる" autofocus>閉じる</button>
   </div>
   <section id="folio-tags" hidden><p>選んだタグのいずれかを持つカードを表示します。</p><div id="folio-choices" class="choice-list"></div></section>
@@ -1063,7 +1146,7 @@ function portableSetup(all = false) {
   const used = new Set(drawSets.flatMap(set => set.rows.map(row => row.id)));
   const sources = [...decks].filter(deck => all || used.has(deck.id)).map(deck => ({
     id:deck.id, name:deck.name, tags:deck.tags, excludedTags:deck.excludedTags,
-    logic:deck.logic, fixed:deck.fixed?.filter(id => cardsById.has(id)) ?? null
+    logic:deck.logic, includeUntagged:deck.includeUntagged, fixed:deck.fixed?.filter(id => cardsById.has(id)) ?? null
   }));
   return {decks:sources, drawSets};
 }
@@ -1106,7 +1189,7 @@ function importSetup(setup) {
   const sources = setup.decks.map(deck => {
     ids.set(deck.id,next);
     return {id:next++, name:deck.name, tags:deck.tags, excludedTags:deck.excludedTags,
-      fixed:deck.fixed, logic:deck.logic};
+      fixed:deck.fixed, logic:deck.logic, includeUntagged:deck.includeUntagged === true};
   });
   const sets = setup.drawSets.map(set => ({
     name:set.name, rows:set.rows.map(row => ({id:ids.get(row.id), count:row.count}))
@@ -1138,7 +1221,8 @@ function animateDraw(container) {
   for (const face of container.querySelectorAll('.card-face')) face.classList.add('deal');
 }
 function syncScreen() {
-  byId('header-full').textContent = document.fullscreenElement ? '全画面を終了' : '全画面';
+  byId('full-status').textContent = '';
+  byId('header-full').textContent = document.fullscreenElement ? '全画面終了' : '全画面';
 }
 document.addEventListener('fullscreenchange', syncScreen);
 byId('header-full').onclick = async () => {
@@ -1684,13 +1768,13 @@ function captureState(savedDecks = decks, displayed = shown) {
   const diceResult = Number(byId('dice-result').value);
   return {
     ...appearance(),
-    decks: Array.from(savedDecks, ({ id, tags, excludedTags, name, drawn, remaining, logic, fixed }) => ({
+    decks: Array.from(savedDecks, ({ id, tags, excludedTags, name, drawn, remaining, logic, fixed, includeUntagged }) => ({
       id,
       tags,
       excludedTags,
       name,
       logic,
-      fixed,
+      fixed, includeUntagged,
       remaining: remaining.map((card) => card.id),
       drawn: [...drawn]
     })),
@@ -1831,7 +1915,8 @@ function renderFace() {
     const back = element('div', 'fan', '');
     back.setAttribute('aria-hidden', 'true');
     back.append(element('span', '', '✧'));
-    const hint = !decks.size ? (cards.length ? '図鑑を眺めるか、山札を追加して始めましょう。' : 'カードを作ると、ここで物語を始められます。')
+    const hint = !cards.length ? '人物や場所など、物語のきっかけになるカードを集めましょう。'
+      : !decks.size ? '最初の1枚を引くと、山札「すべて」ができます。「＋ 追加」ではタグで絞り込めます。'
       : '山札を選んで「引く」を押してください。';
     face.replaceChildren(back, element('p', 'muted', hint));
     return;
@@ -1920,11 +2005,12 @@ function renderHistory() {
   updateHistoryControls();
 }
 
-function matchingCards(tags, sourceCards = cards, logic = 'and', fixed = null) {
+function matchingCards(tags, sourceCards = cards, logic = 'and', fixed = null, includeUntagged = false) {
   if (fixed) {
     const ids = new Set(fixed);
     return sourceCards.filter((c) => ids.has(c.id));
   }
+  if (!tags.length && includeUntagged) return sourceCards.slice();
   return sourceCards.filter(
     (c) =>
       c.tags.length && (!tags.length || tags[logic === 'or' ? 'some' : 'every']((t) => c.tags.includes(t)))
@@ -1955,11 +2041,11 @@ function sameTags(first, second) {
   return first.length === second.length && first.every((tag) => second.includes(tag));
 }
 
-function hasDuplicate(tags, excludedTags, ignoredDeck = null, logic = byId('logic').value) {
+function hasDuplicate(tags, excludedTags, ignoredDeck = null, logic = byId('logic').value, includeUntagged = false) {
   return [...decks].some(
     (d) =>
       d !== ignoredDeck &&
-      !d.fixed &&
+      !d.fixed && (tags.length || !!d.includeUntagged === includeUntagged) &&
       (tags.length < 2 || d.logic === logic) &&
       sameTags(d.tags, tags) &&
       sameTags(d.excludedTags, excludedTags)
@@ -1970,14 +2056,18 @@ function canDraw(card, excludedTags) {
   return !card.tags.some((tag) => excludedTags.includes(tag));
 }
 
-function candidateCount(tags, excludedTags, logic = byId('logic').value, fixed = null) {
-  return matchingCards(tags, cards, logic, fixed).filter((card) => canDraw(card, excludedTags)).length;
+function candidateCount(tags, excludedTags, logic = byId('logic').value, fixed = null, includeUntagged = false) {
+  return matchingCards(tags, cards, logic, fixed, includeUntagged).filter((card) => canDraw(card, excludedTags)).length;
 }
 
 function renderDeckControls() {
   byId('batch-open').hidden = !decks.size;
   byId('deck-tools').hidden = !activeDeck;
-  byId('decks-empty').hidden = !!activeDeck;
+  byId('start-tools').hidden = !!activeDeck && !!cards.length;
+  byId('first-card').hidden = byId('first-file').hidden = !!cards.length;
+  byId('first-draw').hidden = !cards.length;
+  byId('open-deck-dialog').hidden = !cards.length;
+  byId('result-title').textContent = activeDeck || shown ? 'めくったカード' : '山札を作る';
   for (const deck of decks) {
     deck.button.setAttribute('aria-pressed', deck === activeDeck);
   }
@@ -2022,10 +2112,11 @@ function addDeck(setup, { restoring = false } = {}) {
   const excludedTags = uniqueTags(setup.excludedTags);
   const logic = setup.logic === 'or' ? 'or' : 'and';
   const fixed = Array.isArray(setup.fixed) ? setup.fixed : null;
-  const pool = matchingCards(tags, cards, logic, fixed);
+  const includeUntagged = setup.includeUntagged === true;
+  const pool = matchingCards(tags, cards, logic, fixed, includeUntagged);
   if (
     !restoring &&
-    ((!fixed && hasDuplicate(tags, excludedTags, null, logic)) ||
+    ((!fixed && hasDuplicate(tags, excludedTags, null, logic, includeUntagged)) ||
       !pool.some((card) => canDraw(card, excludedTags)))
   )
     return null;
@@ -2035,7 +2126,7 @@ function addDeck(setup, { restoring = false } = {}) {
 
   const id = Number.isSafeInteger(setup.id) && setup.id > 0 ? setup.id : nextDeckId++;
   const drawn = new Set(Array.isArray(setup.drawn) ? setup.drawn : []);
-  const deck = { id, tags, excludedTags, name, pool, drawn, button, logic, fixed };
+  const deck = { id, tags, excludedTags, name, pool, drawn, button, logic, fixed, includeUntagged };
   reconcileDeck(deck, Array.isArray(setup.remaining) ? setup.remaining : []);
   button.addEventListener('click', () => {
     selectDeck(deck);
@@ -2093,11 +2184,6 @@ function renderCatalog() {
   byId('total').textContent = 'カード ' + cards.length + ' 枚';
   includeChoices = makeTagChoices('tag-choices');
   addExcludeChoices = makeTagChoices('add-exclude-choices');
-  byId('decks-empty').textContent = cards.some((card) => card.tags.length)
-    ? 'タグを選んで山札を追加できます。'
-    : cards.length
-      ? 'カード管理からタグを付けるか、選択したカードで山札を作成できます。'
-      : 'カード管理でカードを作るか、データ管理からJSONを読み込んでください。';
   renderTagManagement();
 
   refreshAdmin();
@@ -2136,6 +2222,22 @@ function takeCard(deck, index) {
   return true;
 }
 
+byId('first-card').onclick = () => {
+  openAdmin('c');
+  byId('new-card').click();
+};
+byId('first-file').onclick = () => {
+  openAdmin('d');
+  byId('import-area').scrollIntoView({block:'center'});
+  byId('catalog-file').focus({preventScroll:true});
+};
+byId('first-draw').onclick = () => {
+  if (decks.size || !cards.length) return;
+  const deck = addDeck({tags:[],name:'すべて', includeUntagged:true});
+  if (!deck) return;
+  byId('draw-card').focus({preventScroll:true});
+  byId('draw-card').click();
+};
 byId('draw-card').addEventListener('click', () => {
   if (!activeDeck) return;
   const index = activeDeck.remaining.findIndex((card) => canDraw(card, activeDeck.excludedTags));
@@ -2312,9 +2414,9 @@ byId('delete-deck-preset').addEventListener('click', () => {
 function updateEditDeckDialog() {
   const tags = selectedTags(editIncludeChoices);
   const excludedTags = selectedTags(editExcludeChoices);
-  const total = candidateCount(tags, excludedTags, byId('edit-logic').value, activeDeck.fixed);
+  const total = candidateCount(tags, excludedTags, byId('edit-logic').value, activeDeck.fixed, activeDeck.includeUntagged);
   const duplicate =
-    !activeDeck.fixed && hasDuplicate(tags, excludedTags, activeDeck, byId('edit-logic').value);
+    !activeDeck.fixed && hasDuplicate(tags, excludedTags, activeDeck, byId('edit-logic').value, activeDeck.includeUntagged);
   byId('edit-deck-preview').textContent = '候補 ' + total + ' 枚';
   byId('confirm-edit-deck').disabled = duplicate;
   byId('edit-deck-message').textContent = duplicate ? 'この条件の山札はすでにあります。' : '';
@@ -2326,6 +2428,8 @@ byId('open-edit-dialog').addEventListener('click', () => {
   input.value = activeDeck.name;
   input.setCustomValidity('');
   byId('edit-logic').value = activeDeck.logic;
+  byId('edit-logic').closest('fieldset').querySelector('p').textContent = activeDeck.includeUntagged
+    ? '未指定ならタグのないカードも含む全カードが対象です。' : '未指定ならタグ付きカードすべてが対象です。';
   byId('edit-logic').closest('fieldset').hidden = !!activeDeck.fixed;
   editIncludeChoices = makeTagChoices('edit-tag-choices', activeDeck.tags);
   editExcludeChoices = makeTagChoices('edit-exclude-choices', activeDeck.excludedTags);
@@ -2347,7 +2451,7 @@ byId('edit-deck').addEventListener('submit', (event) => {
   }
   const tags = selectedTags(editIncludeChoices);
   const excludedTags = selectedTags(editExcludeChoices);
-  if (!activeDeck.fixed && hasDuplicate(tags, excludedTags, activeDeck, byId('edit-logic').value)) {
+  if (!activeDeck.fixed && hasDuplicate(tags, excludedTags, activeDeck, byId('edit-logic').value, activeDeck.includeUntagged)) {
     updateEditDeckDialog();
     return;
   }
@@ -2357,7 +2461,7 @@ byId('edit-deck').addEventListener('submit', (event) => {
   activeDeck.tags = tags;
   activeDeck.excludedTags = excludedTags;
   activeDeck.logic = byId('edit-logic').value;
-  activeDeck.pool = matchingCards(tags, cards, activeDeck.logic, activeDeck.fixed);
+  activeDeck.pool = matchingCards(tags, cards, activeDeck.logic, activeDeck.fixed, activeDeck.includeUntagged);
   if (removedFilter) resetDeck(activeDeck);
   else
     reconcileDeck(
@@ -2509,6 +2613,7 @@ byId('reset-session').addEventListener('click', () => {
   memoPending = true;
   saveMemo();
   saveState();
+  catalogDialog.close();
   announce('プレイの状態をリセットしました。');
 });
 
@@ -2760,6 +2865,7 @@ function enableSorting(list, getKeys, selection, groupWithKeyboard = false) {
 }
 
 function setCardSavingDisabled(disabled) {
+  byId('quick-save').disabled = disabled;
   for (const button of byId('save-actions').querySelectorAll('button[type="submit"]')) {
     button.disabled = disabled;
   }
@@ -3185,7 +3291,7 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
     const resetForTagDeletion = tagChange?.to === null && deck.tags.includes(tagChange.from);
     const reset = replacing || undo?.replacing || resetForTagDeletion;
     if (resetForTagDeletion && shown?.deck === deck) nextShown = null;
-    const pool = matchingCards(tags, next.cards, deck.logic, deck.fixed);
+    const pool = matchingCards(tags, next.cards, deck.logic, deck.fixed, deck.includeUntagged);
     const updated = { ...deck, tags, excludedTags, pool, drawn: reset ? new Set() : deck.drawn };
     reconcileDeck(updated, reset ? [] : deck.remaining.map((card) => card.id));
     updatedDecks.set(deck, updated);
@@ -3753,6 +3859,20 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
     }
     book.scrollTop=savedTop;
   };
+  const quiet = byId('folio-quiet');
+  quiet.onclick = () => {
+    const bar = book.querySelector('.folio-bar');
+    const edge = bar.getBoundingClientRect().bottom;
+    const anchor = Array.from(grid.children).find(el => el.getBoundingClientRect().bottom > edge);
+    const offset = anchor?.getBoundingClientRect().top - edge;
+    panel(false);
+    const on = book.classList.toggle('quiet');
+    quiet.setAttribute('aria-pressed',String(on));
+    quiet.textContent = on ? '検索を表示' : '鑑賞';
+    quiet.title = on ? '検索と表示設定を表示' : '検索と表示設定を隠す';
+    if (anchor && book.scrollTop > 0)
+      book.scrollTop += anchor.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - offset;
+  };
   byId('folio-exit').onclick=()=>book.close();
   book.onscroll=()=>{if(book.open)savedTop=book.scrollTop};
 }
@@ -4241,21 +4361,26 @@ function canLeave() {
   }
   return true;
 }
+byId('search-more').onclick = () => {
+  const group = byId('advanced-search');
+  group.hidden = !group.hidden;
+  byId('search-more').setAttribute('aria-expanded',String(!group.hidden));
+};
 function page(tab) {
-  for (const code of ['c', 't', 'd']) {
+  for (const code of ['c', 't', 'd', 's']) {
     byId('page-' + code).hidden = tab !== code;
     byId('tab-' + code).setAttribute('aria-pressed', tab === code);
   }
-  byId('catalog-title').textContent = { c: 'カード管理', t: 'タグ管理', d: 'データ管理' }[tab];
+  byId('catalog-title').textContent = { c: 'カード管理', t: 'タグ管理', d: 'データ管理', s: '設定' }[tab];
   catalogDialog.scrollTop = 0;
   if (tab === 'c') renderSortLists();
   if (tab === 'd') showStats();
 }
-for (const t of ['c', 't', 'd'])
+for (const t of ['c', 't', 'd', 's'])
   on('tab-' + t, () => {
     if (byId('page-' + t).hidden && canLeave()) page(t);
   });
-on('open-tags', () => openAdmin('t'));
+on('open-settings', () => openAdmin('s'));
 on('open-data', () => openAdmin('d'));
 function options(id, items, label) {
   const select = byId(id);
@@ -4411,6 +4536,7 @@ function showResults() {
       canDraw(c, no)
   );
   if (order) visible.sort((a, b) => b[order] - a[order]);
+  byId('search-more').textContent = '詳細条件' + (field !== 'both' || issue || order || view !== 'list' ? ' ●' : '');
   const sortable = !order && visible.length === cards.length && view === 'list';
   byId('sort-help').textContent = sortable
     ? '右端のつまみで選択カードをまとめて移動できます。上下キーでも並べ替えられます。'
