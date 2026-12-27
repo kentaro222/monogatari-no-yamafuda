@@ -800,13 +800,49 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 #crop-dialog .crop-settings{scrollbar-width:thin}
 #crop-dialog .crop-settings label{cursor:pointer}
 #crop-dialog .pixel-values input{min-width:0;padding-inline:3px}
+#tag-sort-list .tag-edit-trigger .muted{flex:0 1 auto;max-width:55%;font-size:.85rem}
+#tag-sort-list .tag-edit-trigger span{min-width:0;overflow-wrap:anywhere}
+#tag-sort-list .tag-edit-trigger span:first-child{flex:1;text-align:left}
+#tag-selection{margin:6px 0;font-size:.9rem}
+#page-t #uncheck-tags{color:var(--jade);border:1px solid var(--line);background:#fffaf0}
+#page-t #uncheck-tags:disabled{opacity:.55}
+#tag-move{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:stretch}
+#tag-before,#page-t #group{min-width:0}
+#tag-move button{min-height:40px}
+#page-t .tools label{min-width:0}
+#tag-groups{max-height:24dvh;overflow:auto}
+#tag-groups .choice{max-width:100%}
+@media(max-width:550px){
+ #tag-move{grid-template-columns:minmax(0,1fr) auto}
+ #tag-sort-list .tag-edit-trigger .muted{max-width:100%}
+ #page-t>.catalog-section .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-t>.catalog-section .tools label{grid-column:1/-1}
+ #page-t>.catalog-section .tools button{font-size:.86rem}
+ #tag-sort-help{font-size:.82rem}
+}
+#tag-group-tools{border:0;padding:0;margin:6px 0 10px}
+#tag-group-tools>summary{padding:8px 0;cursor:pointer;color:var(--jade)}
+#tag-heading{font-size:.9rem}
+#tag-sort-help{font-size:.82rem;margin:5px 0}
+#tag-move button:disabled{opacity:.6}
+#tag-sort-list .tag-edit-trigger .muted{white-space:normal}
+#tag-sort-list .tag-edit-trigger .muted:only-child{flex:1}
+#tag-move{margin:4px 0}
+#tag-selection{margin:3px 0}
+@media(max-width:550px){
+ #tag-move{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #tag-move button{padding:3px 4px}
+ #tag-before{font-size:.84rem}
+ #tag-selection{font-size:.84rem}
+ #tag-heading h3{font-size:.96rem}
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.3</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 3.4</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -1018,7 +1054,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 <label>順序<select id="order"><option value="">番号順</option><option value="created">追加が新しい順</option><option value="modified">編集が新しい順</option></select></label>
 <label>表示<select id="view"><option value="list">リスト</option><option value="thumb">サムネイル</option><option value="full">説明付き</option></select></label>
 </div>
-<details id="filter-panel"><summary id="filter-summary">タグで絞り込み</summary><div class="tools"><select id="filter-mode" aria-label="検索条件"><option value="and">すべて含む</option><option value="or">いずれかを含む</option></select></div><div id="yes" class="choice-list"></div><h3>除外</h3><div id="no" class="choice-list"></div></details>
+<details id="filter-panel"><summary id="filter-summary">タグで絞り込み</summary><p class="muted">選んだタグをすべて持つカードを表示します。</p><div id="yes" class="choice-list"></div><h3>除外</h3><div id="no" class="choice-list"></div></details>
 <p id="sort-help" class="muted">右端のつまみを上下にドラッグします。チェックしたカードのつまみを持つと、選択したカードをまとめて移動できます。キーボードでは上下矢印キーで1枚ずつ動かせます。</p>
 <div class="order-tools">
 <label class="inline-check compact-switch"><input type="checkbox" id="compact-cards" aria-controls="card-sort-list">番号と名前のみ</label>
@@ -1042,20 +1078,28 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </section>
 </div>
 <div id="page-t" hidden>
-<section class="catalog-section"><h3>タググループ</h3>
+<details class="catalog-section" id="tag-group-tools"><summary>タググループの管理</summary>
+<p class="muted">一覧でタグをチェックし、所属先を選びます。「追加」はほかの所属を残します。</p>
 <div class="tools"><label>対象<select id="group"></select></label><button id="create-group" class="subtle">＋ グループ</button><button id="rename-group" class="subtle">名前を変更</button><button id="remove-group" class="subtle remove">グループを解散</button>
-<button id="assign-group" class="subtle">選択タグをここへ移動</button></div>
-</section><div class="order-tools"><h3>タグ一覧</h3><label><span><input id="unused" type="checkbox">未使用タグのみ</span></label></div>
-<button id="new-tag" class="button" type="button">＋ 新規タグ</button>
+<button id="select-group" class="subtle">所属タグを選択</button>
+<button id="assign-group" class="subtle">選択タグを追加</button>
+<button id="detach-group" class="subtle">所属を外す</button>
+<button id="only-group" class="subtle">ここだけに移動</button></div>
+</details><div class="order-tools" id="tag-heading"><h3>タグ一覧</h3><label><span><input id="unused" type="checkbox">未使用タグのみ</span></label><button id="new-tag" class="button" type="button">＋ 新規</button></div>
 <form id="tag-form" hidden="">
 <label class="catalog-field">タグ名<textarea id="edit-tag-name" rows="1" required=""></textarea></label>
-<div class="tools"><label>グループ<select id="tag-group"></select></label><label>タグの色<input type="color" id="tag-color"></label><label>統合先<select id="merge-target"></select></label><button type="button" class="subtle" id="merge-tag">このタグを統合</button></div>
+<fieldset class="choices"><legend>所属グループ（複数可）</legend><div id="tag-groups" class="choice-list"></div><p class="muted">選択しない場合は未分類になります。</p></fieldset>
+<div class="tools"><label>タグの色<input type="color" id="tag-color"></label><label>統合先<select id="merge-target"></select></label><button type="button" class="subtle" id="merge-tag">このタグを統合</button></div>
 <div class="dialog-actions catalog-field"><button id="delete-tag" class="subtle remove" type="button">タグを削除</button>
 <div class="dialog-buttons"><button id="cancel-tag" class="subtle" type="button">キャンセル</button><button class="button" type="submit">タグを保存</button></div>
 </div>
 </form>
-<p id="tag-sort-help" class="muted">タグ名で編集、枚数でカードを確認できます。右端のつまみをドラッグするか、上下矢印キーで移動します。複数をチェックして、選んだタグのつまみを動かすとまとめて移動できます。</p>
-<p id="tag-selection-count" class="muted catalog-status" role="status"></p>
+<p id="tag-sort-help" class="muted">タグを選んでまとめて移動できます。右端のつまみはドラッグ・上下キーに対応。</p>
+<div id="tag-selection" class="order-tools"><span id="tag-selection-count" role="status"></span><button id="uncheck-tags" type="button" class="subtle">選択をすべて解除</button></div>
+<div class="tools" id="tag-move">
+<button class="subtle" id="tag-first">先頭へ</button><button class="subtle" id="tag-last">末尾へ</button>
+<select id="tag-before" aria-label="移動先のタグ"></select><button class="button" id="tag-insert">直前へ移動</button>
+</div>
 <ol id="tag-sort-list" class="sort-list" aria-label="タグの並び順"></ol>
 <p id="tags-empty" class="muted">タグがありません。</p>
 <p id="tag-sort-status" role="status"></p></div>
@@ -1085,6 +1129,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.4　選択タグの一括移動・選択解除、複数グループへの所属、図鑑とカード管理のAND検索</li>
 <li>3.3　画像を直接切り抜く編集画面、元画像の保管、同じイラストからの連続作成</li>
 <li>3.2.3　旧版や別の山札を含む一括削除を「高度な設定」に移動</li>
 <li>3.2.2　リセット時にカード0枚とHTML収録時の状態を選択可能に</li>
@@ -1306,7 +1351,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
     <button id="folio-quiet" aria-pressed="false" title="検索と表示設定を隠す">鑑賞</button>
     <button id="folio-exit"  aria-label="図鑑を閉じる" autofocus>閉じる</button>
   </div>
-  <section id="folio-tags" hidden><p>選んだタグのいずれかを持つカードを表示します。</p><div id="folio-choices" class="choice-list"></div></section>
+  <section id="folio-tags" hidden><p>選んだタグをすべて持つカードを表示します。</p><div id="folio-choices" class="choice-list"></div></section>
   <div class="folio-line"><span id="folio-count" role="status"></span><button id="folio-clear" hidden>絞り込み解除</button></div>
   <section id="folio-grid" aria-label="カード一覧"></section>
   <p id="folio-empty" hidden></p>
@@ -1541,6 +1586,14 @@ function debounceSearch(fn) {
 let savedRows = null,
   diskRevision = null;
 const timeOf = (v) => (Number.isSafeInteger(v) && v > 0 && v < 8640000000000000 ? v : 0);
+// Keep the first group for readers that predate multiple memberships.
+function memberships(ids) {
+  const groupIds=[...new Set(ids.filter(Boolean))];
+  return {group:groupIds[0] || '',groupIds};
+}
+function inGroup(tag,id) {
+  return id ? !!tag?.groupIds.includes(id) : !tag?.groupIds.length;
+}
 function normalize(data) {
   function named(list) {
     if (list === undefined) return [];
@@ -1564,6 +1617,7 @@ function normalize(data) {
     });
   }
   const groups = named(data.groups).map(({ id, name }) => ({ id, name }));
+  const validGroups = new Set(groups.map(g=>g.id));
   const known = new Map(named(data.definitions).map((t) => [t.name, t]));
   const tagOrder = collectTags(data.tagOrder, data.cards);
   const definitions = tagOrder.map((name) => {
@@ -1571,7 +1625,7 @@ function normalize(data) {
     return {
       id: t?.id || newId(),
       name,
-      group: groups.some((g) => g.id === t?.group) ? t.group : '',
+      ...memberships((Array.isArray(t?.groupIds) ? t.groupIds : [t?.group]).filter(id=>validGroups.has(id))),
       color: /^#[0-9a-f]{6}$/i.test(t?.color) ? t.color : '#437763'
     };
   });
@@ -2395,24 +2449,28 @@ function makeTagChoices(id, selected = []) {
   const group = byId(id);
   const choices = [];
   const tags = new Set([...catalog.tagOrder, ...selected]);
-  const labels = [...tags].map((tag) => {
-    const label = element('label', 'choice', '');
-    const input = element('input', 'sr-only', '');
-    input.type = 'checkbox';
-    input.value = tag;
-    input.checked = selected.includes(tag);
-    label.append(input, element('span', '', tag));
-    choices.push(input);
-    return label;
-  });
+  const copies = new Map();
+  const chosen = new Set(selected);
   group.replaceChildren();
-  const defs = new Map(catalog.definitions.map((t) => [t.name, t]));
+  const defs = new Map(catalog.definitions.map(t=>[t.name,t]));
   for (const g of [...catalog.groups, { id: '', name: '未分類' }]) {
     const area = element('div', 'choice-list', '');
-    for (const label of labels) {
-      const t = defs.get(label.firstChild.value);
-      if ((t?.group || '') !== g.id) continue;
-      label.lastChild.style.borderLeft = '5px solid ' + (t?.color || '#437763');
+    for (const tag of tags) {
+      const t=defs.get(tag);
+      if (!inGroup(t,g.id)) continue;
+      const label=element('label','choice','');
+      const input=element('input','sr-only','');
+      input.type='checkbox';
+      input.value=tag;
+      input.checked=chosen.has(tag);
+      if (!copies.has(tag)) copies.set(tag,[]);
+      copies.get(tag).push(input);
+      input.onchange=()=>{
+        for (const other of copies.get(tag)) other.checked=input.checked;
+      };
+      label.append(input,element('span','',tag));
+      label.lastChild.style.borderLeft='5px solid '+(t?.color || '#437763');
+      choices.push(input);
       area.append(label);
     }
     if (!area.children.length) continue;
@@ -2441,7 +2499,7 @@ function renderCatalog() {
 }
 
 function selectedTags(choices) {
-  return choices.filter((input) => input.checked).map((input) => input.value);
+  return [...new Set(choices.filter(input=>input.checked).map(input=>input.value))];
 }
 
 function updateDeckDialog() {
@@ -2948,7 +3006,21 @@ function renderSortLists() {
 
 function renderTagSelectionCount() {
   const count = selectedTagsForSorting.size;
-  byId('tag-selection-count').textContent = count ? count + '件を選択' : '';
+  const hidden=count-tagSortList.querySelectorAll('input:checked').length;
+  byId('tag-selection-count').textContent=count+'件を選択'+(hidden>0?'（表示外 '+hidden+'件）':'');
+  byId('uncheck-tags').disabled=!count;
+  byId('tag-first').disabled=byId('tag-last').disabled=byId('tag-before').disabled=!count;
+  const picker=byId('tag-before');
+  const saved=picker.value;
+  const options=[new Option('移動先を選択','')];
+  if (count) catalog.tagOrder.forEach((name,i)=>{
+    if (!selectedTagsForSorting.has(name)) options.push(new Option((i+1)+'　'+name,name));
+  });
+  picker.replaceChildren(...options);
+  picker.value=saved;
+  if (picker.selectedIndex<0) picker.selectedIndex=0;
+  byId('tag-insert').disabled=!picker.value;
+  updateGroupActions();
 }
 
 function renderTagManagement() {
@@ -2961,7 +3033,7 @@ function renderTagManagement() {
     if (!registeredTags.has(tag)) selectedTagsForSorting.delete(tag);
   }
   const rows = document.createDocumentFragment();
-  for (const def of catalog.definitions) {
+  for (const [index,def] of catalog.definitions.entries()) {
     const tag = def.name;
     if (byId('unused').checked && counts.has(tag)) continue;
     const { row, handle } = sortRow(tag, 'tag-sort-help');
@@ -2977,8 +3049,8 @@ function renderTagManagement() {
     const edit = element('button', 'subtle tag-edit-trigger', '');
     edit.type = 'button';
     edit.append(
-      element('span', '', tag),
-      element('span', 'muted', catalog.groups.find((g) => g.id === def.group)?.name || '未分類')
+      element('span', '', (index+1)+'. '+tag),
+      element('span', 'muted', catalog.groups.filter(g=>inGroup(def,g.id)).map(g=>g.name).join('・') || '未分類')
     );
     edit.style.borderLeft = '5px solid ' + def.color;
     edit.onclick = () => showTagEditor(tag);
@@ -2991,7 +3063,8 @@ function renderTagManagement() {
   tagSortList.replaceChildren(rows);
   renderTagSelectionCount();
   const hasTags = catalog.tagOrder.length > 0;
-  byId('tags-empty').hidden = hasTags;
+  byId('tags-empty').hidden = !!tagSortList.children.length;
+  byId('tags-empty').textContent = hasTags ? '未使用のタグはありません。' : 'タグがありません。';
   const entries = [{ value: '', label: hasTags ? 'タグを選択' : 'タグがありません' }];
   for (const picker of [cardTagPicker, bulkTagPicker]) {
     renderOrderedPicker(picker, entries.slice(0, 1), '');
@@ -2999,7 +3072,7 @@ function renderTagManagement() {
       const list = document.createElement('optgroup');
       list.label = group.name;
       for (const def of catalog.definitions)
-        if (def.group === group.id) list.append(new Option(def.name, def.name));
+        if (inGroup(def,group.id)) list.append(new Option(def.name, def.name));
       if (list.children.length) picker.append(list);
     }
     picker.disabled = !hasTags;
@@ -3982,11 +4055,26 @@ function formatTagsForInput(tags) {
     : JSON.stringify(tags);
 }
 
+function editedGroups() {
+  return memberships(Array.from(byId('tag-groups').querySelectorAll('input:checked'),input=>input.value));
+}
 function showTagEditor(tag = null) {
   if (!canLeave()) return;
   editingTag = tag;
   const def = catalog.definitions.find((d) => d.name === tag);
-  byId('tag-group').value = def?.group ?? byId('group').value;
+  const ids=def?.groupIds ?? [byId('group').value];
+  const boxes=byId('tag-groups');
+  boxes.replaceChildren();
+  for (const group of catalog.groups) {
+    const label=element('label','choice','');
+    const input=element('input','sr-only','');
+    input.type='checkbox';
+    input.value=group.id;
+    input.checked=input.defaultChecked=ids.includes(group.id);
+    label.append(input,element('span','',group.name));
+    boxes.append(label);
+  }
+  boxes.parentElement.hidden=!catalog.groups.length;
   byId('tag-color').value = def?.color || '#437763';
   options(
     'merge-target',
@@ -4049,8 +4137,13 @@ function updateTag(from, to) {
       ? [t]
       : merge || to === null
         ? []
-        : [{ ...t, name: to, group: byId('tag-group').value, color: byId('tag-color').value }]
+        : [{ ...t, name: to, ...editedGroups(), color: byId('tag-color').value }]
   );
+  if (merge) {
+    const target=definitions.find(t=>t.name===to);
+    const source=catalog.definitions.find(t=>t.name===from);
+    definitions[definitions.indexOf(target)]={...target,...memberships([...target.groupIds,...source.groupIds])};
+  }
   const updatedCards = cards.map((card) => {
     const tags = changeTags(card.tags, tagChange);
     return tags === card.tags ? card : { ...card, tags };
@@ -4091,7 +4184,7 @@ tagForm.addEventListener('submit', (event) => {
         ...catalog,
         definitions: [
           ...catalog.definitions,
-          { name, id: newId(), group: byId('tag-group').value, color: byId('tag-color').value }
+          { name, id: newId(), ...editedGroups(), color: byId('tag-color').value }
         ],
         tagOrder: [...catalog.tagOrder, name]
       },
@@ -4210,7 +4303,7 @@ let resetBook;
     observer?.disconnect();
     cards.forEach((card,index)=>{
       if(favorites&&!marks.has(card.id))return;
-      if(tags.length&&!tags.some(t=>card.tags.includes(t)))return;
+      if(!tags.every(t=>card.tags.includes(t)))return;
       if(q&&!([card.name,card.description].some(t=>t.normalize('NFKC').toLowerCase().includes(q))))return;
       const item={card,number:index+1};
       const n=entries.push(item)-1;
@@ -4924,7 +5017,8 @@ function canLeave() {
     const t = catalog.definitions.find((d) => d.name === editingTag);
     if (
       (tagNameInput.value !== (editingTag || '') ||
-        (t && (val('tag-group') !== t.group || val('tag-color') !== t.color.toLowerCase()))) &&
+        Array.from(byId('tag-groups').querySelectorAll('input')).some(i=>i.checked!==i.defaultChecked) ||
+        val('tag-color') !== (t?.color || '#437763').toLowerCase()) &&
       !confirm('保存していないタグの変更を破棄しますか？')
     )
       return false;
@@ -4982,7 +5076,8 @@ function repeats(key) {
   return dupes;
 }
 function refreshAdmin() {
-  for (const id of ['group', 'tag-group']) options(id, catalog.groups, '未分類');
+  options('group', catalog.groups, '未分類');
+  updateGroupActions();
   includesFilter = makeTagChoices(
     'yes',
     selectedTags(includesFilter).filter((t) => catalog.tagOrder.includes(t))
@@ -5070,7 +5165,6 @@ function showStats() {
 function clearSearch() {
   for (const id of ['query', 'issue', 'order']) byId(id).value = '';
   byId('field').value = 'both';
-  byId('filter-mode').value = 'and';
   for (const el of [...includesFilter, ...excludesFilter]) el.checked = false;
   selectedCards.clear();
   byId('filter-panel').open = false;
@@ -5115,7 +5209,7 @@ function currentResults() {
         (field === 'both' ? [c.name, c.description] : [c[field]]).some((v) =>
           v.normalize('NFKC').toLowerCase().includes(q)
         )) &&
-      (!yes.length || yes[val('filter-mode') === 'or' ? 'some' : 'every']((t) => c.tags.includes(t))) &&
+      yes.every(t => c.tags.includes(t)) &&
       canDraw(c, no)
   );
   if (order) items.sort((a,b)=>b[order]-a[order]);
@@ -5182,7 +5276,7 @@ function showResults() {
       )
     );
 }
-for (const id of ['issue', 'field', 'order', 'view', 'filter-mode', 'yes', 'no'])
+for (const id of ['issue', 'field', 'order', 'view', 'yes', 'no'])
   byId(id).onchange = renderSortLists;
 byId('query').oninput = debounceSearch(renderSortLists);
 
@@ -5222,7 +5316,7 @@ on('subset', () => {
     originals: [],
     tagOrder: definitions.map((t) => t.name),
     definitions,
-    groups: catalog.groups.filter((g) => definitions.some((t) => t.group === g.id)),
+    groups: catalog.groups.filter((g) => definitions.some(t=>inGroup(t,g.id))),
     recipes: []
   };
   saveFile(
@@ -5251,7 +5345,7 @@ function groupEdit(action) {
     current = catalog.groups.find((g) => g.id === id);
   if (action !== 'create' && !current) return setCatalogStatus('グループを選んでください。');
   if (action === 'remove') {
-    if (confirm('グループを解散し、所属タグを未分類に戻しますか？'))
+    if (confirm('このグループを解散しますか？ 他の所属は残り、所属がなくなるタグは未分類になります。'))
       return applyCatalog(
         { ...catalog, groups: catalog.groups.filter((g) => g.id !== id) },
         'グループを解散しました。'
@@ -5269,21 +5363,56 @@ function groupEdit(action) {
       : catalog.groups.map((g) => (g === current ? entry : g));
   return applyCatalog({ ...catalog, groups }, 'グループを保存しました。').then((ok) => {
     if (ok) byId('group').value = entry.id;
+    updateGroupActions();
   });
 }
 for (const action of ['create', 'remove', 'rename']) on(action + '-group', () => groupEdit(action));
-on('assign-group', async () => {
-  if (!canLeave()) return;
-  if (!selectedTagsForSorting.size) return setCatalogStatus('移動するタグをチェックしてください。');
-  const definitions = catalog.definitions.map((t) =>
-    selectedTagsForSorting.has(t.name) ? { ...t, group: val('group') } : t
-  );
-  if (await applyCatalog({ ...catalog, definitions }, '所属を変更しました。')) {
+function updateGroupActions() {
+  const active=!!byId('group').value, count=selectedTagsForSorting.size;
+  byId('assign-group').disabled=byId('detach-group').disabled=!active || !count;
+  byId('only-group').disabled=!count;
+  byId('only-group').textContent=active?'ここだけに移動':'未分類に戻す';
+}
+byId('group').onchange=updateGroupActions;
+on('select-group',()=>{
+  const id=val('group');
+  for (const def of catalog.definitions) if (inGroup(def,id)) selectedTagsForSorting.add(def.name);
+  byId('tag-group-tools').open=false;
+  renderTagManagement();
+});
+on('uncheck-tags',()=>{
+  selectedTagsForSorting.clear();
+  for (const box of tagSortList.querySelectorAll('input:checked')) box.checked=false;
+  renderTagSelectionCount();
+});
+for (const action of ['assign-group','detach-group','only-group']) on(action,async()=>{
+  if (!selectedTagsForSorting.size || !canLeave()) return;
+  const id=val('group');
+  if (!id && action!=='only-group') return;
+  const definitions=catalog.definitions.map(t=>{
+    if (!selectedTagsForSorting.has(t.name)) return t;
+    const ids=action==='assign-group'?[...t.groupIds,id]:
+      action==='detach-group'?t.groupIds.filter(g=>g!==id):[id];
+    return {...t,...memberships(ids)};
+  });
+  if (await applyCatalog({...catalog,definitions},'所属を変更しました。')) {
     selectedTagsForSorting.clear();
     renderTagManagement();
-    closeTagEditor();
   }
 });
+byId('tag-before').onchange=()=>{byId('tag-insert').disabled=!val('tag-before')};
+async function moveCheckedTags(boundary) {
+  if (catalogBusy || !selectedTagsForSorting.size || boundary<0 || !canLeave()) return;
+  const moving=catalog.tagOrder.flatMap((name,i)=>selectedTagsForSorting.has(name)?[i]:[]);
+  if (byId('unused').checked) {
+    byId('unused').checked=false;
+    renderTagManagement();
+  }
+  await reorderCatalog(tagSortList,moving[0],boundary,moving);
+}
+on('tag-first',()=>moveCheckedTags(0));
+on('tag-last',()=>moveCheckedTags(catalog.tagOrder.length));
+on('tag-insert',()=>moveCheckedTags(catalog.tagOrder.indexOf(val('tag-before'))));
 on('merge-tag', () => {
   const target = catalog.definitions.find((t) => t.id === val('merge-target'));
   if (!target) return setCatalogStatus('統合先を選んでください。');
@@ -5646,8 +5775,11 @@ function reviewMerge(incoming) {
     }
     for (const g of incoming.groups) add(groups, g);
     for (const t of incoming.definitions) {
-      const name = incoming.groups.find((g) => g.id === t.group)?.name;
-      add(definitions, { ...t, group: groups.find((g) => g.name === name)?.id || '' });
+      const ids=t.groupIds.map(id=>{
+        const name=incoming.groups.find(g=>g.id===id)?.name;
+        return groups.find(g=>g.name===name)?.id;
+      });
+      add(definitions,{...t,...memberships(ids)});
     }
     for (const p of incoming.recipes) if (!recipes.some((t) => t.id === p.id)) add(recipes, p);
     byId('review').close();
