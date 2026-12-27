@@ -847,13 +847,18 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
  #folio .folio-controls button{font-size:.82rem;padding-inline:5px;white-space:nowrap}
  #folio-query{padding-inline:5px}
 }
+#tag-color-fields{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-block:10px}
+#tag-color-fields label{display:grid;gap:4px}
+#tag-color{width:68px;height:40px;padding:3px;cursor:pointer}
+#tag-hex{width:7em;height:40px;padding:6px 9px;font:16px monospace}
+#tag-hex:invalid{border-color:#ae422c}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.5</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 3.6</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -1100,7 +1105,11 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 <form id="tag-form" hidden="">
 <label class="catalog-field">タグ名<textarea id="edit-tag-name" rows="1" required=""></textarea></label>
 <fieldset class="choices"><legend>所属グループ（複数可）</legend><div id="tag-groups" class="choice-list"></div><p class="muted">選択しない場合は未分類になります。</p></fieldset>
-<div class="tools"><label>タグの色<input type="color" id="tag-color"></label><label>統合先<select id="merge-target"></select></label><button type="button" class="subtle" id="merge-tag">このタグを統合</button></div>
+<div id="tag-color-fields">
+<label>タグの色<input type="color" id="tag-color"></label>
+<label>HEX<input type="text" id="tag-hex" placeholder="#437763" required autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+</div>
+<div class="tools"><label>統合先<select id="merge-target"></select></label><button type="button" class="subtle" id="merge-tag">このタグを統合</button></div>
 <div class="dialog-actions catalog-field"><button id="delete-tag" class="subtle remove" type="button">タグを削除</button>
 <div class="dialog-buttons"><button id="cancel-tag" class="subtle" type="button">キャンセル</button><button class="button" type="submit">タグを保存</button></div>
 </div>
@@ -1140,6 +1149,7 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.6　タグの色をHEXコードで確認・入力できるように変更</li>
 <li>3.5　図鑑の一覧と拡大表示でカードのタグを表示・非表示に切り替え</li>
 <li>3.4　選択タグの一括移動・選択解除、複数グループへの所属、図鑑とカード管理のAND検索</li>
 <li>3.3　画像を直接切り抜く編集画面、元画像の保管、同じイラストからの連続作成</li>
@@ -4073,6 +4083,23 @@ function formatTagsForInput(tags) {
 function editedGroups() {
   return memberships(Array.from(byId('tag-groups').querySelectorAll('input:checked'),input=>input.value));
 }
+const tagColor = byId('tag-color');
+const tagHex = byId('tag-hex');
+function showTagHex() {
+  tagHex.value = tagColor.value.toUpperCase();
+  tagHex.setCustomValidity('');
+}
+tagColor.addEventListener('input', showTagHex);
+tagColor.addEventListener('change', showTagHex);
+tagHex.addEventListener('input', () => {
+  const match = /^#?([0-9a-f]{6})$/i.exec(tagHex.value.trim());
+  tagHex.setCustomValidity(match ? '' : 'HEXは半角の英数字（0〜9、A〜F）6桁で入力してください。例 #437763');
+  if (match) tagColor.value = '#' + match[1];
+});
+tagHex.addEventListener('blur', () => {
+  if (tagHex.validity.valid) showTagHex();
+});
+
 function showTagEditor(tag = null) {
   if (!canLeave()) return;
   editingTag = tag;
@@ -4090,7 +4117,8 @@ function showTagEditor(tag = null) {
     boxes.append(label);
   }
   boxes.parentElement.hidden=!catalog.groups.length;
-  byId('tag-color').value = def?.color || '#437763';
+  tagColor.value = def?.color || '#437763';
+  showTagHex();
   options(
     'merge-target',
     catalog.definitions.filter((d) => d !== def),
@@ -4152,7 +4180,7 @@ function updateTag(from, to) {
       ? [t]
       : merge || to === null
         ? []
-        : [{ ...t, name: to, ...editedGroups(), color: byId('tag-color').value }]
+        : [{ ...t, name: to, ...editedGroups(), color: tagColor.value }]
   );
   if (merge) {
     const target=definitions.find(t=>t.name===to);
@@ -4199,7 +4227,7 @@ tagForm.addEventListener('submit', (event) => {
         ...catalog,
         definitions: [
           ...catalog.definitions,
-          { name, id: newId(), ...editedGroups(), color: byId('tag-color').value }
+          { name, id: newId(), ...editedGroups(), color: tagColor.value }
         ],
         tagOrder: [...catalog.tagOrder, name]
       },
@@ -5054,7 +5082,7 @@ function canLeave() {
     if (
       (tagNameInput.value !== (editingTag || '') ||
         Array.from(byId('tag-groups').querySelectorAll('input')).some(i=>i.checked!==i.defaultChecked) ||
-        val('tag-color') !== (t?.color || '#437763').toLowerCase()) &&
+        !tagHex.validity.valid || tagColor.value !== (t?.color || '#437763').toLowerCase()) &&
       !confirm('保存していないタグの変更を破棄しますか？')
     )
       return false;
