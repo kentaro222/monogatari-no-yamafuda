@@ -851,14 +851,17 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 #tag-color-fields label{display:grid;gap:4px}
 #tag-color{width:68px;height:40px;padding:3px;cursor:pointer}
 #tag-hex{width:7em;height:40px;padding:6px 9px;font:16px monospace}
-#tag-hex:invalid{border-color:#ae422c}
+#tag-hsv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,310px)}
+#tag-hsv label{min-width:0;font-size:.8rem}
+#tag-hsv input{width:100%;min-width:0;height:40px;padding:4px;font-size:16px}
+#tag-color-fields input:invalid{border-color:#ae422c}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.6</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 3.7</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -1108,6 +1111,12 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 <div id="tag-color-fields">
 <label>タグの色<input type="color" id="tag-color"></label>
 <label>HEX<input type="text" id="tag-hex" placeholder="#437763" required autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+<div id="tag-hsv">
+<label>H 色相 (°)<input id="tag-h" type="number" min="0" max="360" step="any" inputmode="decimal" required></label>
+<label>S 彩度 (%)<input id="tag-s" type="number" min="0" max="100" step="any" inputmode="decimal" required></label>
+<label>V 明度 (%)<input id="tag-v" type="number" min="0" max="100" step="any" inputmode="decimal" required></label>
+</div>
+<button type="button" class="subtle" id="tag-color-reset">初期色に戻す</button>
 </div>
 <div class="tools"><label>統合先<select id="merge-target"></select></label><button type="button" class="subtle" id="merge-tag">このタグを統合</button></div>
 <div class="dialog-actions catalog-field"><button id="delete-tag" class="subtle remove" type="button">タグを削除</button>
@@ -1149,6 +1158,7 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.7　タグの色にHSV数値入力と「初期色に戻す」を追加</li>
 <li>3.6　タグの色をHEXコードで確認・入力できるように変更</li>
 <li>3.5　図鑑の一覧と拡大表示でカードのタグを表示・非表示に切り替え</li>
 <li>3.4　選択タグの一括移動・選択解除、複数グループへの所属、図鑑とカード管理のAND検索</li>
@@ -1395,6 +1405,7 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 }
 </script>
 <script>
+const DEFAULT_TAG_COLOR = '#437763';
 const byId = (id) => document.getElementById(id);
 // HTML downloads remain usable as a single file.
 const templateDocument = document.documentElement.cloneNode(true);
@@ -1649,7 +1660,7 @@ function normalize(data) {
       id: t?.id || newId(),
       name,
       ...memberships((Array.isArray(t?.groupIds) ? t.groupIds : [t?.group]).filter(id=>validGroups.has(id))),
-      color: /^#[0-9a-f]{6}$/i.test(t?.color) ? t.color : '#437763'
+      color: /^#[0-9a-f]{6}$/i.test(t?.color) ? t.color : DEFAULT_TAG_COLOR
     };
   });
   const tags = new Set(tagOrder);
@@ -2494,7 +2505,7 @@ function makeTagChoices(id, selected = []) {
         for (const other of copies.get(tag)) other.checked=input.checked;
       };
       label.append(input,element('span','',tag));
-      label.lastChild.style.borderLeft='5px solid '+(t?.color || '#437763');
+      label.lastChild.style.borderLeft='5px solid '+(t?.color || DEFAULT_TAG_COLOR);
       choices.push(input);
       area.append(label);
     }
@@ -4085,16 +4096,58 @@ function editedGroups() {
 }
 const tagColor = byId('tag-color');
 const tagHex = byId('tag-hex');
+const tagHSV = ['tag-h','tag-s','tag-v'].map(byId);
+function hexToHsv(hex) {
+  const [r,g,b] = hex.slice(1).match(/../g).map(pair => parseInt(pair,16));
+  const max = Math.max(r,g,b);
+  const delta = max - Math.min(r,g,b);
+  let h = 0;
+  if (delta) {
+    const sector = max === r ? (g-b)/delta : max === g ? 2+(b-r)/delta : 4+(r-g)/delta;
+    h = (sector*60+360)%360;
+  }
+  return [h, max ? 100*delta/max : 0, 100*max/255];
+}
+function hsvToHex(h,s,v) {
+  const sector = (h%360)/60;
+  const chroma = v/100 * (s/100);
+  const x = chroma * (1-Math.abs(sector%2-1));
+  const rgb = [[chroma,x,0],[x,chroma,0],[0,chroma,x],[0,x,chroma],[x,0,chroma],[chroma,0,x]][Math.floor(sector)];
+  const base = v/100 - chroma;
+  return '#' + rgb.map(channel => Math.round((channel+base)*255).toString(16).padStart(2,'0')).join('');
+}
+function showTagHSV() {
+  hexToHsv(tagColor.value).forEach((value,i) => {
+    tagHSV[i].value = Math.round(value*100)/100;
+  });
+}
 function showTagHex() {
   tagHex.value = tagColor.value.toUpperCase();
   tagHex.setCustomValidity('');
 }
-tagColor.addEventListener('input', showTagHex);
-tagColor.addEventListener('change', showTagHex);
+function syncTagColor() {
+  showTagHex();
+  showTagHSV();
+}
+tagColor.addEventListener('input', syncTagColor);
+tagColor.addEventListener('change', syncTagColor);
+byId('tag-color-reset').onclick = () => {
+  tagColor.value = DEFAULT_TAG_COLOR;
+  syncTagColor();
+};
+for (const field of tagHSV) field.addEventListener('input', () => {
+  if (tagHSV.some(input => !input.validity.valid)) return;
+  // Keep entered hue and saturation even when black or gray has no unique HSV.
+  tagColor.value = hsvToHex(...tagHSV.map(input => input.valueAsNumber));
+  showTagHex();
+});
 tagHex.addEventListener('input', () => {
   const match = /^#?([0-9a-f]{6})$/i.exec(tagHex.value.trim());
   tagHex.setCustomValidity(match ? '' : 'HEXは半角の英数字（0〜9、A〜F）6桁で入力してください。例 #437763');
-  if (match) tagColor.value = '#' + match[1];
+  if (match) {
+    tagColor.value = '#' + match[1];
+    showTagHSV();
+  }
 });
 tagHex.addEventListener('blur', () => {
   if (tagHex.validity.valid) showTagHex();
@@ -4117,8 +4170,8 @@ function showTagEditor(tag = null) {
     boxes.append(label);
   }
   boxes.parentElement.hidden=!catalog.groups.length;
-  tagColor.value = def?.color || '#437763';
-  showTagHex();
+  tagColor.value = def?.color || DEFAULT_TAG_COLOR;
+  syncTagColor();
   options(
     'merge-target',
     catalog.definitions.filter((d) => d !== def),
@@ -4335,7 +4388,7 @@ let resetBook;
     const labels = element('div','folio-card-tags',card.tags.length ? '' : 'タグなし');
     for (const name of card.tags) {
       const label = element('span','',name);
-      label.style.setProperty('--tag-color', tagColors.get(name) || '#437763');
+      label.style.setProperty('--tag-color', tagColors.get(name) || DEFAULT_TAG_COLOR);
       labels.append(label);
     }
     face.querySelector('.plate-no').before(labels);
@@ -5082,7 +5135,7 @@ function canLeave() {
     if (
       (tagNameInput.value !== (editingTag || '') ||
         Array.from(byId('tag-groups').querySelectorAll('input')).some(i=>i.checked!==i.defaultChecked) ||
-        !tagHex.validity.valid || tagColor.value !== (t?.color || '#437763').toLowerCase()) &&
+        !tagHex.validity.valid || tagHSV.some(input => !input.validity.valid) || tagColor.value !== (t?.color || DEFAULT_TAG_COLOR).toLowerCase()) &&
       !confirm('保存していないタグの変更を破棄しますか？')
     )
       return false;
