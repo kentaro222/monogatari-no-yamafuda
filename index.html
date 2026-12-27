@@ -836,13 +836,24 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
  #tag-selection{font-size:.84rem}
  #tag-heading h3{font-size:.96rem}
 }
+body:not(.show-folio-tags) .folio-card-tags{display:none}
+.folio-card-tags{display:flex;flex-wrap:wrap;gap:4px;width:100%;margin-top:auto;padding-top:10px;
+ font:500 .8rem/1.45 "Hiragino Sans",Meiryo,"Noto Sans JP",sans-serif;letter-spacing:0;color:#54462f}
+.folio-card-tags span{border:1px solid #d9caab;border-left:4px solid var(--tag-color);border-radius:5px;
+ background:#fffaf0;padding:2px 6px;max-width:100%;overflow-wrap:anywhere}
+body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
+#reader .folio-card-tags{font-size:.94rem;gap:6px}
+@media(max-width:600px){
+ #folio .folio-controls button{font-size:.82rem;padding-inline:5px;white-space:nowrap}
+ #folio-query{padding-inline:5px}
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.4</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 3.5</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -1129,6 +1140,7 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>3.5　図鑑の一覧と拡大表示でカードのタグを表示・非表示に切り替え</li>
 <li>3.4　選択タグの一括移動・選択解除、複数グループへの所属、図鑑とカード管理のAND検索</li>
 <li>3.3　画像を直接切り抜く編集画面、元画像の保管、同じイラストからの連続作成</li>
 <li>3.2.3　旧版や別の山札を含む一括削除を「高度な設定」に移動</li>
@@ -1340,7 +1352,8 @@ header h1,#health,.shell>.order-tools .muted,#total,#folio,#reader,#reader-count
     <div class="folio-title"><span class="rose" aria-hidden="true">✧</span><div><small id="folio-title"></small><h2 id="folio-heading">カード図鑑</h2></div></div>
     <div class="folio-controls">
       <input type="search" id="folio-query" placeholder="名前・説明文を検索" aria-label="カード名・説明文を検索">
-      <button id="folio-filter" aria-expanded="false" aria-controls="folio-tags">タグ ▾</button>
+      <button id="folio-filter" aria-expanded="false" aria-controls="folio-tags" title="タグで絞り込み">絞り込み ▾</button>
+      <button id="folio-show-tags" aria-pressed="false" aria-controls="folio-grid" title="各カードのタグを表示・非表示">タグ表示</button>
       <button id="folio-marked" aria-pressed="false">しおり</button>
     </div>
     <select id="folio-size" aria-label="図鑑のカードサイズ">
@@ -2088,6 +2101,7 @@ function captureState(savedDecks = decks, displayed = shown) {
     tableCards,
     drawSets,
     historyLimit: byId('history-limit').value,
+    folioShowTags: document.body.classList.contains('show-folio-tags'),
     folioSize: byId('folio-size').value,
     history: history.map(drawRecord),
     shown: displayed ? drawRecord(displayed) : null,
@@ -2187,6 +2201,7 @@ function restoreState() {
   if (['0','20','50','100','all'].includes(state.historyLimit)) {
     byId('history-limit').value = state.historyLimit;
   }
+  setFolioTags(state.folioShowTags === true);
   if (['small','medium','large'].includes(state.folioSize)) {
     byId('folio-size').value = state.folioSize;
   }
@@ -4270,6 +4285,10 @@ byId('bulk-delete-cards').addEventListener('click', async () => {
   byId('bulk-status').textContent = saved ? message : 'このブラウザに保存できませんでした。';
 });
 
+function setFolioTags(show) {
+  document.body.classList.toggle('show-folio-tags', show);
+  byId('folio-show-tags').setAttribute('aria-pressed', String(show));
+}
 let resetBook;
 // Browsing is independent of editing and play. Bookmarks last for this page session.
 {
@@ -4282,8 +4301,17 @@ let resetBook;
     byId('folio-tags').hidden=!open;
     filter.setAttribute('aria-expanded',String(open));
   }
+  let tagColors;
   function plate({card, number}, large = false) {
-    return createCardFace(card, card.image, number, !large);
+    const face = createCardFace(card, card.image, number, !large);
+    const labels = element('div','folio-card-tags',card.tags.length ? '' : 'タグなし');
+    for (const name of card.tags) {
+      const label = element('span','',name);
+      label.style.setProperty('--tag-color', tagColors.get(name) || '#437763');
+      labels.append(label);
+    }
+    face.querySelector('.plate-no').before(labels);
+    return face;
   }
   const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(changes => {
     for (const change of changes) {
@@ -4295,6 +4323,7 @@ let resetBook;
     }
   }, {root:book,rootMargin:'650px 0px'}) : null;
   function drawBook(){
+    tagColors = new Map(catalog.definitions.map(tag => [tag.name, tag.color]));
     const q=search.value.trim().normalize('NFKC').toLowerCase();
     const tags=selectedTags(choices);
     const favorites=onlyMarked();
@@ -4320,7 +4349,7 @@ let resetBook;
     });
     grid.replaceChildren(fragment);
     marked.textContent=marks.size?'しおり '+marks.size:'しおり';
-    filter.textContent=(tags.length?'タグ '+tags.length:'タグ')+' ▾';
+    filter.textContent=(tags.length?'絞り込み '+tags.length:'絞り込み')+' ▾';
     byId('folio-count').textContent=entries.length===cards.length?'全 '+cards.length+' 枚':entries.length+' / '+cards.length+' 枚';
     byId('folio-clear').hidden=!(favorites||tags.length||q);
     const empty=byId('folio-empty');
@@ -4419,13 +4448,19 @@ let resetBook;
     drawBook();
   }
   byId('folio-clear').onclick=clearBook;
-  byId('folio-size').onchange = event => {
+  function changeBookLayout(change) {
     const edge = book.querySelector('.folio-bar').getBoundingClientRect().bottom;
     const first = Array.from(grid.children).find(child => child.getBoundingClientRect().bottom > edge);
-    grid.dataset.size = event.target.value;
+    change();
     if (first && book.scrollTop > 0) first.scrollIntoView({block:'start'});
     saveState();
   };
+  byId('folio-size').onchange = event => changeBookLayout(() => {
+    grid.dataset.size = event.target.value;
+  });
+  byId('folio-show-tags').onclick = () => changeBookLayout(() => {
+    setFolioTags(!document.body.classList.contains('show-folio-tags'));
+  });
   byId('open-guide').onclick=()=>{
     const changed=lastCatalog!==catalogId;
     if(changed)marks.clear();
@@ -4878,6 +4913,7 @@ function resetScreen(initial,blank) {
   showStartupNotice('');
   setAppearance(initial);
   byId('history-limit').value = 'all';
+  setFolioTags(false);
   byId('folio-size').value = 'medium';
   byId('folio-grid').dataset.size = 'medium';
   clearSearch();
