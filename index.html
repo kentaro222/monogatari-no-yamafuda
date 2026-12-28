@@ -855,13 +855,91 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 #tag-hsv label{min-width:0;font-size:.8rem}
 #tag-hsv input{width:100%;min-width:0;height:40px;padding:4px;font-size:16px}
 #tag-color-fields input:invalid{border-color:#ae422c}
+/* Ver.4.0 */
+#catalog-dialog .tabs{display:flex;gap:5px;flex-wrap:nowrap;padding:4px 0 11px}
+#catalog-dialog .tabs button{min-width:0;padding:5px 10px;box-shadow:none;border:1px solid transparent;border-radius:7px}
+#catalog-dialog .tabs button:not([aria-pressed=true]){background:transparent;color:var(--jade)}
+#catalog-dialog .tabs button:hover:not([aria-pressed=true]){background:#eae2ce}
+#catalog-dialog .tabs [aria-pressed=true]{background:var(--accent);color:white}
+#catalog-dialog #area-switch{flex:0 0 auto;border-left:1px solid var(--line);border-radius:0}
+#catalog-dialog .admin-bar{box-shadow:0 1px 0 var(--line)}
+#catalog-dialog #undo-edit:disabled{display:none}
+#catalog-dialog .catalog-status:empty,#page-t p:empty{display:none}
+#catalog-dialog #page-c .catalog-row,#tag-heading{margin-block:10px;gap:8px}
+#tag-heading h3{margin-right:auto}
+#page-t #tag-group-tools,#page-t #tag-editor{width:min(530px,calc(100% - 20px));margin:auto;padding:20px;border:1px solid #c7ac75;max-height:94dvh}
+#tag-form{padding:0;background:none;margin-bottom:0}
+#tag-form .choices{margin:14px 0;min-width:0}
+#tag-form .dialog-actions{padding-top:14px;border-top:1px solid var(--line)}
+#tag-advanced{width:100%}
+#tag-hsv{margin-top:7px}
+#tag-editor summary,#card-io summary{color:var(--jade);font-weight:600;cursor:pointer;padding:6px 0}
+#tag-editor #merge-target{min-width:0;width:100%}
+#tag-group-tools #group{width:100%}
+#tag-group-tools .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tag-group-tools .tools label,#select-group,#only-group{grid-column:1/-1}
+#tag-group-tools #create-group{grid-column:1/-1}
+#group-selection{border-top:1px solid var(--line);padding-top:12px}
+#tag-group-tools p,#tag-editor p{margin-top:9px;font-size:.87rem}
+#tag-sort-list .tag-edit-trigger{background:transparent;border-color:transparent;box-shadow:none}
+#tag-sort-list .tag-edit-trigger:hover{background:#efe5ce}
+#catalog-dialog :is(#tag-sort-list,#card-sort-list){max-height:60dvh;border-radius:8px}
+#catalog-dialog .sort-row:has(>input:checked){background:#ebe3c9}
+#catalog-dialog .sort-handle{border:0;box-shadow:none;background:transparent;color:#726242}
+#folio-view{display:flex;align-items:center;gap:8px;position:absolute;top:100%;right:max(3.5%,calc((100% - 1320px)/2));background:var(--bar);border:1px solid #b29764;border-radius:10px;box-shadow:0 8px 24px #0003;padding:12px;max-width:93%;flex-wrap:wrap}
+#folio-view label{font-size:.9rem;color:var(--desk-text)}
+#folio-view #folio-size{display:block}
+#folio .folio-title{max-width:calc(100% - 182px)}
+@media(max-width:600px){
+ #catalog-dialog .tabs button,#catalog-dialog #area-switch{font-size:.84rem;padding-inline:4px}
+ #tag-heading h3{display:none}
+ #tag-heading{justify-content:space-between}
+ #tag-heading label{order:3}
+ #tag-heading button{padding-inline:9px}
+ #page-t #tag-group-tools,#page-t #tag-editor{padding:14px}
+ #tag-editor .dialog-actions button,#tag-group-tools button{font-size:.87rem;padding-inline:8px}
+ #tag-editor .dialog-buttons{margin-left:auto}
+ #folio-view{display:grid;grid-template-columns:auto 1fr;gap:8px;width:250px}
+ #folio-view #folio-size{max-width:none}
+ #folio .folio-controls #folio-query{font-size:16px;padding-inline:8px}
+ #folio .folio-controls button{padding-inline:8px}
+}
+#tag-sort-list:not(.sorting) :is(.sort-handle,input[type=checkbox]){display:none}
+#tag-mode[aria-pressed=true]{background:var(--accent);color:white}
+#tag-mode{border:1px solid var(--line)}
+#tag-heading{justify-content:flex-start}
+#tag-heading #new-tag{margin-left:auto}
+#tag-heading label{order:4}
+#page-d>.catalog-section:first-child{border-top:0;padding-top:0;margin-top:0}
+#page-d details>summary{cursor:pointer;font-weight:600;color:var(--jade);padding:7px 0}
+#page-d :is(.catalog-files,#stats){margin-block:10px}
+#tag-group-tools>.tools button{white-space:normal}
+#tag-sort-list .tag-edit-trigger .muted:empty{display:none}
+@media(max-width:600px){
+ #tag-heading{gap:5px!important}
+ #tag-heading button{font-size:.81rem;padding-inline:5px}
+ #tag-heading label{width:100%;font-size:.82rem}
+ #page-c .order-tools{gap:4px 8px}
+ #page-c .order-tools label{font-size:.82rem}
+ #page-c .order-tools #card-export{padding-inline:6px;font-size:.82rem}
+}
+#tag-tips summary,#continue-options summary{font-size:.88rem;color:var(--jade);cursor:pointer;padding:6px 0}
+#continue-options{flex:1 0 100%;text-align:right}
+#continue-options .inline-check{justify-content:flex-end}
+#continue-options button{margin-top:4px}
+#catalog-dialog.from-book #continue-options{display:none}
+#catalog-dialog #save-actions{flex:1 1 auto;min-width:0}
+#catalog-dialog #save-actions button{white-space:normal}
+#catalog-dialog #card-form .dialog-actions{align-items:baseline}
+#tag-editor .dialog-actions{scroll-margin-bottom:10px}
+@media(max-width:420px){#catalog-dialog .admin-bar h2{font-size:1.02rem}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><div class="header-actions"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="管理（カード・タグ・データ）">管理</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></div></header>
+<header><div class="title-row"><h1 id="app-title">物語の山札</h1><button type="button" class="subtle" id="header-full" hidden>全画面を終了</button></div><nav class="header-actions" aria-label="メイン"><span class="muted" id="total"></span><button id="open-guide" class="subtle" type="button" aria-haspopup="dialog">図鑑</button><button id="open-catalog" class="subtle" type="button" aria-haspopup="dialog" aria-label="編集（カード・タグ・画像庫）">編集</button><button class="subtle" id="open-settings" aria-haspopup="dialog">設定</button></nav></header>
 <p id="recovery-alert" role="alert" hidden></p>
-<div class="order-tools"><small class="muted">VER. 3.7</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
+<div class="order-tools"><small class="muted">VER. 4.0</small><button id="open-data" aria-haspopup="dialog"><span id="health"></span>　データ管理 ›</button></div>
 <p id="temporary-catalog-status" class="form-message" role="status" hidden="">現在のカードはこの画面だけに読み込まれています。閉じる前にデータ管理からJSONかHTMLで保存してください。</p>
 <main>
 <section class="panel" aria-labelledby="decks-title">
@@ -1031,12 +1109,16 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 </dialog>
 <dialog id="catalog-dialog" class="deck-dialog catalog-dialog" aria-labelledby="catalog-title">
 <div class="admin-bar"><div class="panel-head"><h2 id="catalog-title">カード管理</h2><button id="undo-edit" class="subtle" type="button" disabled>元に戻す</button><button type="submit" class="button" form="card-form" id="quick-save">保存</button><button id="close-catalog" class="subtle" type="button" autofocus="">閉じる</button></div>
-<nav class="tools tabs" aria-label="管理と設定"><button class="subtle" id="tab-c">カード</button><button class="subtle" id="tab-t">タグ</button><button class="subtle" id="tab-d">データ</button><button class="subtle" id="tab-s">設定</button></nav></div>
+<nav class="tools tabs" aria-label="編集と設定">
+<button class="subtle" id="tab-c">カード</button><button class="subtle" id="tab-t">タグ</button>
+<button class="subtle" id="bank" aria-haspopup="dialog">画像庫</button>
+<button class="subtle" id="tab-s">表示・操作</button><button class="subtle" id="tab-d">データ管理</button>
+<button class="subtle" id="area-switch"></button></nav></div>
 <p id="catalog-status" class="muted catalog-status" role="status"></p>
 <div id="page-c"><section class="catalog-section" aria-labelledby="catalog-cards-title">
 <h3 id="catalog-cards-title" class="sr-only">カード</h3>
 <div class="catalog-row catalog-field">
-<span class="muted">名前や画像を押すと編集できます。</span><div class="bulk-actions"><button class="subtle" id="paste-open">一括作成</button><button id="new-card" class="button" type="button">＋ 新規</button></div>
+<h3>カード一覧</h3><div class="bulk-actions"><button class="subtle" id="paste-open">一括作成</button><button id="new-card" class="button" type="button">＋ 新規</button></div>
 </div>
 <form id="card-form" hidden=""><div>
 <div class="catalog-row catalog-field card-identity">
@@ -1053,17 +1135,17 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 <p id="image-status" class="muted catalog-status" role="status"></p>
 <label class="catalog-field">説明<textarea id="edit-card-description" rows="3" maxlength="2000"></textarea></label>
 <label class="catalog-field">タグ<input id="edit-card-tags" type="text" placeholder="人物、街" aria-describedby="card-tag-help"></label>
-<p id="card-tag-help" class="muted">タグは「、」で区切ります。区切り文字を含むタグは ["街、村"] のように入力できます。タグがないカードはタグ条件の山札に入りません。</p>
-<div class="catalog-row catalog-field">
+<details id="tag-tips"><summary>タグの入力方法</summary><p id="card-tag-help" class="muted">タグは「、」で区切ります。区切り文字を含むタグは ["街、村"] のように入力できます。タグがないカードはタグ条件の山札に入りません。</p>
+</details><div class="catalog-row catalog-field">
 <label>登録済みのタグ<select id="card-tag-picker"></select></label>
 <button id="attach-card-tag" class="subtle" type="button" disabled="">付ける</button>
 </div>
-<label class="inline-check"><input type="checkbox" id="carry-tags">次の新規カードにタグを引き継ぐ</label>
 <div class="dialog-actions catalog-field"><button id="delete-card" class="subtle remove" type="button">カードを削除</button><div class="dialog-buttons" id="save-actions"><button id="cancel-card" class="subtle" type="button">キャンセル</button><button id="save-card" class="button" type="submit">カードを保存</button>
+<details id="continue-options"><summary>連続作成・複製</summary><label class="inline-check"><input type="checkbox" id="carry-tags">次の新規カードにタグを引き継ぐ</label>
 <button class="subtle continue-card" id="same-original" type="submit" value="source" hidden>保存して同じ元画像から次へ</button>
 <button class="subtle continue-card" type="submit" value="next">保存して次を作成</button>
 <button class="subtle continue-card" type="submit" value="duplicate">保存して複製</button>
-</div></div></div><aside id="draft-card" aria-label="カードのプレビュー"></aside>
+</details></div></div></div><aside id="draft-card" aria-label="カードのプレビュー"></aside>
 </form>
 <div class="tools search">
 <label>検索<input id="query" type="search" placeholder="名前・説明文"></label>
@@ -1076,8 +1158,8 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 <details id="filter-panel"><summary id="filter-summary">タグで絞り込み</summary><p class="muted">選んだタグをすべて持つカードを表示します。</p><div id="yes" class="choice-list"></div><h3>除外</h3><div id="no" class="choice-list"></div></details>
 <p id="sort-help" class="muted">右端のつまみを上下にドラッグします。チェックしたカードのつまみを持つと、選択したカードをまとめて移動できます。キーボードでは上下矢印キーで1枚ずつ動かせます。</p>
 <div class="order-tools">
-<label class="inline-check compact-switch"><input type="checkbox" id="compact-cards" aria-controls="card-sort-list">番号と名前のみ</label>
-<label><span><input id="select-all-cards" type="checkbox"> 結果をすべて選択</span></label>
+<label class="inline-check compact-switch" title="並べ替え用に番号と名前だけを表示"><input type="checkbox" id="compact-cards" aria-controls="card-sort-list">簡易表示</label>
+<label><span><input id="select-all-cards" type="checkbox"> 表示分を選択</span></label>
 <button class="subtle" id="card-export">書き出し</button><span id="bulk-count" class="muted" role="status"></span>
 </div>
 <div class="tools" id="batch"><button class="subtle" id="uncheck">選択解除</button><button class="subtle" id="copy">複製</button><button class="subtle" id="bulk-resize">画像を一括縮小</button><button class="subtle" id="subset">選択分のJSON</button><button class="subtle" id="direct">山札を作る</button><button class="subtle" id="move">番号を指定して移動</button></div>
@@ -1097,33 +1179,38 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 </section>
 </div>
 <div id="page-t" hidden>
-<details class="catalog-section" id="tag-group-tools"><summary>タググループの管理</summary>
-<p class="muted">一覧でタグをチェックし、所属先を選びます。「追加」はほかの所属を残します。</p>
+<dialog class="deck-dialog" id="tag-group-tools" aria-labelledby="group-title">
+<div class="panel-head"><h2 id="group-title">グループ管理</h2><button class="subtle" id="close-groups">閉じる</button></div>
+<p id="group-notice" role="status"></p>
+<p class="muted">タグの所属を変えるには、一覧の「選択・並べ替え」でタグを選んでからここを開きます。</p>
 <div class="tools"><label>対象<select id="group"></select></label><button id="create-group" class="subtle">＋ グループ</button><button id="rename-group" class="subtle">名前を変更</button><button id="remove-group" class="subtle remove">グループを解散</button>
 <button id="select-group" class="subtle">所属タグを選択</button>
+</div><div id="group-selection"><h3 id="group-count"></h3><div class="tools">
 <button id="assign-group" class="subtle">選択タグを追加</button>
 <button id="detach-group" class="subtle">所属を外す</button>
 <button id="only-group" class="subtle">ここだけに移動</button></div>
-</details><div class="order-tools" id="tag-heading"><h3>タグ一覧</h3><label><span><input id="unused" type="checkbox">未使用タグのみ</span></label><button id="new-tag" class="button" type="button">＋ 新規</button></div>
+</div></dialog>
+<div class="order-tools" id="tag-heading"><button id="tag-mode" class="subtle" aria-pressed="false" aria-controls="tag-sort-list">選択・並べ替え</button><button id="open-groups" class="subtle" aria-haspopup="dialog">グループ管理</button><label><span><input id="unused" type="checkbox">未使用タグのみ</span></label><button id="new-tag" class="button" type="button">＋ 新規</button></div>
+<dialog id="tag-editor" class="deck-dialog" aria-labelledby="tag-editor-title">
+<h2 id="tag-editor-title">タグを編集</h2><p id="tag-notice" role="status"></p>
 <form id="tag-form" hidden="">
 <label class="catalog-field">タグ名<textarea id="edit-tag-name" rows="1" required=""></textarea></label>
 <fieldset class="choices"><legend>所属グループ（複数可）</legend><div id="tag-groups" class="choice-list"></div><p class="muted">選択しない場合は未分類になります。</p></fieldset>
 <div id="tag-color-fields">
 <label>タグの色<input type="color" id="tag-color"></label>
 <label>HEX<input type="text" id="tag-hex" placeholder="#437763" required autocomplete="off" spellcheck="false" autocapitalize="off"></label>
-<div id="tag-hsv">
+<button type="button" class="subtle" id="tag-color-reset">初期色に戻す</button>
+<details id="tag-advanced"><summary>HSVで調整</summary><div id="tag-hsv">
 <label>H 色相 (°)<input id="tag-h" type="number" min="0" max="360" step="any" inputmode="decimal" required></label>
 <label>S 彩度 (%)<input id="tag-s" type="number" min="0" max="100" step="any" inputmode="decimal" required></label>
 <label>V 明度 (%)<input id="tag-v" type="number" min="0" max="100" step="any" inputmode="decimal" required></label>
-</div>
-<button type="button" class="subtle" id="tag-color-reset">初期色に戻す</button>
-</div>
-<div class="tools"><label>統合先<select id="merge-target"></select></label><button type="button" class="subtle" id="merge-tag">このタグを統合</button></div>
+</div></details></div>
+<details id="merge-options"><summary>ほかのタグに統合</summary><div class="tools"><label>統合先<select id="merge-target"></select></label><button type="button" class="subtle" id="merge-tag">このタグを統合</button></div></details>
 <div class="dialog-actions catalog-field"><button id="delete-tag" class="subtle remove" type="button">タグを削除</button>
 <div class="dialog-buttons"><button id="cancel-tag" class="subtle" type="button">キャンセル</button><button class="button" type="submit">タグを保存</button></div>
 </div>
-</form>
-<p id="tag-sort-help" class="muted">タグを選んでまとめて移動できます。右端のつまみはドラッグ・上下キーに対応。</p>
+</form></dialog>
+<p id="tag-sort-help" class="muted">右端のつまみでドラッグ、または上下キーで移動できます。</p>
 <div id="tag-selection" class="order-tools"><span id="tag-selection-count" role="status"></span><button id="uncheck-tags" type="button" class="subtle">選択をすべて解除</button></div>
 <div class="tools" id="tag-move">
 <button class="subtle" id="tag-first">先頭へ</button><button class="subtle" id="tag-last">末尾へ</button>
@@ -1151,13 +1238,42 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 
 </section>
 </div>
-<div id="page-d" hidden><section class="catalog-section"><div class="order-tools"><h3>保存状況</h3><button class="button" id="bank" aria-haspopup="dialog">画像庫を開く</button></div><div id="stats"></div>
+<div id="page-d" hidden><section class="catalog-section" aria-labelledby="catalog-files-title">
+<h3 id="catalog-files-title">JSON・HTMLの書き出し</h3>
+<label class="inline-check"><input type="checkbox" id="include-unused">JSONに未使用画像も含める</label>
+<label class="inline-check"><input type="checkbox" id="include-sets" checked>JSON・HTMLに抽選セットと使用する山札の条件を含める</label>
+<div class="catalog-files">
+<button id="export-json" class="button" type="button">JSONを保存</button>
+<button id="export-html" class="button" type="button">HTMLを保存</button>
+</div>
+<details><summary>保存される内容</summary><p class="muted">タイトル、カード、タグ、グループ、レシピ、使用中の画像、保管した元画像、テーマと演出を収録します。抽選セットはJSON置き換え・HTML初回起動時に読み込みます。</p></details>
+</section><section class="catalog-section" id="import-area"><h3>JSONの読み込み</h3><label class="catalog-field">JSONファイル<input id="catalog-file" type="file" accept=".json,application/json"></label>
+<div class="catalog-files">
+<button id="append-json" class="subtle" type="button" disabled="">JSONからカードを追加</button>
+<button id="combine" class="subtle" disabled>更新・統合</button><button id="import-json" class="button danger" type="button" disabled="">JSONで置き換える</button>
+</div>
+<button class="button" type="button" id="import-stop" hidden>画像の確認を中止</button>
+<p id="import-status" class="muted catalog-status" role="status"></p>
+</section>
+<details class="catalog-section" id="card-io">
+<summary>CSV・テキストの読み書き</summary>
+<p class="muted">文章やタグの編集用です。画像を含むバックアップにはJSONを使ってください。</p>
+<button class="subtle" id="io-open">ファイルを読み込む・貼り付ける</button>
+<label class="catalog-field">書き出す範囲<select id="export-scope"><option value="all">全カード</option><option value="selected">選択したカード</option><option value="filtered">絞り込み結果</option></select></label>
+<label class="inline-check"><input type="checkbox" id="text-ids">テキストにも更新用IDを付ける</label>
+<div class="catalog-files"><button class="subtle" id="save-csv">CSVを保存</button><button class="button" id="save-text">テキストを保存</button><button class="subtle" id="copy-text">文章をコピー</button></div>
+<textarea readonly hidden id="copy-fallback" rows="5" aria-label="コピー用テキスト"></textarea>
+<p id="io-status" role="status"></p>
+<p class="muted">CSVはUTF-8（BOM付き）です。既存カードの更新にはID列を残してください。選択と絞り込みは「カード」で指定できます。</p>
+</details>
+<section class="catalog-section"><details id="storage-details"><summary>保存状況とデータのチェック</summary><div id="stats"></div><div class="tools" id="checks"></div></details>
 <details><summary>自動バックアップと復元</summary>
 <p class="muted">編集前のカード、画像、タグ、レシピ、抽選セットをこのブラウザに1世代保存します。アプリのリセット時に消去されます。</p>
 <p id="recovery-info"></p><button class="subtle" id="restore-copy">この内容に戻す</button>
 </details>
 <details><summary>バージョンと更新履歴</summary>
 <ul>
+<li>4.0　編集と設定を分離し、図鑑の表示設定、タグ編集、グループ管理を整理</li>
 <li>3.7　タグの色にHSV数値入力と「初期色に戻す」を追加</li>
 <li>3.6　タグの色をHEXコードで確認・入力できるように変更</li>
 <li>3.5　図鑑の一覧と拡大表示でカードのタグを表示・非表示に切り替え</li>
@@ -1178,35 +1294,7 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
 <li>2.2　書斎をイメージした配色とカードの統一</li>
 <li>2.1　独立した図鑑としおり</li>
 <li>2.0　カード管理、タググループ、レシピ、個別保存</li>
-</ul></details><div class="tools" id="checks"></div></section>
-<section class="catalog-section" aria-labelledby="catalog-files-title">
-<h3 id="catalog-files-title">JSON・HTMLの書き出し</h3>
-<label class="inline-check"><input type="checkbox" id="include-unused">JSONに未使用画像も含める</label>
-<label class="inline-check"><input type="checkbox" id="include-sets" checked>JSON・HTMLに抽選セットと使用する山札の条件を含める</label>
-<div class="catalog-files">
-<button id="export-json" class="button" type="button">JSONを保存</button>
-<button id="export-html" class="button" type="button">HTMLを保存</button>
-</div>
-<p class="muted">JSON・HTMLにはタイトル、カード、タグ、グループ、レシピ、使用中の画像、保管した元画像、テーマと演出を収録します。抽選セットはJSON置き換え・HTML初回起動時に読み込みます。</p>
-</section><section class="catalog-section" id="import-area"><h3>JSONの読み込み</h3><label class="catalog-field">JSONファイル<input id="catalog-file" type="file" accept=".json,application/json"></label>
-<div class="catalog-files">
-<button id="append-json" class="button" type="button" disabled="">JSONからカードを追加</button>
-<button id="combine" class="button" disabled>更新・統合</button><button id="import-json" class="button danger" type="button" disabled="">JSONで置き換える</button>
-</div>
-<button class="button" type="button" id="import-stop" hidden>画像の確認を中止</button>
-<p id="import-status" class="muted catalog-status" role="status"></p>
-</section>
-<section class="catalog-section" id="card-io">
-<h3>CSV・テキスト</h3>
-<p class="muted">文章やタグの編集用です。画像を含むバックアップにはJSONを使ってください。</p>
-<button class="subtle" id="io-open">ファイルを読み込む・貼り付ける</button>
-<label class="catalog-field">書き出す範囲<select id="export-scope"><option value="all">全カード</option><option value="selected">選択したカード</option><option value="filtered">絞り込み結果</option></select></label>
-<label class="inline-check"><input type="checkbox" id="text-ids">テキストにも更新用IDを付ける</label>
-<div class="catalog-files"><button class="button" id="save-csv">CSVを保存</button><button class="button" id="save-text">テキストを保存</button><button class="subtle" id="copy-text">文章をコピー</button></div>
-<textarea readonly hidden id="copy-fallback" rows="5" aria-label="コピー用テキスト"></textarea>
-<p id="io-status" role="status"></p>
-<p class="muted">CSVはUTF-8（BOM付き）です。既存カードの更新にはID列を残してください。選択と絞り込みは「カード」で指定できます。</p>
-</section>
+</ul></details></section>
 <section class="catalog-section" aria-labelledby="catalog-reset-title">
 <h3 id="catalog-reset-title">初期状態に戻す</h3>
 <p class="muted">カード・画像・タグの編集内容、山札やメモをリセットします。元のHTMLファイルは変更されません。</p>
@@ -1373,15 +1461,18 @@ body.show-folio-tags .folio-card-tags + .plate-no{margin-top:0}
     <div class="folio-controls">
       <input type="search" id="folio-query" placeholder="名前・説明文を検索" aria-label="カード名・説明文を検索">
       <button id="folio-filter" aria-expanded="false" aria-controls="folio-tags" title="タグで絞り込み">絞り込み ▾</button>
-      <button id="folio-show-tags" aria-pressed="false" aria-controls="folio-grid" title="各カードのタグを表示・非表示">タグ表示</button>
       <button id="folio-marked" aria-pressed="false">しおり</button>
     </div>
-    <select id="folio-size" aria-label="図鑑のカードサイズ">
+    <button id="folio-options" aria-expanded="false" aria-controls="folio-view">表示設定</button>
+    <div id="folio-view" hidden>
+    <label for="folio-size">サイズ</label><select id="folio-size" aria-label="図鑑のカードサイズ">
       <option value="small">小</option>
       <option value="medium" selected>標準</option>
       <option value="large">大</option>
     </select>
-    <button id="folio-quiet" aria-pressed="false" title="検索と表示設定を隠す">鑑賞</button>
+      <button id="folio-show-tags" aria-pressed="false" aria-controls="folio-grid" title="各カードのタグを表示・非表示">タグ表示</button>
+    <button id="folio-quiet" aria-pressed="false" title="検索と表示設定を隠す">鑑賞モード</button>
+    </div>
     <button id="folio-exit"  aria-label="図鑑を閉じる" autofocus>閉じる</button>
   </div>
   <section id="folio-tags" hidden><p>選んだタグをすべて持つカードを表示します。</p><div id="folio-choices" class="choice-list"></div></section>
@@ -2984,6 +3075,8 @@ let imageReadId = 0;
 
 function setCatalogStatus(message) {
   byId('catalog-status').textContent = message;
+  if (byId('tag-editor').open) byId('tag-notice').textContent = message;
+  if (byId('tag-group-tools').open) byId('group-notice').textContent = message;
 }
 
 function renderOrderedPicker(picker, entries, selected) {
@@ -3012,12 +3105,8 @@ function updateBulkControls() {
   byId('bulk-count').textContent =
     visible.length +
     ' / ' +
-    cards.length +
-    '枚表示 ・ ' +
-    count +
-    '枚を選択（表示外 ' +
-    (count - checked) +
-    '枚）';
+    cards.length + '枚' + (count ? ' ・ ' + count + '枚選択' : '') +
+    (count > checked ? '（表示外 ' + (count-checked) + '枚）' : '');
   const canTag = count > 0 && tagsFromInput(byId('bulk-tags').value).length > 0;
   byId('bulk-add-tags').disabled = byId('bulk-remove-tags').disabled = !canTag;
   byId('bulk-delete-cards').disabled = count === 0;
@@ -3044,7 +3133,10 @@ function renderTagSelectionCount() {
   const count = selectedTagsForSorting.size;
   const hidden=count-tagSortList.querySelectorAll('input:checked').length;
   byId('tag-selection-count').textContent=count+'件を選択'+(hidden>0?'（表示外 '+hidden+'件）':'');
-  byId('uncheck-tags').disabled=!count;
+  byId('tag-selection').hidden = byId('tag-move').hidden = !count;
+  byId('tag-sort-help').hidden = !count;
+  byId('group-selection').hidden = !count;
+  byId('group-count').textContent = count + '件の選択タグの所属を変更';
   byId('tag-first').disabled=byId('tag-last').disabled=byId('tag-before').disabled=!count;
   const picker=byId('tag-before');
   const saved=picker.value;
@@ -3239,6 +3331,7 @@ function setDraftImage(data, status = '') {
   draftImage = data;
   const kept=originalToKeep();
   byId('same-original').hidden=!kept || assetOriginal!==null;
+  if (kept && assetOriginal === null) byId('continue-options').open = true;
   if (kept) status+=' ・ 元画像も保存';
   if (assetOriginal!==null) byId('asset-after').src=data;
   imageInput.value = '';
@@ -3803,6 +3896,7 @@ function showCardEditor(card = null) {
   resetImageEditor(card?.image ?? '');
   if (card?.image) void loadImageEditor(card.image);
   byId('delete-card').hidden = !card;
+  byId('catalog-title').textContent = card ? 'カード編集' : 'カード作成';
   cardForm.hidden = false;
   renderDraftCard();
   cardForm.scrollIntoView({ block: 'start' });
@@ -3811,6 +3905,7 @@ function showCardEditor(card = null) {
 function closeCardEditor() {
   editingCardId = null;
 
+  if (!cardForm.hidden) byId('catalog-title').textContent = '編集';
   cardForm.hidden = true;
   resetImageEditor();
   byId('draft-card').replaceChildren();
@@ -3918,6 +4013,8 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
   let temporaryReason = '';
   catalogBusy = true;
   catalogDialog.inert = true;
+  const nested = catalogDialog.querySelector('dialog[open]');
+  if (nested) nested.inert = true;
   try {
     // Commit the catalog and matching play state atomically. Further play
     // changes use the new revision's key without rewriting card images.
@@ -3957,6 +4054,7 @@ async function applyCatalog(next, message, { replacing = false, tagChange, impor
   } finally {
     catalogBusy = false;
     catalogDialog.inert = false;
+    if (nested) nested.inert = false;
   }
   temporaryCatalog = !stored;
   byId('temporary-catalog-status').hidden = stored;
@@ -4177,18 +4275,24 @@ function showTagEditor(tag = null) {
     catalog.definitions.filter((d) => d !== def),
     '統合先を選択'
   );
-  byId('merge-target').parentElement.hidden = byId('merge-tag').hidden = !tag;
+  byId('merge-options').hidden = !tag;
+  byId('merge-options').open = byId('tag-advanced').open = false;
+  byId('tag-editor-title').textContent = tag ? 'タグを編集' : 'タグを作成';
+  byId('tag-notice').textContent = '';
   tagNameInput.value = tag ?? '';
   tagNameInput.setCustomValidity('');
   byId('delete-tag').hidden = tag === null;
   byId('tag-sort-status').textContent = '';
   tagForm.hidden = false;
+  byId('tag-editor').showModal();
+  byId('tag-editor').scrollTop = 0;
   tagNameInput.focus();
 }
 
 function closeTagEditor() {
   editingTag = null;
   tagForm.hidden = true;
+  byId('tag-editor').close();
 }
 
 function changeTags(tags, { from, to }) {
@@ -4555,6 +4659,27 @@ let resetBook;
     }
     book.scrollTop=savedTop;
   };
+  const viewOptions = byId('folio-options');
+  const viewPanel = byId('folio-view');
+  function toggleView(show) {
+    viewPanel.hidden = !show;
+    viewOptions.setAttribute('aria-expanded',String(show));
+  }
+  viewOptions.onclick = () => {
+    if (book.classList.contains('quiet')) return quiet.click();
+    toggleView(viewPanel.hidden);
+  };
+  book.addEventListener('click', event => {
+    if (!viewPanel.contains(event.target) && event.target !== viewOptions) toggleView(false);
+  });
+  book.addEventListener('cancel', event => {
+    if (!viewPanel.hidden) {
+      event.preventDefault();
+      toggleView(false);
+      viewOptions.focus({preventScroll:true});
+    }
+  });
+  book.addEventListener('close', () => toggleView(false));
   const quiet = byId('folio-quiet');
   quiet.onclick = () => {
     const bar = book.querySelector('.folio-bar');
@@ -4564,8 +4689,10 @@ let resetBook;
     panel(false);
     const on = book.classList.toggle('quiet');
     quiet.setAttribute('aria-pressed',String(on));
-    quiet.textContent = on ? '検索を表示' : '鑑賞';
-    quiet.title = on ? '検索と表示設定を表示' : '検索と表示設定を隠す';
+    toggleView(false);
+    viewOptions.textContent = on ? '鑑賞を終了' : '表示設定';
+    viewOptions.focus({preventScroll:true});
+    viewOptions.title = on ? '検索と表示設定を表示' : 'カードの表示設定';
     if (anchor && book.scrollTop > 0)
       book.scrollTop += anchor.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - offset;
   };
@@ -4959,6 +5086,7 @@ function findAppStorageKeys(allCopies) {
 
 function resetScreen(initial,blank) {
   resetBook();
+  setTagMode(false);
   for (const form of document.forms) form.reset();
   for (const node of document.querySelectorAll('details[open]')) node.open = false;
   for (const id of ['paste-text','paste-tags','paste-file','copy-fallback','bulk-tags']) byId(id).value = '';
@@ -5149,12 +5277,17 @@ byId('search-more').onclick = () => {
   byId('search-more').setAttribute('aria-expanded',String(!group.hidden));
 };
 function page(tab) {
+  setCatalogStatus('');
   byId('advanced-storage').open = false;
   for (const code of ['c', 't', 'd', 's']) {
     byId('page-' + code).hidden = tab !== code;
     byId('tab-' + code).setAttribute('aria-pressed', tab === code);
   }
-  byId('catalog-title').textContent = { c: 'カード管理', t: 'タグ管理', d: 'データ管理', s: '設定' }[tab];
+  const editing = tab === 'c' || tab === 't';
+  for (const id of ['tab-c','tab-t','bank']) byId(id).hidden = !editing;
+  for (const id of ['tab-s','tab-d']) byId(id).hidden = editing;
+  byId('area-switch').textContent = editing ? '設定 ›' : '編集 ›';
+  byId('catalog-title').textContent = editing ? '編集' : '設定';
   catalogDialog.scrollTop = 0;
   if (tab === 'c') renderSortLists();
   if (tab === 'd') showStats();
@@ -5163,6 +5296,9 @@ for (const t of ['c', 't', 'd', 's'])
   on('tab-' + t, () => {
     if (byId('page-' + t).hidden && canLeave()) page(t);
   });
+on('area-switch', () => {
+  if (canLeave()) page(byId('tab-c').hidden ? 'c' : 's');
+});
 on('open-settings', () => openAdmin('s'));
 on('open-data', () => openAdmin('d'));
 function options(id, items, label) {
@@ -5336,6 +5472,8 @@ function showResults() {
   const {items,field,issue,order,view,compact}=currentResults();
   visible=items;
   byId('search-more').textContent = '詳細条件' + (field !== 'both' || issue || order || (!compact && view !== 'list') ? ' ●' : '');
+  byId('clear-search').hidden = !(field !== 'both' || issue || order || val('query') ||
+    selectedTags(includesFilter).length || selectedTags(excludesFilter).length);
   const sortable = !order && visible.length === cards.length && (compact || view === 'list');
   byId('sort-help').toggleAttribute('data-filtered', !sortable);
   byId('sort-help').textContent = sortable
@@ -5455,6 +5593,30 @@ on('direct', () => {
     announce(deck.name + 'を追加しました。');
   }
 });
+const tagMode = byId('tag-mode');
+function setTagMode(enabled) {
+  tagMode.setAttribute('aria-pressed', String(enabled));
+  tagMode.textContent = enabled ? '選択を終了' : '選択・並べ替え';
+  tagSortList.classList.toggle('sorting',enabled);
+}
+tagMode.onclick = () => {
+  const enabled = tagMode.getAttribute('aria-pressed') !== 'true';
+  if (!enabled) byId('uncheck-tags').click();
+  setTagMode(enabled);
+};
+const groupDialog = byId('tag-group-tools');
+byId('open-groups').onclick = () => {
+  byId('group-notice').textContent = '';
+  updateGroupActions();
+  groupDialog.showModal();
+};
+byId('close-groups').onclick = () => groupDialog.close();
+groupDialog.oncancel = event => { if (catalogBusy) event.preventDefault(); };
+byId('tag-editor').oncancel = event => {
+  event.preventDefault();
+  if (!catalogBusy) canLeave();
+};
+for (const field of tagHSV) field.addEventListener('invalid', () => byId('tag-advanced').open = true);
 byId('unused').onchange = renderTagManagement;
 function groupEdit(action) {
   if (!canLeave()) return;
@@ -5486,6 +5648,7 @@ function groupEdit(action) {
 for (const action of ['create', 'remove', 'rename']) on(action + '-group', () => groupEdit(action));
 function updateGroupActions() {
   const active=!!byId('group').value, count=selectedTagsForSorting.size;
+  byId('rename-group').disabled=byId('remove-group').disabled=!active;
   byId('assign-group').disabled=byId('detach-group').disabled=!active || !count;
   byId('only-group').disabled=!count;
   byId('only-group').textContent=active?'ここだけに移動':'未分類に戻す';
@@ -5494,7 +5657,8 @@ byId('group').onchange=updateGroupActions;
 on('select-group',()=>{
   const id=val('group');
   for (const def of catalog.definitions) if (inGroup(def,id)) selectedTagsForSorting.add(def.name);
-  byId('tag-group-tools').open=false;
+  byId('tag-group-tools').close();
+  setTagMode(true);
   renderTagManagement();
 });
 on('uncheck-tags',()=>{
@@ -5515,6 +5679,7 @@ for (const action of ['assign-group','detach-group','only-group']) on(action,asy
   if (await applyCatalog({...catalog,definitions},'所属を変更しました。')) {
     selectedTagsForSorting.clear();
     renderTagManagement();
+    byId('tag-group-tools').close();
   }
 });
 byId('tag-before').onchange=()=>{byId('tag-insert').disabled=!val('tag-before')};
@@ -6345,6 +6510,7 @@ on('card-export',()=>{
   if (!canLeave()) return;
   byId('export-scope').value = selection().length ? 'selected' : currentResults().items.length !== cards.length ? 'filtered' : 'all';
   page('d');
+  byId('card-io').open = true;
   byId('card-io').scrollIntoView({block:'start'});
   byId('export-scope').focus({preventScroll:true});
 });
